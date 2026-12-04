@@ -151,12 +151,12 @@ body.solid .glass,body.solid .bottom-nav{background:#fff;backdrop-filter:none;-w
 .soul-gate .soul-symbol{width:72px;height:72px}.soul-gate small,.soul-gate p{color:#746974}.soul-gate .primary{margin:6px 0}.soul-back{height:100%;background:linear-gradient(135deg,#dfc6d5,#f7f1f5)}
 .circle-action.undo{width:44px;height:44px;aspect-ratio:1;flex:0 0 44px;padding:0}
 #kin-match-motion .kin-sheet {
-    --kin-bg: light-dark(#fff8fb, #221a25);
-    --kin-ink: light-dark(#392638, #fff3fc);
-    --kin-muted: light-dark(#715b70, #d5bcd0);
-    --kin-color: light-dark(#bd326e, #ff9bc7);
-    --kin-glow: light-dark(#f6b0d0, #8e2c65);
-    --kin-orbit: light-dark(#d0639a, #ee8fca);
+    --kin-bg: var(--soft);
+    --kin-ink: var(--plum);
+    --kin-muted: var(--muted);
+    --kin-color: var(--plum);
+    --kin-glow: var(--lilac);
+    --kin-orbit: var(--pink);
     --kin-ease: cubic-bezier(.2,.75,.25,1);
     width: min(100%, 416px);
     box-sizing: border-box;
@@ -171,12 +171,6 @@ body.solid .glass,body.solid .bottom-nav{background:#fff;backdrop-filter:none;-w
     box-shadow: 0 12px 34px color-mix(in srgb, var(--kin-color) 13%, transparent);
     padding: 14px 12px 28px;
     font-family: system-ui, "Microsoft YaHei", sans-serif;
-  }
-  #kin-match-motion [data-match="featured"] {
-    --kin-bg: light-dark(#fbf6ff, #211a30);
-    --kin-color: light-dark(#794ca7, #ddb3ff);
-    --kin-glow: light-dark(#d3b3f5, #6745a0);
-    --kin-orbit: light-dark(#9a641f, #ffd893);
   }
   #kin-match-motion .kin-brand {
     position: relative;
@@ -592,9 +586,34 @@ body { background: var(--paper); color: var(--ink); }
 .task-center-sheet .reward-item em { color: var(--pink); font-style: normal; }
 .task-center-sheet .reward-item button { background: var(--lilac); color: var(--plum); }
 .discover-modes { display: flex; gap: 8px; margin-bottom: 10px; }
-.nearby-preview { padding: 12px 4px; }
-.nearby-preview .settings-line { width: 100%; gap: 12px; text-align: start; }
-.nearby-preview .settings-line strong { flex: 1; }
+.nearby-summary {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 4px 12px; padding: 10px 12px; margin-bottom: 10px;
+  border-radius: 12px; background: var(--soft); color: var(--plum);
+}
+.nearby-summary strong { display: inline-flex; align-items: center; gap: 6px; overflow-wrap: anywhere; min-width: 0; }
+.nearby-summary .icon { width: 16px; height: 16px; flex: none; }
+.nearby-summary > span { color: var(--muted); font-size: 12px; }
+.nearby-example-note { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+.nearby-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.nearby-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center;
+  gap: 6px; padding-inline-end: 8px; border: 1px solid var(--brand-border);
+  border-radius: 12px; background: var(--paper);
+}
+.nearby-person {
+  display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center;
+  gap: 9px; width: 100%; padding: 8px 0 8px 8px; color: var(--plum); text-align: start;
+}
+.nearby-chat { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: transparent; color: var(--plum); }
+.nearby-chat .icon { width: 19px; height: 19px; }
+.nearby-person img { display: block; width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+.nearby-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.nearby-name b { overflow-wrap: anywhere; }
+.nearby-name small { color: var(--muted); }
+.nearby-distance { border-radius: 8px; padding: 5px 8px; background: var(--soft); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nearby-person:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
+.nearby-empty { padding: 20px 12px; display: grid; justify-items: start; gap: 12px; color: var(--muted); }
 .account-identity h2 { font-family: var(--serif); }
 .account-tools { display: flex; flex-direction: column; gap: 0; }
 .account-tools button+button { border-top: 1px solid var(--line); }
@@ -741,7 +760,8 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 }
 .photo-heart { right: 12px; bottom: 12px; }
 .photo-heart .icon { width: 25px; height: 25px; stroke-width: 2; }
-.skip-bubble { z-index: 2; bottom: 14px; left: 18px; }
+.skip-bubble { z-index: 2; bottom: 14px; left: 18px; touch-action: none; cursor: grab; }
+.skip-bubble:active { cursor: grabbing; }
 .skip-bubble .icon { width: 26px; height: 26px; stroke-width: 2.2; }
 .answer-panel, .profile-block, .life-entry { background: white; border: 1px solid var(--rule); border-radius: 10px; }
 .answer-panel { padding: 28px 22px; }
@@ -1085,14 +1105,14 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
   display: grid; grid-template-columns: minmax(0, 35%) minmax(0, 1fr);
   background: #faf7fb; border: 1px solid #e9dfee; border-radius: 16px; overflow: hidden;
 }
-.ready-like.is-special { background: #fbf2f6; border-color: #efdee7; }
+.ready-like.is-special { background: var(--soft); border-color: var(--brand-border); color: var(--plum); }
 .ready-like-photo { position: relative; min-height: 100%; padding: 0; }
 .ready-like-photo:focus-visible { outline-offset: -4px; }
 .ready-like-photo .avatar { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
 .ready-like-copy { display: grid; gap: 4px; justify-items: start; padding: 12px; min-width: 0; }
 .ready-like-copy h3 { font-size: 20px; }
-.ready-like-copy h3 span, .ready-like-copy p { color: #645565; font-size: 13px; line-height: 1.4; }
-.ready-like-copy .ready-like-kind { display: inline-flex; align-items: center; gap: 4px; color: #763d60; font-weight: 650; }
+.ready-like-copy h3 span, .ready-like-copy p { color: var(--muted); font-size: 13px; line-height: 1.4; }
+.ready-like-copy .ready-like-kind { display: inline-flex; align-items: center; gap: 4px; color: var(--pink); font-weight: 650; }
 .ready-like-kind .icon { width: 14px; height: 14px; }
 .ready-like-accept { min-height: 44px; margin-top: 4px; padding-inline: 10px; background: var(--lilac); color: var(--plum); }
 .ready-like-accept .icon { width: 17px; height: 17px; }
@@ -1148,8 +1168,10 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 }
 .likes-discover .icon { width: 17px; height: 17px; }
 .likes-discover .icon:last-child { margin-left: auto; }
-.likes-empty { display: grid; justify-items: center; margin-top: 12px; padding: 0 8px 20px; border: 1px solid #eee2ed; border-radius: 17px; background: #fcf7fb; }
+.likes-empty { display: grid; justify-items: center; margin-top: 12px; padding: 0 8px 20px; border: 1px solid var(--brand-border); border-radius: 17px; background: var(--soft); color: var(--plum); }
 .likes-empty .quiet-empty { width: 100%; margin: 0; padding-bottom: 16px; border: 0; background: transparent; }
+.likes-empty .empty-symbol { background: var(--lilac); color: var(--plum); }
+.match-actions > .btn:not(.primary) { background: var(--soft); border-color: var(--brand-border); color: var(--plum); }
 .decision-actions {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px;
 }
@@ -1491,7 +1513,7 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor)[op
 #own-profile-form { max-width: 460px; margin-inline: auto; }
 #sheet.own-profile-editor .sheet-head #preview-own-draft {
   width: auto; min-width: 56px; padding-inline: 12px;
-  border-radius: 12px; background: var(--lilac); color: var(--plum);
+  border-radius: 12px; border: 1px solid var(--brand-border); background: var(--soft); color: var(--plum);
   font-size: 14px; font-weight: 650;
 }
 
@@ -1951,12 +1973,13 @@ function renderSecondary(page, ctx, panelOnly=false) {
   }
 
   if (page === 'messages') {
-    const friends = people.filter(p=>has(s.matched,p.id)&&!has(s.blocked,p.id)).map(p=>({p,...ctx.chatPreview(p.id)})).sort((a,b)=>b.activity-a.activity);
+    const friends = people.filter(p=>(has(s.matched,p.id)||(has(s.nearbyChats,p.id)&&s.messages[p.id]?.length))&&!has(s.blocked,p.id)&&!has(s.unmatched,p.id)).map(p=>({p,...ctx.chatPreview(p.id)})).sort((a,b)=>b.activity-a.activity);
+    const matchedFriends = friends.filter(({p})=>has(s.matched,p.id));
     return `<div class="secondary messages-view"><header class="section-bar destination-head"><h1>信息</h1></header>
-    ${friends.length?`<section aria-labelledby="friends-heading"><div class="group-heading"><h2 id="friends-heading">已匹配</h2><span class="bar-count">${friends.length} 位</span></div><div class="online-friends">${friends.map(({p}) => `<button type="button" data-action="profile-detail" data-id="${p.id}" aria-label="查看 ${e(p.name)} 的资料"><span class="online-avatar">${avatar(p)}</span><span>${e(p.name)}</span></button>`).join('')}</div></section>`:''}
+    ${matchedFriends.length?`<section aria-labelledby="friends-heading"><div class="group-heading"><h2 id="friends-heading">已匹配</h2><span class="bar-count">${matchedFriends.length} 位</span></div><div class="online-friends">${matchedFriends.map(({p}) => `<button type="button" data-action="profile-detail" data-id="${p.id}" aria-label="查看 ${e(p.name)} 的资料"><span class="online-avatar">${avatar(p)}</span><span>${e(p.name)}</span></button>`).join('')}</div></section>`:''}
     <h2 class="group-heading">最近聊天</h2><div class="conversation-list">${friends.length ? friends.map(({p,text,time,unread}) => {
       return `<div class="conversation-item${unread?' is-unread':''}"><button type="button" class="conversation-avatar" data-action="profile-detail" data-id="${p.id}" aria-label="查看 ${e(p.name)} 的资料">${avatar(p)}</button><button type="button" class="conversation-row" data-action="chat" data-id="${p.id}"><span class="conversation-main"><span class="conversation-name"><b>${e(p.name)}</b>${time?`<time>${e(time)}</time>`:''}</span><span class="conversation-preview">${e(text)}</span></span>${unread?'<span class="unread-badge">未读</span>':''}${I('chevron')}</button></div>`;
-    }).join('') : empty('chat', '给一段对话，一点时间', '双向喜欢后，你们可以从这里开始聊天。')}</div></div>`;
+    }).join('') : empty('chat', '给一段对话，一点时间', '聊过的人会出现在这里。')}</div></div>`;
   }
 
   if (page === 'profile') {
@@ -2724,6 +2747,55 @@ function render(){
  if(audioControl&&!audioControl.isConnected)stopAudio();
  if(page==='curated')bindFeaturedDrag(app.querySelector('.featured-track'));
  if(page==='discover')bindPortrait();
+ if(isDiscovery)bindSkipBubble(workspace.querySelector('.skip-bubble'));
+}
+function bindSkipBubble(button){
+ if(!button)return;
+ const mode=page, region=button.closest('.portrait-stage, .discovery-panel');
+ const bounds=()=>{
+  const area=region.getBoundingClientRect(), parent=button.offsetParent.getBoundingClientRect();
+  return {
+   x:area.left-parent.left, y:area.top-parent.top,
+   width:Math.max(1,area.width-button.offsetWidth),
+   height:Math.max(1,area.height-button.offsetHeight)
+  };
+ };
+ const place=(position,box)=>{
+  button.style.left=`${box.x+position.x*box.width}px`;
+  button.style.top=`${box.y+position.y*box.height}px`;
+  button.style.bottom='auto';
+ };
+ const saved=state.skipBubblePositions?.[mode];
+ if(saved)place(saved,bounds());
+ let drag, suppressClick=false;
+ button.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0||swipeBusy)return;
+  suppressClick=false;
+  const box=bounds();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:button.offsetLeft,top:button.offsetTop,box};
+  button.setPointerCapture(e.pointerId);
+ });
+ button.addEventListener('pointermove',e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,{box}=drag;
+  if(!drag.position&&Math.hypot(dx,dy)<7)return;
+  suppressClick=true;
+  const clamp=value=>Math.max(0,Math.min(1,value));
+  drag.position={x:clamp((drag.left+dx-box.x)/box.width),y:clamp((drag.top+dy-box.y)/box.height)};
+  place(drag.position,box);
+ });
+ button.addEventListener('pointerup',e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(drag.position){(state.skipBubblePositions??={})[mode]=drag.position;save()}
+  drag=null;
+ });
+ button.addEventListener('lostpointercapture',()=>{
+  if(drag?.position)place({x:(drag.left-drag.box.x)/drag.box.width,y:(drag.top-drag.box.y)/drag.box.height},drag.box);
+  drag=null;
+ });
+ button.addEventListener('click',e=>{
+  if(suppressClick&&e.detail){e.stopPropagation();e.preventDefault();suppressClick=false}
+ });
 }
 function updateHeartWallet(){
  const button=app.querySelector('.heart-wallet');
@@ -2839,11 +2911,23 @@ function discover(){
   <div class="discovery-panel">${featured?featuredDeck():recommendationPanel(currentPerson())}</div>
  </section>`;
 }
+const nearbyDemoDistances=[350,800,1200,1800,2600,3400,4200,5100,6300,7800];
 function nearby(){
- const city=state.profile.city?.trim().toLowerCase();
- const candidates=city?people.filter(p=>p.city.toLowerCase()===city&&eligible(p)):[];
- return `<section class="nearby-preview"><p class="muted">按资料城市展示同城示例</p>
-  ${candidates.length?candidates.map(p=>`<button type="button" class="settings-line" data-action="profile-detail" data-id="${p.id}"><img class="avatar" src="${p.photo}" alt=""><strong>${escape(p.name)}，${p.age}</strong>${icon('chevron')}</button>`).join(''):`<p>${city?'当前城市暂无合适的示例资料。':'先填写居住城市，即可浏览同城示例。'}</p><button class="btn primary" data-page="profile">去我的</button>`}
+ const city=state.profile.city?.trim();
+ const candidates=city?people.filter(p=>p.city.toLowerCase()===city.toLowerCase()&&eligible(p)):[];
+ const showingExamples=!candidates.length;
+ const cards=showingExamples?people.filter(p=>!relationEnded(p.id)).slice(0,6):candidates;
+ const rows=cards.map(p=>({p,meters:nearbyDemoDistances[p.id-1]})).sort((a,b)=>a.meters-b.meters);
+ return `<section class="nearby-preview" aria-label="附近的人">
+  <div class="nearby-summary"><strong>${icon('location')}${showingExamples?'附近浏览示例':escape(city)}</strong><span>${cards.length} 位${showingExamples?'演示人物':'同城示例'}</span></div>
+  ${rows.length?`<p class="nearby-example-note">示例距离 · 从近到远</p>
+  <ul class="nearby-list">${rows.map(({p,meters})=>`<li class="nearby-row">
+   <button type="button" class="nearby-person" data-action="profile-detail" data-id="${p.id}" aria-haspopup="dialog">
+    <img src="${p.photo}" alt="" loading="lazy"><span class="nearby-name"><b>${escape(p.name)}</b> <small>${p.age} 岁</small></span>
+    <span class="nearby-distance">${meters<1000?`${meters} 米`:`${(meters/1000).toFixed(1)} 公里`}</span>
+   </button>
+   <button type="button" class="nearby-chat" data-action="nearby-chat" data-id="${p.id}" aria-label="和 ${escape(p.name)} 聊天">${icon('chat')}</button>
+  </li>`).join('')}</ul>`:'<div class="nearby-empty"><p>暂无可展示的资料。</p><button class="btn primary" data-page="profile">去我的</button></div>'}
  </section>`;
 }
 function recommendationPanel(p){
@@ -3227,7 +3311,8 @@ function match(p,featured=false,photoTitle){
           <span class="kin-star">✦</span>
         </div>
         <div class="kin-particles"></div>
-      </div><h2>你和 ${p.name} 互相喜欢</h2>${photoTitle?`<p class="liked-origin">${featured?'你向他送出了比心':'你喜欢了他的照片'} · ${escape(photoTitle)}</p>`:''}</section></div><button class="btn primary" data-action="chat" data-id="${p.id}">打个招呼</button><button class="btn" data-action="close">再逛一会儿</button>`);
+      </div><h2>你和 ${p.name} 互相喜欢</h2>${photoTitle?`<p class="liked-origin">${featured?'你向他送出了比心':'你喜欢了他的照片'} · ${escape(photoTitle)}</p>`:''}</section></div>
+      <div class="decision-actions match-actions"><button class="btn" data-action="close">再逛一会儿</button><button class="btn primary" data-action="chat" data-id="${p.id}">打个招呼</button></div>`);
  const count = featured ? 26 : 4;
       sheet.querySelector(".kin-particles").replaceChildren(...Array.from({ length: count }, (_, index) => {
         const angle = (index / count) * 2 * Math.PI;
@@ -3348,9 +3433,10 @@ const chatSuggestions={
  7:['你会推荐一条轻松一点的，还是风景好的路线？','发现新路线可以，迷路就算额外行程了。','你有没有收藏但一直没去过的路线？'],
  opening:['嗨，很高兴认识你！你最近最喜欢怎么过周末？','先来个轻松的问题：周日早上，你会睡到自然醒还是出门吃早餐？','最近有没有哪件小事，让你觉得这周过得不错？']
 };
+function canChat(id){return state.matched.includes(id)||state.nearbyChats?.includes(id)}
 function chatPerson(){
  const id=location.hash.match(/^#chat\/(\d+)$/)?.[1];
- return id&&state.matched.includes(Number(id))&&!relationEnded(Number(id))?person(id):null;
+ return id&&canChat(Number(id))&&!relationEnded(Number(id))?person(id):null;
 }
 function chatExample(id){return state.onboarded?undefined:chatExamples[id]}
 function chatUnread(id){return Boolean(chatExample(id)&&!state.readChats.includes(id)&&!state.messages[id]?.length)}
@@ -3376,6 +3462,7 @@ function chatMessage(p,text,sender,sentAt){
  return `<li class="chat-message ${sender}">${sender==='peer'?`<img class="avatar" src="${escape(p.photo)}" alt="">`:''}<div class="chat-message-content"><p class="chat-bubble"><span class="chat-sr">${sender==='peer'?escape(p.name):'你'}： </span>${escape(text)}</p>${sentAt?`<time datetime="${escape(sentAt)}">${chatTime(sentAt,true)}</time>`:''}</div></li>`;
 }
 function chatPage(p){
+ const matched=state.matched.includes(p.id);
  const example=chatExample(p.id), messages=state.messages[p.id]||[];
  const name=escape(p.name), photo=escape(p.photo);
  const suggestionLabel=example?'AI 回复建议':'AI 开场白';
@@ -3384,14 +3471,14 @@ function chatPage(p){
   <header class="chat-header">
    <button type="button" class="chat-back" data-action="chat-back" aria-label="返回上一页">${icon('arrow')}</button>
    <h1 id="chat-title" class="chat-sr" tabindex="-1">与 ${name} 的聊天</h1>
-   <button type="button" class="chat-contact" data-action="profile-detail" data-id="${p.id}" aria-label="查看 ${name} 的资料"><img class="avatar" src="${photo}" alt=""><span class="chat-contact-name"><strong>${name}</strong><small>已互相喜欢</small></span><span class="chat-profile">查看资料 ${icon('chevron')}</span></button>
+   <button type="button" class="chat-contact" data-action="profile-detail" data-id="${p.id}" aria-label="查看 ${name} 的资料"><img class="avatar" src="${photo}" alt=""><span class="chat-contact-name"><strong>${name}</strong><small>${matched?'已互相喜欢':'来自附近'}</small></span><span class="chat-profile">查看资料 ${icon('chevron')}</span></button>
    <button type="button" class="chat-more" data-action="safety-menu" data-id="${p.id}" aria-label="安全与关系" aria-haspopup="dialog">${icon('more')}</button>
   </header>
   <div class="chat-log" id="chat-log" role="log" aria-label="和 ${name} 的聊天记录" tabindex="0">
-   <div class="chat-match">
+   ${matched?`<div class="chat-match">
     <div class="chat-pair" aria-hidden="true"><img class="avatar" src="assets/portrait-dev.jpg" alt=""><img class="avatar" src="${photo}" alt=""><span>${icon('heart')}</span></div>
     <p>你和 <strong>${name}</strong> 匹配了</p>
-   </div>
+   </div>`:''}
    ${!example?`<div class="chat-icebreaker">${icon('sparkles')}<div><strong>破冰话题</strong><p>如果周末只能做一件喜欢的事，你会选什么？</p></div></div>`:''}
    ${example?`<p class="chat-date">${example.date}</p>`:''}
    <ol class="chat-messages">${example?.messages.map(([sender,text])=>chatMessage(p,text,sender)).join('')??''}${messages.map(message=>chatMessage(p,typeof message==='string'?message:message.text,'mine',message.sentAt)).join('')}</ol>
@@ -3414,7 +3501,7 @@ function chatPage(p){
 }
 function chat(id){
  const p=person(id);
- if(!p||relationEnded(p.id)||!state.matched.includes(p.id)){toast('互相喜欢后才能开始私聊');return}
+ if(!p||relationEnded(p.id)||!canChat(p.id)){toast('互相喜欢后才能开始私聊');return}
  if(sheet.open)closeSheet();
  if(chatPerson()?.id===p.id)return;
  chatOrigin={page,id:p.id,scroll:window.scrollY};
@@ -3710,6 +3797,12 @@ const actions={
  },
  'like-back'(id){id=Number(id);if(!incoming().includes(id))return;if(id!==3&&!state.unlocked.includes(id)){actions['unlock-like'](id);return}const p=person(id);demoMatch(p);save();render();match(p)},chat,
  'chat-back'(){if(history.state?.fromKinPage)history.back();else navigate('messages')},
+ 'nearby-chat'(id){
+  const p=person(id);
+  if(page!=='nearby'||!p||relationEnded(p.id))return;
+  if(!canChat(p.id)){(state.nearbyChats??=[]).push(p.id);save()}
+  chat(p.id);
+ },
  'ai-reply'(){
   const p=chatPerson(),panel=app.querySelector('#chat-suggestions');
   if(!p||!panel)return;
