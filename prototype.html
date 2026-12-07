@@ -585,7 +585,29 @@ body { background: var(--paper); color: var(--ink); }
 .task-center-sheet .reward-item strong { color: var(--plum); }
 .task-center-sheet .reward-item em { color: var(--pink); font-style: normal; }
 .task-center-sheet .reward-item button { background: var(--lilac); color: var(--plum); }
-.discover-modes { display: flex; gap: 8px; margin-bottom: 10px; }
+.discover-modes {
+  --mode-gap: 4px;
+  position: relative; isolation: isolate;
+  display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-self: flex-start; flex: none; gap: var(--mode-gap);
+  margin: 0 18px 8px;
+}
+.discover-modes::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0;
+  width: calc((100% - var(--mode-gap)) / 2);
+  border-radius: 999px; background: var(--lilac); pointer-events: none;
+  transform: translateX(0); transition: transform .28s cubic-bezier(.22,.8,.3,1);
+}
+.discover-modes[data-mode=curated]::before { transform: translateX(calc(100% + var(--mode-gap))); }
+.discover-modes button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 44px; padding: 0 13px; border-radius: 999px;
+  color: var(--muted); font-size: 14px; font-weight: 550; white-space: nowrap;
+}
+.discover-modes button[aria-pressed=true] { color: var(--plum); font-weight: 700; }
+.discover-modes .icon { width: 15px; height: 15px; }
+body.reduce-motion .discover-modes::before { transition: none; }
+@media (prefers-reduced-motion: reduce) { .discover-modes::before { transition: none; } }
 .nearby-summary {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
   gap: 4px 12px; padding: 10px 12px; margin-bottom: 10px;
@@ -672,6 +694,12 @@ button:focus-visible, summary:focus-visible, .portrait-reader:focus-visible {
 .name-line h2 { font-size: clamp(28px, 4vw, 36px); line-height: 1.15; letter-spacing: -.04em; }
 .name-line h2 span { font-weight: 450; }
 .name-line p { margin-top: 4px; color: #625e60; font-size: 13px; }
+.name-line .portrait-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
+.portrait-position {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 24px; padding: 2px 7px; border-radius: 7px;
+  background: var(--lilac); color: var(--plum); font-weight: 700; white-space: nowrap;
+}
 .portrait-filters { flex: none; padding: 0 18px 5px; background: var(--sheet); }
 .portrait-stage {
   --card-inset: 12px;
@@ -829,9 +857,14 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 .post-copy, .profile-block>p, .life-entry figcaption p { font-size: var(--text-body); line-height: 1.65; }
 .answer-panel p, .prompt-detail strong { font-size: clamp(22px, 3.5vw, 28px); line-height: 1.4; }
 .btn:active:not(:disabled), .filter-row:active, .quick-filter:active span { filter: brightness(.95); }
-.filter-strip { align-items: center; overflow: visible; gap: 4px; padding: 3px 0; }
-.quick-fields { display: flex; align-items: center; min-width: 0; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+.filter-strip { align-items: center; overflow: visible; gap: 8px; padding: 3px 0; }
+.quick-fields {
+  display: flex; flex: 1; align-items: center; min-width: 0; gap: 5px;
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; user-select: none;
+}
 .quick-fields::-webkit-scrollbar { display: none; }
+.quick-fields.is-dragging, .quick-fields.is-dragging button { cursor: grabbing; }
+.quick-fields button:focus-visible { outline-offset: -2px; }
 .filter-strip button, .filter-strip button:first-child {
   flex: none; padding: 0; min-height: 44px; border: 0; border-radius: 0;
   background: transparent; color: var(--ink); font-size: var(--text-caption); font-weight: 550;
@@ -1187,7 +1220,39 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 .profile-detail-actions .btn { min-height: 44px; }
 .safety-link .icon { width: 17px; height: 17px; }
 .messages-view section + .group-heading { margin-top: 20px; }
-.conversation-item { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--rule-neutral); }
+.conversation-item {
+  --conversation-actions-width: 200px;
+  position: relative; overflow: hidden; border-bottom: 1px solid var(--rule-neutral);
+  touch-action: pan-y pinch-zoom;
+}
+.conversation-face {
+  position: relative; display: flex; align-items: center; gap: 8px;
+  background: var(--paper); transform: translateX(var(--conversation-offset, 0px));
+  transition: transform .2s ease-out;
+}
+.conversation-item.is-pinned .conversation-face { background: var(--soft); }
+.conversation-item.is-open { --conversation-offset: calc(-1 * var(--conversation-actions-width)); }
+.conversation-item.is-dragging .conversation-face { transition: none; user-select: none; }
+.conversation-actions {
+  position: absolute; inset: 0 0 0 auto; width: var(--conversation-actions-width);
+  display: grid; grid-template-columns: 1fr 1.3fr 1fr;
+}
+.conversation-actions button { padding: 0 3px; font-size: 12px; font-weight: 650; }
+.conversation-actions button:focus-visible { outline-offset: -3px; }
+.conversation-actions [data-action=chat-pin] { background: var(--soft); color: var(--plum); }
+.conversation-actions [data-action=chat-unread] { background: var(--lilac); color: var(--plum); }
+.conversation-actions [data-action=chat-hide] { background: var(--plum); color: var(--paper); }
+.conversation-more {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px;
+  border-radius: 10px; color: var(--plum);
+}
+.conversation-more .icon, .conversation-pinned .icon { width: 16px; height: 16px; }
+.conversation-pinned { display: inline-flex; align-items: center; color: var(--pink); }
+.hidden-conversations { margin-top: 12px; padding: 8px 12px; border: 1px solid var(--brand-border); border-radius: 12px; }
+.hidden-conversations summary { min-height: 36px; color: var(--plum); }
+.hidden-conversations .btn { margin: 4px 6px 4px 0; }
+@media (prefers-reduced-motion: reduce) { .conversation-face { transition: none; } }
+body.reduce-motion .conversation-face { transition: none; }
 .conversation-avatar { flex: none; display: grid; place-items: center; border-radius: 50%; }
 .conversation-avatar .avatar { width: 51px; height: 51px; }
 .conversation-item .conversation-row { min-width: 0; flex: 1; border-bottom: 0; }
@@ -1511,6 +1576,23 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor)[op
 .visitor-preview .visitor-offer { background: var(--soft); color: var(--plum); }
 .visitor-preview .visitor-offer button { background: var(--plum); color: var(--paper); }
 #own-profile-form { max-width: 460px; margin-inline: auto; }
+#own-discovery-fields { margin-top: 20px; padding: 14px; border: 1px solid var(--brand-border); border-radius: 16px; background: var(--soft); }
+#own-discovery-fields > p { font-size: 13px; margin-top: 4px; }
+.visitor-discovery { margin-top: 12px; overflow-wrap: anywhere; }
+.visitor-discovery .visitor-bio { margin-top: 4px; }
+.profile-voice-field { min-width: 0; margin-top: 16px; padding: 0; border: 0; }
+.profile-voice-field legend { font-weight: 650; }
+.profile-voice-picker {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px;
+  margin: 8px 0 4px; padding: 8px 12px; border-radius: 10px;
+  background: var(--lilac); color: var(--plum);
+}
+.profile-voice-picker input[type=file] { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.profile-voice-picker:has(input:focus-visible) { outline: 2px solid var(--plum); outline-offset: 2px; }
+.profile-voice-picker .icon { width: 18px; height: 18px; }
+.profile-voice-player { width: 100%; display: block; margin-block: 10px; }
+.profile-voice-player[hidden] { display: none; }
+#profile-voice-status:not(:empty) { margin-top: 6px; color: var(--muted); font-size: 13px; }
 #sheet.own-profile-editor .sheet-head #preview-own-draft {
   width: auto; min-width: 56px; padding-inline: 12px;
   border-radius: 12px; border: 1px solid var(--brand-border); background: var(--soft); color: var(--plum);
@@ -1973,13 +2055,27 @@ function renderSecondary(page, ctx, panelOnly=false) {
   }
 
   if (page === 'messages') {
-    const friends = people.filter(p=>(has(s.matched,p.id)||(has(s.nearbyChats,p.id)&&s.messages[p.id]?.length))&&!has(s.blocked,p.id)&&!has(s.unmatched,p.id)).map(p=>({p,...ctx.chatPreview(p.id)})).sort((a,b)=>b.activity-a.activity);
+    const friends = people.filter(p=>(has(s.matched,p.id)||(has(s.nearbyChats,p.id)&&s.messages[p.id]?.length))&&!has(s.blocked,p.id)&&!has(s.unmatched,p.id)).map(p=>({p,...ctx.chatPreview(p.id),pinned:has(s.pinnedChats,p.id)})).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.activity-a.activity);
     const matchedFriends = friends.filter(({p})=>has(s.matched,p.id));
+    const visible = friends.filter(({p})=>!has(s.hiddenChats,p.id));
+    const hidden = friends.filter(({p})=>has(s.hiddenChats,p.id));
     return `<div class="secondary messages-view"><header class="section-bar destination-head"><h1>信息</h1></header>
     ${matchedFriends.length?`<section aria-labelledby="friends-heading"><div class="group-heading"><h2 id="friends-heading">已匹配</h2><span class="bar-count">${matchedFriends.length} 位</span></div><div class="online-friends">${matchedFriends.map(({p}) => `<button type="button" data-action="profile-detail" data-id="${p.id}" aria-label="查看 ${e(p.name)} 的资料"><span class="online-avatar">${avatar(p)}</span><span>${e(p.name)}</span></button>`).join('')}</div></section>`:''}
-    <h2 class="group-heading">最近聊天</h2><div class="conversation-list">${friends.length ? friends.map(({p,text,time,unread}) => {
-      return `<div class="conversation-item${unread?' is-unread':''}"><button type="button" class="conversation-avatar" data-action="profile-detail" data-id="${p.id}" aria-label="查看 ${e(p.name)} 的资料">${avatar(p)}</button><button type="button" class="conversation-row" data-action="chat" data-id="${p.id}"><span class="conversation-main"><span class="conversation-name"><b>${e(p.name)}</b>${time?`<time>${e(time)}</time>`:''}</span><span class="conversation-preview">${e(text)}</span></span>${unread?'<span class="unread-badge">未读</span>':''}${I('chevron')}</button></div>`;
-    }).join('') : empty('chat', '给一段对话，一点时间', '聊过的人会出现在这里。')}</div></div>`;
+    <h2 class="group-heading">最近聊天</h2><div class="conversation-list">${visible.length ? visible.map(({p,text,time,unread,pinned}) => {
+      return `<div class="conversation-item${unread?' is-unread':''}${pinned?' is-pinned':''}">
+        <div class="conversation-actions" id="conversation-actions-${p.id}" inert>
+          ${action('chat-pin',p.id,pinned?'取消置顶':'置顶')}
+          ${action('chat-unread',p.id,unread?'标为已读':'标为未读')}
+          ${action('chat-hide',p.id,'隐藏')}
+        </div>
+        <div class="conversation-face">
+          ${action('profile-detail',p.id,`查看 ${p.name} 的资料`,avatar(p),'conversation-avatar')}
+          <button type="button" class="conversation-row" data-action="chat" data-id="${p.id}"><span class="conversation-main"><span class="conversation-name"><b>${e(p.name)}</b>${pinned?`<span class="conversation-pinned">${I('pin')}<span class="chat-sr">已置顶</span></span>`:''}${time?`<time>${e(time)}</time>`:''}</span><span class="conversation-preview">${e(text)}</span></span>${unread?'<span class="unread-badge">未读</span>':''}</button>
+          <button type="button" class="conversation-more" aria-label="${e(p.name)} 的会话操作" aria-expanded="false" aria-controls="conversation-actions-${p.id}">${I('more')}</button>
+        </div>
+      </div>`;
+    }).join('') : empty('chat', '暂无最近聊天', '聊过的人会出现在这里。')}</div>
+    ${hidden.length?`<details class="hidden-conversations"><summary>已隐藏的会话（${hidden.length}）</summary>${hidden.map(({p})=>action('chat',p.id,`重新打开与 ${p.name} 的聊天`,e(p.name),'btn')).join('')}</details>`:''}</div>`;
   }
 
   if (page === 'profile') {
@@ -2020,7 +2116,7 @@ function renderSecondary(page, ctx, panelOnly=false) {
   return '';
 }
 
-const answerKeys = ['intent', 'ethnicity', 'faith', 'relationship', 'rhythm', 'trait'];
+const answerKeys = ['intent', 'position', 'ethnicity', 'faith', 'relationship', 'rhythm', 'trait'];
 
 function acceptsCandidate(person, selfAge, prefs = {}) {
   const { min = 24, max = 35 } = prefs;
@@ -2462,6 +2558,7 @@ shield:'M12 3 3.5 6v6c0 5 8.5 9 8.5 9s8.5-4 8.5-9V6ZM8 12l3 3 5-6',
 undo:'M3 10h6M3 10V4m0 6a8 8 0 1 1 2 8',
 play:'m8 4 13 8-13 8Z',pause:'M8 4v16M16 4v16',
 more:'M5 12h.01M12 12h.01M19 12h.01',
+pin:'m15 4 5 5-3 1-3 3v3l-2 2-6-6 2-2h3l3-3 1-3ZM9 15l-5 5',
 mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8',
 chevron:'m9 5 7 7-7 7',
 plus:'M12 5v14M5 12h14',lock:'M6 10h12v11H6ZM8 10V6a4 4 0 0 1 8 0v4m-4 5v2',
@@ -2495,8 +2592,10 @@ let state={...defaults(),...savedSession};
 let needsOnboarding=!location.hash&&!savedSession;
 for(const entry of state.history) if(entry.id==null && Number.isInteger(entry.index)) entry.id=people[entry.index%people.length].id;
 const intents=['认真约会','长期关系','先认识再决定'], rhythms=['先聊熟再见面','愿意尽快见面'], traits=['安静慢热','主动健谈','喜欢户外'];
+const positions=['1','0.5','0','Side'];
 const filterFields={
  age:{label:'年龄'},
+ position:{label:'Position',options:positions},
  intent:{label:'约会意图',options:intents},
  ethnicity:{label:'族裔背景',options:['亚裔','黑人或非裔','西语裔或拉丁裔','中东或北非裔','原住民','太平洋岛民','白人','多族裔','其他背景']},
  faith:{label:'宗教信仰',options:['无宗教信仰','基督教','佛教','伊斯兰教','犹太教','印度教','灵性信仰','其他信仰']},
@@ -2504,7 +2603,7 @@ const filterFields={
  rhythm:{label:'相处节奏',options:rhythms},
  trait:{label:'性格偏好',options:traits}
 };
-const quickFields=['age','intent','ethnicity','faith'];
+const quickFields=['age','position','intent','ethnicity','faith'];
 // Explicit fictional profile answers for this local demo. Empty fields mean undisclosed.
 const demoAnswers=[
  ['多族裔','无宗教信仰','单偶关系'],['黑人或非裔','基督教','仍在探索'],
@@ -2516,14 +2615,16 @@ const demoAnswers=[
 const demoSelf={age:28,traits:['安静慢热','喜欢户外'],tags:['摄影','电影','周末徒步','做饭']};
 people.forEach((p,i)=>{
  [p.ethnicity,p.faith,p.relationship]=demoAnswers[i];
+ p.position=positions[i%positions.length];
  p.intent=intents[i%3]; p.rhythm=rhythms[Math.floor(i/2)%2]; p.trait=traits[i%3]; p.wanted=traits[(i+1)%3];
  p.minAge=i===9?30:23; p.maxAge=38; p.tags.push(['烘焙','骑行','现场音乐'][i%3]);
 });
-// Earlier preview builds assigned generated cards an age from the selected slider.
+// Restore sample attributes for cards cached by older previews.
 for (const card of state.featuredBatch || []) {
- if (card.id < 10000000) continue;
  const source = people.find(person => person.photo === card.photo);
- if (source) card.age = source.age;
+ if (!source) continue;
+ if (card.id >= 10000000) card.age = source.age;
+ card.position ??= source.position;
 }
 function matchesPreferences(person){
  return acceptsCandidate(person,profileAge(),state.preferences || {});
@@ -2533,6 +2634,7 @@ function filterValue(key){
  const prefs=state.preferences||{};
  return key==='age'?`${prefs.min||24}–${prefs.max||35} 岁`:prefs[key]||'不限';
 }
+let quickFilterScroll=0;
 function quickFilters(){
  const buttons=quickFields.map(key=>{
   const value=filterValue(key),active=key==='age'||value!=='不限';
@@ -2540,7 +2642,42 @@ function quickFilters(){
   const label=key==='age'?value:key==='ethnicity'?'族裔':key==='faith'?'信仰':title;
   return `<button data-action="filter-field" data-id="${key}" class="quick-filter ${active?'chosen':''}" aria-label="${title}，${escape(value)}"><span>${label}${icon('chevron')}</span></button>`;
  }).join('');
- return `<div class="filter-strip"><div class="quick-fields">${buttons}</div><button class="all-filters" data-action="preferences">更多${icon('chevron')}</button></div>`;
+ return `<div class="filter-strip"><div class="quick-fields" role="group" aria-label="快捷筛选">${buttons}</div><button class="all-filters" data-action="preferences">更多${icon('chevron')}</button></div>`;
+}
+function bindQuickFilters(scroller){
+ if(!scroller)return;
+ scroller.scrollLeft=quickFilterScroll;
+ let drag,suppressClick=false;
+ scroller.addEventListener('pointerdown',e=>{
+  suppressClick=false;
+  if(e.pointerType!=='mouse'||e.button!==0||scroller.scrollWidth<=scroller.clientWidth)return;
+  drag={id:e.pointerId,x:e.clientX,left:scroller.scrollLeft};
+ });
+ scroller.addEventListener('pointermove',e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x;
+  if(!suppressClick){
+   if(Math.abs(dx)<6)return;
+   suppressClick=true;
+   scroller.setPointerCapture(e.pointerId);
+   scroller.classList.add('is-dragging');
+  }
+  scroller.scrollLeft=drag.left-dx;
+ });
+ function endDrag(e){
+  if(drag?.id!==e.pointerId)return;
+  drag=null;
+  scroller.classList.remove('is-dragging');
+ }
+ for(const event of ['pointerup','pointercancel','pointerleave','lostpointercapture']){
+  scroller.addEventListener(event,endDrag);
+ }
+ scroller.addEventListener('click',e=>{
+  if(!suppressClick||e.detail===0)return;
+  suppressClick=false;
+  e.preventDefault();
+  e.stopPropagation();
+ },true);
 }
 function filterDirectory(){
  const rows=Object.entries(filterFields).map(([key,field])=>`<button class="filter-row" data-action="filter-from-list" data-id="${key}"><strong>${field.label}</strong><span>${escape(filterValue(key))}</span>${icon('chevron')}</button>`).join('');
@@ -2599,7 +2736,8 @@ function eligible(p){
 }
 function relationEnded(id){return state.blocked.includes(id)||state.unmatched.includes(id)}
 function fit(p){
- return scoreCandidate(p, {...demoSelf, age:profileAge(), traits:state.onboarded?[]:demoSelf.traits, tags:state.profile.publicInterests ?? []}, state.preferences || {});
+ const ownTraits=traits.includes(state.profile.trait)?[state.profile.trait]:state.onboarded?[]:demoSelf.traits;
+ return scoreCandidate(p, {...demoSelf, age:profileAge(), traits:ownTraits, tags:state.profile.publicInterests ?? []}, state.preferences || {});
 }
 // Extend the free prototype deck once its fixed sample profiles are exhausted.
 function extraDemoPerson(excludeId){
@@ -2660,7 +2798,8 @@ function nav(){
  return pages.map(([id,label,i])=>`<button data-page="${id}"><span class="nav-glyph">${icon(i)}</span><span class="nav-label">${label}</span></button>`).join('');
 }
 function updateNavigation(){
- const counts={likes:incoming().length,messages:state.matched.filter(chatUnread).length};
+ const conversations=new Set([...state.matched,...(state.nearbyChats||[])]);
+ const counts={likes:incoming().length,messages:[...conversations].filter(id=>!relationEnded(id)&&!state.hiddenChats?.includes(id)&&chatUnread(id)).length};
  for(const button of app.querySelectorAll('.side-nav [data-page],.bottom-nav [data-page]')){
   const id=button.dataset.page,active=activeTab()===id;
   button.classList.toggle('active',active);
@@ -2743,11 +2882,80 @@ function render(){
  app.querySelector('.account-button strong').textContent=state.profile.name;
  updateHeartWallet();
  updateNavigation();
- workspace.querySelector('#main').innerHTML=inlineMarkup`${isDiscovery?discover():page==='nearby'?nearby():secondaryContent()}`;
+ const main=workspace.querySelector('#main');
+ const previousFilters=main.querySelector('.quick-fields');
+ if(previousFilters)quickFilterScroll=previousFilters.scrollLeft;
+ if(isDiscovery)renderDiscovery(main);
+ else main.innerHTML=inlineMarkup`${page==='nearby'?nearby():secondaryContent()}`;
  if(audioControl&&!audioControl.isConnected)stopAudio();
  if(page==='curated')bindFeaturedDrag(app.querySelector('.featured-track'));
- if(page==='discover')bindPortrait();
+ if(page==='discover'){
+  bindQuickFilters(main.querySelector('.quick-fields'));
+  bindPortrait();
+ }
  if(isDiscovery)bindSkipBubble(workspace.querySelector('.skip-bubble'));
+ if(page==='messages')bindConversationSwipe(workspace.querySelector('.conversation-list'));
+}
+function bindConversationSwipe(list){
+ let openRow,drag,suppressClick=false;
+ function show(row,open){
+  row.classList.toggle('is-open',open);
+  row.querySelector('.conversation-actions').inert=!open;
+  row.querySelector('.conversation-more').setAttribute('aria-expanded',String(open));
+ }
+ function reveal(row){
+  if(openRow)show(openRow,false);
+  openRow=row;
+  if(row)show(row,true);
+ }
+ function reset(){
+  if(!drag)return;
+  drag.row.classList.remove('is-dragging');
+  drag.row.style.removeProperty('--conversation-offset');
+  drag=null;
+ }
+ list.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary||event.button!==0)return;
+  suppressClick=false;
+  const row=event.target.closest('.conversation-item');
+  if(!row)return;
+  const width=row.querySelector('.conversation-actions').offsetWidth;
+  drag={row,id:event.pointerId,x:event.clientX,y:event.clientY,width,wasOpen:row===openRow};
+ });
+ list.addEventListener('pointermove',event=>{
+  if(drag?.id!==event.pointerId)return;
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  if(!drag.active){
+   if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+   if(Math.abs(dx)<=Math.abs(dy)*1.2||(!drag.wasOpen&&dx>0)){reset();return}
+   if(openRow&&openRow!==drag.row)reveal(null);
+   drag.active=suppressClick=true;
+   list.setPointerCapture(event.pointerId);
+   drag.row.classList.add('is-dragging');
+  }
+  const offset=(drag.wasOpen?-drag.width:0)+dx;
+  drag.row.style.setProperty('--conversation-offset',`${Math.max(-drag.width,Math.min(0,offset))}px`);
+ });
+ list.addEventListener('pointerup',event=>{
+  if(drag?.id!==event.pointerId)return;
+  const {row,x,active,wasOpen}=drag;
+  reset();
+  if(active)reveal(event.clientX-x<(wasOpen?34:-34)?row:null);
+ });
+ list.addEventListener('pointercancel',reset);
+ list.addEventListener('lostpointercapture',event=>{if(event.target===list)reset()});
+ list.addEventListener('pointerleave',()=>{if(drag&&!drag.active)reset()});
+ list.addEventListener('click',event=>{
+  if(suppressClick&&event.detail){suppressClick=false;event.stopPropagation();return}
+  const row=event.target.closest('.conversation-item');
+  if(event.target.closest('.conversation-more')){reveal(row===openRow?null:row);return}
+  if(openRow&&event.target.closest('.conversation-face')){reveal(null);event.stopPropagation()}
+ });
+ list.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||!openRow)return;
+  openRow.querySelector('.conversation-more').focus();
+  reveal(null);
+ });
 }
 function bindSkipBubble(button){
  if(!button)return;
@@ -2904,11 +3112,24 @@ function featuredDeck(){
  ${people.some(p=>!relationEnded(p.id)&&matchesPreferences(p))?`<button class="refresh-picks" data-action="review-batch" data-id="${state.featuredRound}" ${cards?'hidden':' '}>再看五位 · ${batchPrice} 积分</button>`:'<button class="refresh-picks" data-action="preferences">调整筛选</button>'}
  ${available.length>1?`<div class="deck-arrows"><button data-action="deck-step" data-id="-1" aria-label="上一位">${icon('arrow')}</button><button data-action="deck-step" data-id="1" aria-label="下一位">${icon('chevron')}</button></div>`:''}</div>`;
 }
-function discover(){
+function renderDiscovery(main){
  const featured=page==='curated';
- return `<section class="discovery-page${featured?' picks-page':''}">
-  <nav class="discover-modes" aria-label="发现模式"><button class="btn${featured?'':' primary'}" data-page="discover" aria-pressed="${!featured}">推荐</button><button class="btn${featured?' primary':''}" data-page="curated" aria-pressed="${featured}">${icon('sparkles')}精准匹配</button></nav>
-  <div class="discovery-panel">${featured?featuredDeck():recommendationPanel(currentPerson())}</div>
+ const content=featured?featuredDeck():recommendationPanel(currentPerson());
+ const view=main.querySelector('.discovery-page');
+ if(view){
+  const modes=view.querySelector('.discover-modes');
+  modes.dataset.mode=page;
+  for(const button of modes.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.page===page));
+  view.classList.toggle('picks-page',featured);
+  view.querySelector('.discovery-panel').innerHTML=inlineMarkup`${content}`;
+  return;
+ }
+ main.innerHTML=inlineMarkup`<section class="discovery-page${featured?' picks-page':''}">
+  <nav class="discover-modes" data-mode="${page}" aria-label="发现模式">
+   <button type="button" data-page="discover" aria-pressed="${!featured}">推荐</button>
+   <button type="button" data-page="curated" aria-pressed="${featured}">${icon('sparkles')}精准匹配</button>
+  </nav>
+  <div class="discovery-panel">${content}</div>
  </section>`;
 }
 const nearbyDemoDistances=[350,800,1200,1800,2600,3400,4200,5100,6300,7800];
@@ -2941,7 +3162,7 @@ function recommendationPanel(p){
    ${next?`<div class="portrait-preview" aria-hidden="true"><div class="portrait-preview-photo"><img src="${next.photo}" alt="" draggable="false"></div></div>`:''}
    <div class="portrait-reader" tabindex="0" aria-label="上下阅读资料，左右滑动选择人物">
     <div class="reader-intro">
-     <div class="name-line"><div><h2>${p.name}<span>, ${p.age}</span></h2><p>${p.city} · ${p.intent}</p></div>
+     <div class="name-line"><div><h2>${p.name}<span>, ${p.age}</span></h2><p class="portrait-meta">${positions.includes(p.position)?`<span class="portrait-position" aria-label="Position: ${escape(p.position)}">${escape(p.position)}</span>`:''}<span>${escape([p.city,p.intent].filter(Boolean).join(' · '))}</span></p></div>
       <button class="undo-action" data-action="undo" aria-label="撤销上次跳过" ${canUndo?'':'disabled'}>${icon('undo')}</button>
       <button class="more-action" data-action="profile-options" data-id="${p.id}" aria-label="更多推荐操作" aria-haspopup="dialog">${icon('more')}</button></div>
     </div>
@@ -2950,7 +3171,7 @@ function recommendationPanel(p){
      <section class="answer-panel"><h3>我的理想周末</h3><p>${answers[(p.id-1)%answers.length]}</p></section>
      <section class="profile-block"><h3>关于我</h3><p>${p.bio}</p><div class="profile-interests">${p.tags.map(t=>`<span>${escape(t)}</span>`).join('')}</div>${shared?`<p class="profile-shared">${icon('sparkles')}你们都喜欢${escape(shared)}</p>`:''}
      ${waveformButton('voice',p.id,'试听理想周末语音','portrait-voice')}
-     <dl class="profile-table">${[['约会期待',p.intent],['相处节奏',p.rhythm],['我的性格',p.trait],['照片验证','一致性已验证 · 演示']].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>
+     <dl class="profile-table">${[['约会期待',p.intent],['相处节奏',p.rhythm],['我的性格',p.trait],['照片验证','一致性已验证 · 演示']].filter(([,value])=>value).map(([k,v])=>`<div><dt>${k}</dt><dd>${escape(v)}</dd></div>`).join('')}</dl></section>
      ${moments.map((m,i)=>`<figure class="life-entry"><div class="feed-image"><img src="${m.photo}" loading="lazy" alt="${m.title}" draggable="false">${photoButton(p,i+1,m.title)}</div><figcaption><strong>${m.title}</strong><p>${m.text}</p></figcaption></figure>`).join('')}
     </div>
    </div>
@@ -3020,7 +3241,13 @@ function syncRoute(){
  if(route==='onboarding'||(!route&&needsOnboarding)){beginOnboarding();return}
  const p=chatPerson();
  if(p){
-  if(chatUnread(p.id)){state.readChats.push(p.id);save()}
+  const unread=chatUnread(p.id),hidden=state.hiddenChats?.includes(p.id);
+  if(unread){
+   setChatFlag('markedUnreadChats',p.id,false);
+   if(!state.readChats.includes(p.id))state.readChats.push(p.id);
+  }
+  if(hidden)setChatFlag('hiddenChats',p.id,false);
+  if(unread||hidden)save();
   render();
   finishPageLoad();
   app.querySelector('#chat-title').focus({preventScroll:true});
@@ -3037,6 +3264,7 @@ function syncRoute(){
 window.addEventListener('hashchange',syncRoute);
 function openSheet(title,body,cls='',{leading='',trailing}={}){
  const replacing=sheet.open;
+ sheet.querySelector('.profile-voice-player')?.pause();
  if(!replacing)modalFocus=document.activeElement;
  const hasSettingsParent=replacing&&cls!=='profile-settings-sheet'&&(sheet.classList.contains('profile-settings-sheet')||sheet.hasAttribute('data-profile-child'));
  sheet.toggleAttribute('data-profile-child',hasSettingsParent);
@@ -3047,6 +3275,72 @@ function openSheet(title,body,cls='',{leading='',trailing}={}){
  else sheet.querySelector('.sheet-head button')?.focus({preventScroll:true});
 }
 const profileInterests = [...new Set(interests.flat())];
+const discoveryProfileFields=[
+ ['intent','约会意向',intents],
+ ['position','Position',positions],
+ ['rhythm','相处节奏',rhythms],
+ ['trait','性格',traits],
+ ['relationship','关系形式',filterFields.relationship.options]
+];
+const voiceTypes={mp3:'mpeg',m4a:'mp4',wav:'wav'};
+const voiceMaxBytes=1024*1024;
+function isProfileVoice(src){
+ return typeof src==='string'&&src.length<=Math.ceil(voiceMaxBytes/3)*4+32&&/^data:audio\/(?:mpeg|mp4|wav);base64,[A-Za-z0-9+/]+=*$/.test(src);
+}
+function bindProfileVoice(editor,savedVoice){
+ const input=editor.querySelector('#profile-voice');
+ const player=editor.querySelector('.profile-voice-player');
+ const remove=editor.querySelector('#remove-profile-voice');
+ const status=editor.querySelector('#profile-voice-status');
+ let voice=isProfileVoice(savedVoice)?savedVoice:'', reading=false;
+ function showVoice(){
+  player.pause();
+  player.hidden=remove.hidden=!voice;
+  if(voice)player.src=voice;
+  else{player.removeAttribute('src');player.load()}
+ }
+ showVoice();
+ input.onchange=()=>{
+  const file=input.files[0];
+  if(!file)return;
+  const format=voiceTypes[file.name.split('.').at(-1).toLowerCase()];
+  const reject=message=>{status.textContent=message;input.value=''};
+  if(!Object.values(voiceTypes).includes(format)){reject('请选择 MP3、M4A 或 WAV 音频。');return}
+  if(!file.size||file.size>voiceMaxBytes){reject('请选择不超过 1 MB 的音频。');return}
+  const reader=new FileReader();
+  reading=input.disabled=remove.disabled=true;
+  status.textContent='正在读取音频…';
+  const finish=message=>{
+   reading=input.disabled=remove.disabled=false;
+   input.value='';
+   status.textContent=message;
+  };
+  reader.onload=()=>{
+   const src=reader.result.replace(/^data:[^,]+,/, `data:audio/${format};base64,`);
+   const probe=new Audio();
+   const timer=setTimeout(()=>checked(false),8000);
+   function checked(valid){
+    clearTimeout(timer);
+    probe.onloadedmetadata=probe.onerror=null;
+    probe.removeAttribute('src');
+    probe.load();
+    if(!valid){finish('无法读取这段音频，请换一个文件。');return}
+    voice=src;
+    showVoice();
+    finish('语音已加入草稿，保存后保留。');
+   }
+   probe.onloadedmetadata=()=>checked(Number.isFinite(probe.duration)&&probe.duration>0);
+   probe.onerror=()=>checked(false);
+   probe.preload='metadata';
+   probe.src=src;
+  };
+  reader.onerror=()=>finish('读取失败，请重新选择音频。');
+  reader.readAsDataURL(file);
+ };
+ player.onerror=()=>{if(voice)status.textContent='无法试听，请换一段音频。'};
+ remove.onclick=()=>{voice='';showVoice();status.textContent='已从草稿移除语音。';input.focus()};
+ return ()=>reading?null:voice;
+}
 
 function editOwnProfile(draft = state.profile) {
  const fields = profileInterests.map(tag => `<label class="check-row"><input type="checkbox" name="interest" value="${escape(tag)}" ${draft.publicInterests?.includes(tag) ? 'checked' : ''}>${escape(tag)}</label>`).join('');
@@ -3055,9 +3349,24 @@ function editOwnProfile(draft = state.profile) {
   <label for="profile-city">居住城市</label><input id="profile-city" maxlength="60" value="${escape(draft.city)}">
   <label class="check-row"><input type="checkbox" id="hide-city" ${draft.hideCity ? 'checked' : ''}>不在公开资料展示城市</label>
   <label for="profile-bio">关于我</label><textarea id="profile-bio" maxlength="200">${escape(draft.bio)}</textarea>
-  ${state.onboarded?`<label for="profile-intent">关系意向</label><select id="profile-intent"><option value="">先不设置</option>${intents.map(intent=>`<option ${draft.intent===intent?'selected':''}>${escape(intent)}</option>`).join('')}</select>`:''}
+  <section id="own-discovery-fields" aria-labelledby="own-discovery-title">
+   <h3 id="own-discovery-title">发现资料</h3>
+   <p class="muted">选填。填写后的内容会显示在你的公开资料里。</p>
+   ${discoveryProfileFields.map(([key,label,options])=>`<label for="profile-${key}">${label}${key==='position'?'（选填）':''}</label><select id="profile-${key}"><option value="">不公开</option>${options.map(value=>`<option value="${escape(value)}" ${draft[key]===value?'selected':''}>${escape(value)}</option>`).join('')}</select>`).join('')}
+   <label for="profile-weekend">我的理想周末</label><textarea id="profile-weekend" maxlength="160" placeholder="例如：找家咖啡店坐一会儿，再去看电影。">${escape(draft.weekend)}</textarea>
+   <fieldset class="own-interest-options"><legend>公开兴趣</legend>${fields}</fieldset>
+   <fieldset class="profile-voice-field">
+    <legend>语音名片（选填）</legend>
+    <label class="profile-voice-picker">${icon('mic')} 选择语音
+     <input id="profile-voice" type="file" aria-label="选择语音" aria-describedby="profile-voice-help" accept=".mp3,.m4a,.wav,audio/mpeg,audio/mp4,audio/wav">
+    </label>
+    <small id="profile-voice-help" class="muted">MP3、M4A 或 WAV，最大 1 MB。音频保存在本机。</small>
+    <audio class="profile-voice-player" aria-label="试听语音名片" controls preload="metadata" hidden></audio>
+    <button type="button" class="btn" id="remove-profile-voice" hidden>移除语音</button>
+    <p id="profile-voice-status" role="status"></p>
+   </fieldset>
+  </section>
   <fieldset id="own-album-editor"></fieldset>
-  <fieldset class="own-interest-options"><legend>公开兴趣</legend>${fields}</fieldset>
   <div class="own-edit-actions"><button class="btn primary" type="submit">保存资料</button></div>
  </form>`, 'own-profile-editor', {
   leading:`<button type="button" data-action="close" aria-label="返回我的">${icon('arrow')}</button>`,
@@ -3066,6 +3375,7 @@ function editOwnProfile(draft = state.profile) {
  sheet.querySelector('#preview-own-draft').onclick = previewOwnDraft;
  const editor = sheet.querySelector('#own-profile-form');
  editor.readAlbum = bindAlbumEditor(editor.querySelector('#own-album-editor'), draft.album);
+ editor.readVoice = bindProfileVoice(editor,draft.voice);
  editor.addEventListener('submit', event => {
   event.preventDefault();
   const draft = readOwnDraft();
@@ -3074,7 +3384,7 @@ function editOwnProfile(draft = state.profile) {
   state.profile = {...previous, ...draft};
   if (!save()) {
    state.profile = previous;
-   sheet.querySelector('.album-status').textContent = '本机保存失败，请减少照片后重试。草稿仍在。';
+   sheet.querySelector('.album-status').textContent = '本机保存失败，请减少照片或语音后重试。草稿仍在。';
    return;
   }
   closeSheet(); render();
@@ -3089,12 +3399,14 @@ function readOwnDraft() {
  field.oninput = () => field.setCustomValidity('');
  if (!field.reportValidity()) return null;
  const album = field.form.readAlbum();
- if (!album) return null;
- return { album,
+ const voice = field.form.readVoice();
+ if (!album||voice===null) return null;
+ const discovery=Object.fromEntries(discoveryProfileFields.map(([key])=>[key,sheet.querySelector(`#profile-${key}`).value]));
+ return { album, voice,
   name, city: sheet.querySelector('#profile-city').value.trim(),
   hideCity: sheet.querySelector('#hide-city').checked,
   bio: sheet.querySelector('#profile-bio').value.trim(),
-  intent: sheet.querySelector('#profile-intent')?.value || '',
+  ...discovery, weekend: sheet.querySelector('#profile-weekend').value.trim(),
   publicInterests: [...sheet.querySelectorAll('[name="interest"]:checked')].map(input => input.value)
  };
 }
@@ -3106,18 +3418,24 @@ function previewOwnDraft(){
  const [portrait]=publicAlbum(draft.album);
  const city=draft.hideCity?'':draft.city;
  const tags=draft.publicInterests.filter(tag=>profileInterests.includes(tag));
+ const details=discoveryProfileFields.filter(([key,,options])=>options.includes(draft[key]));
  openSheet('公开资料预览', `<article class="own-public-profile">
   <header class="visitor-summary">
    <div class="visitor-identity">
     <button type="button" class="visitor-avatar" data-public-photo aria-label="查看主照片" aria-haspopup="dialog"><img src="${portrait.src}" alt="${portrait.label}"></button>
     <div><h3>${escape(draft.name)} <small>${profileAge()} 岁</small></h3>
      ${city?`<p class="visitor-city">${icon('location')}${escape(city)}</p>`:''}
-     ${intents.includes(draft.intent)?`<p class="visitor-intent">${escape(draft.intent)}</p>`:''}
     </div>
    </div>
    ${draft.bio?`<p class="visitor-bio">${escape(draft.bio)}</p>`:''}
    ${tags.length?`<ul class="sheet-tags" aria-label="公开兴趣">${tags.map(tag=>`<li class="pill">${escape(tag)}</li>`).join('')}</ul>`:''}
+   ${isProfileVoice(draft.voice)?`<audio class="profile-voice-player" aria-label="语音名片" controls preload="metadata" src="${escape(draft.voice)}"></audio>`:''}
   </header>
+  ${details.length||draft.weekend?`<section class="visitor-summary visitor-discovery" aria-labelledby="visitor-discovery-title">
+   <h3 id="visitor-discovery-title">发现资料</h3>
+   ${details.length?`<dl class="profile-table">${details.map(([key,label])=>`<div><dt>${label}</dt><dd>${escape(draft[key])}</dd></div>`).join('')}</dl>`:''}
+   ${draft.weekend?`<h4>我的理想周末</h4><p class="visitor-bio">${escape(draft.weekend)}</p>`:''}
+  </section>`:''}
   ${publicAlbumMarkup(draft.album)}
  </article>`, 'own-profile-preview', {
   leading:`<button type="button" id="back-to-draft" aria-label="返回编辑">${icon('arrow')}</button>`,
@@ -3152,7 +3470,7 @@ sheet.addEventListener('cancel',e=>{
  if(!sheet.classList.contains('wallet-dialog'))return;
  e.preventDefault();actions['wallet-back']();
 });
-sheet.addEventListener('close',()=>{if(!sheet.open){walletReturn=null;if(audioControl&&sheet.contains(audioControl))stopAudio()}});
+sheet.addEventListener('close',()=>{if(!sheet.open){walletReturn=null;sheet.querySelector('.profile-voice-player')?.pause();if(audioControl&&sheet.contains(audioControl))stopAudio()}});
 function safetyButton(p){
  return `<button type="button" class="btn safety-link" data-action="safety-menu" data-id="${p.id}" aria-haspopup="dialog">${icon('shield')} 安全与关系</button>`;
 }
@@ -3247,13 +3565,13 @@ function profileMoments(p){
  const first=(p.id-1)%lifeMoments.length;
  return [lifeMoments[first],lifeMoments[(first+1)%lifeMoments.length]];
 }
-function portraitSwipeThreshold(width){
- return Math.max(1,Math.min(92,width*.24));
+function portraitSwipeThreshold(width,touch=false){
+ return touch?Math.max(38,Math.min(64,width*.16)):Math.max(1,Math.min(92,width*.24));
 }
-function setPortraitSwipe(stage,offset){
+function setPortraitSwipe(stage,offset,touch=false){
  const width=Math.max(1,stage.clientWidth);
  const tilt=Math.max(-11,Math.min(11,offset/width*18));
- const progress=Math.min(1,Math.abs(offset)/portraitSwipeThreshold(width));
+ const progress=Math.min(1,Math.abs(offset)/portraitSwipeThreshold(width,touch));
  stage.style.setProperty('--swipe-offset',`${offset}px`);
  stage.style.setProperty('--swipe-tilt',`${tilt.toFixed(2)}deg`);
  stage.style.setProperty('--swipe-progress',progress.toFixed(3));
@@ -3343,36 +3661,67 @@ function bindPortrait(){
   delete stage.dataset.swipeState;
   setPortraitSwipe(stage,0);
  }
- reader.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||swipeBusy||e.target.closest('button,a,summary,input,textarea'))return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null};
- });
- function track(e){
-  if(!drag||drag.id!==e.pointerId||swipeBusy)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,ax=Math.abs(dx),ay=Math.abs(dy);
-  if(!drag.axis&&Math.max(ax,ay)>10){
-   drag.axis=ax>ay*1.45?'x':'y';
-   if(drag.axis==='x'){
-    reader.setPointerCapture(e.pointerId);
-    stage.dataset.swipeState='dragging';
-   }
+ const canStart=target=>!swipeBusy&&!target.closest('button,a,summary,input,textarea');
+ const start=(point,id,touch)=>{drag={id,x:point.clientX,y:point.clientY,axis:null,touch,started:performance.now()}};
+ function track(point,claim){
+  if(!drag||swipeBusy)return;
+  const dx=point.clientX-drag.x,dy=point.clientY-drag.y,ax=Math.abs(dx),ay=Math.abs(dy);
+  if(!drag.axis){
+   const slop=drag.touch?7:10;
+   if(Math.max(ax,ay)<slop)return;
+   if(ax>ay*(drag.touch?1.2:1.45))drag.axis='x';
+   else if(ay>=ax||Math.max(ax,ay)>=16)drag.axis='y';
   }
   if(drag.axis!=='x')return;
-  setPortraitSwipe(stage,dx);
-  return dx;
+  const first=stage.dataset.swipeState!=='dragging';
+  if(!claim(first)){reset();return}
+  stage.dataset.swipeState='dragging';
+  setPortraitSwipe(stage,dx,drag.touch);
  }
- reader.addEventListener('pointermove',track);
- reader.addEventListener('pointerup',e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  const dx=track(e);
-  if(Math.abs(dx)>=portraitSwipeThreshold(stage.clientWidth)){
-   drag=null;
-   completeSwipe(dx>0?'like':'skip');
-  }else reset();
+ function release(point){
+  if(drag?.axis!=='x'){reset();return}
+  const dx=point.clientX-drag.x,dy=point.clientY-drag.y;
+  const threshold=portraitSwipeThreshold(stage.clientWidth,drag.touch);
+  if(drag.touch&&Math.abs(dx)<=Math.abs(dy)){reset();return}
+  const flick=drag.touch&&Math.abs(dx)>=30&&Math.abs(dx)>Math.abs(dy)*1.2&&performance.now()-drag.started<240;
+  if(Math.abs(dx)<threshold&&!flick){reset();return}
+  drag=null;
+  completeSwipe(dx>0?'like':'skip');
+ }
+ reader.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'&&e.isPrimary&&e.button===0&&canStart(e.target))start(e,e.pointerId,false);
  });
- reader.addEventListener('pointerleave',()=>{if(drag?.axis!=='x')reset()});
- reader.addEventListener('pointercancel',reset);
- reader.addEventListener('lostpointercapture',e=>{if(e.target===reader)reset()});
+ reader.addEventListener('pointermove',e=>{
+  if(drag?.touch!==false||drag.id!==e.pointerId)return;
+  track(e,first=>{if(first)reader.setPointerCapture(e.pointerId);return true});
+ });
+ reader.addEventListener('pointerup',e=>{
+  if(drag?.touch===false&&drag.id===e.pointerId)release(e);
+ });
+ reader.addEventListener('pointerleave',()=>{if(drag?.touch===false&&drag.axis!=='x')reset()});
+ reader.addEventListener('pointercancel',()=>{if(drag?.touch===false)reset()});
+ reader.addEventListener('lostpointercapture',e=>{if(e.target===reader&&drag?.touch===false)reset()});
+ reader.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1){reset();return}
+  if(canStart(e.target))start(e.touches[0],e.touches[0].identifier,true);
+ },{passive:true});
+ reader.addEventListener('touchmove',e=>{
+  if(!drag?.touch)return;
+  if(e.touches.length!==1){reset();return}
+  const point=e.touches[0];
+  if(point.identifier!==drag.id)return;
+  track(point,()=>{
+   if(!e.cancelable)return false;
+   e.preventDefault();
+   return true;
+  });
+ },{passive:false});
+ reader.addEventListener('touchend',e=>{
+  if(!drag?.touch)return;
+  const point=Array.from(e.changedTouches).find(touch=>touch.identifier===drag.id);
+  if(point)release(point);
+ },{passive:true});
+ reader.addEventListener('touchcancel',()=>{if(drag?.touch)reset()},{passive:true});
  reader.addEventListener('keydown',e=>{
   if(e.target!==reader||e.repeat||!['ArrowLeft','ArrowRight'].includes(e.key))return;
   e.preventDefault();completeSwipe(e.key==='ArrowRight'?'like':'skip');
@@ -3439,7 +3788,11 @@ function chatPerson(){
  return id&&canChat(Number(id))&&!relationEnded(Number(id))?person(id):null;
 }
 function chatExample(id){return state.onboarded?undefined:chatExamples[id]}
-function chatUnread(id){return Boolean(chatExample(id)&&!state.readChats.includes(id)&&!state.messages[id]?.length)}
+function chatUnread(id){return Boolean(state.markedUnreadChats?.includes(id)||(chatExample(id)&&!state.readChats.includes(id)&&!state.messages[id]?.length))}
+function setChatFlag(key,id,enabled){
+ const values=state[key]||[];
+ state[key]=enabled?[...new Set([...values,id])]:values.filter(value=>value!==id);
+}
 function chatTime(value,includeTime=false){
  const sent=new Date(value);
  const now=new Date();
@@ -3797,6 +4150,27 @@ const actions={
  },
  'like-back'(id){id=Number(id);if(!incoming().includes(id))return;if(id!==3&&!state.unlocked.includes(id)){actions['unlock-like'](id);return}const p=person(id);demoMatch(p);save();render();match(p)},chat,
  'chat-back'(){if(history.state?.fromKinPage)history.back();else navigate('messages')},
+ 'chat-pin'(id){
+  id=Number(id);if(!canChat(id)||relationEnded(id))return;
+  setChatFlag('pinnedChats',id,!state.pinnedChats?.includes(id));
+  save();render();
+  app.querySelector(`#conversation-actions-${id} + .conversation-face .conversation-more`)?.focus({preventScroll:true});
+ },
+ 'chat-unread'(id){
+  id=Number(id);if(!canChat(id)||relationEnded(id))return;
+  const unread=chatUnread(id);
+  setChatFlag('markedUnreadChats',id,!unread);
+  if(unread&&!state.readChats.includes(id))state.readChats.push(id);
+  save();render();
+  app.querySelector(`#conversation-actions-${id} + .conversation-face .conversation-more`)?.focus({preventScroll:true});
+ },
+ 'chat-hide'(id){
+  id=Number(id);if(!canChat(id)||relationEnded(id))return;
+  setChatFlag('hiddenChats',id,true);
+  save();render();
+  app.querySelector('.hidden-conversations summary')?.focus({preventScroll:true});
+  toast('已隐藏，可在列表底部重新打开');
+ },
  'nearby-chat'(id){
   const p=person(id);
   if(page!=='nearby'||!p||relationEnded(p.id))return;
