@@ -581,10 +581,14 @@ body { background: var(--paper); color: var(--ink); }
 .task-center-sheet .rewards-strip button:disabled {
   background: var(--paper); color: var(--muted);
 }
-.task-center-sheet .reward-item { border-color: var(--brand-border); }
+.task-center-sheet .reward-item {
+  display: grid; grid-template-columns: minmax(0, 1fr) 68px;
+  border-color: var(--brand-border);
+}
+.task-center-sheet .reward-item > span { text-align: right; }
 .task-center-sheet .reward-item strong { color: var(--plum); }
 .task-center-sheet .reward-item em { color: var(--pink); font-style: normal; }
-.task-center-sheet .reward-item button { background: var(--lilac); color: var(--plum); }
+.task-center-sheet .reward-item button { width: 100%; padding-inline: 6px; background: var(--lilac); color: var(--plum); }
 .discover-modes {
   --mode-gap: 4px;
   position: relative; isolation: isolate;
@@ -629,10 +633,14 @@ body.reduce-motion .discover-modes::before { transition: none; }
 }
 .nearby-chat { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: transparent; color: var(--plum); }
 .nearby-chat .icon { width: 19px; height: 19px; }
-.nearby-person img { display: block; width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+.nearby-person img { display: block; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; object-position: center 30%; }
+.nearby-info { display: grid; min-width: 0; gap: 3px; }
 .nearby-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
 .nearby-name b { overflow-wrap: anywhere; }
 .nearby-name small { color: var(--muted); }
+.nearby-activity { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.nearby-activity.is-online { display: flex; align-items: center; gap: 5px; color: #386750; }
+.nearby-activity.is-online::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .nearby-distance { border-radius: 8px; padding: 5px 8px; background: var(--soft); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .nearby-person:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
 .nearby-empty { padding: 20px 12px; display: grid; justify-items: start; gap: 12px; color: var(--muted); }
@@ -718,7 +726,7 @@ button:focus-visible, summary:focus-visible, .portrait-reader:focus-visible {
   transition: transform .3s cubic-bezier(.22,.8,.3,1), opacity .3s ease-out;
 }
 .portrait-preview-photo {
-  position: relative; overflow: hidden; aspect-ratio: 1;
+  position: relative; overflow: hidden; height: 100%;
   border-radius: 10px; background: #eae2e8;
 }
 .portrait-preview-photo img {
@@ -730,10 +738,6 @@ button:focus-visible, summary:focus-visible, .portrait-reader:focus-visible {
   content: ""; position: absolute; inset: 0;
   background: #f5ecf040; pointer-events: none;
 }
-.portrait-preview::after {
-  content: ""; display: block; height: 112px; margin-top: 13px;
-  border: 1px solid #eae0e8; border-radius: 10px; background: #faf6f98c;
-}
 .portrait-reader {
   position: absolute; z-index: 1; inset: 1px var(--card-inset) 14px;
   overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none;
@@ -743,7 +747,9 @@ button:focus-visible, summary:focus-visible, .portrait-reader:focus-visible {
   transform-origin: 50% 83%; transition: transform .25s cubic-bezier(.22,.8,.3,1);
 }
 .portrait-reader .reader-intro { padding: 4px 12px 14px; }
-.portrait-reader .story-sequence { padding-inline: 12px; padding-bottom: 58px; }
+.portrait-cover { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+.portrait-cover-photo { margin: 0 12px; }
+.portrait-reader .story-sequence { padding: 14px 12px 58px; }
 .portrait-stage[data-swipe-state=dragging] :is(.portrait-reader, .portrait-preview, .portrait-stamp) {
   user-select: none; transition: none;
 }
@@ -760,6 +766,7 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 .story-sequence figure { margin: 0; }
 .feed-image { position: relative; overflow: hidden; border-radius: 10px; }
 .feed-image img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 32%; }
+.portrait-cover-photo img { height: 100%; aspect-ratio: auto; }
 .floating-action {
   position: relative; display: grid; place-items: center; padding: 0; border-radius: 50%;
   color: #302639; user-select: none; touch-action: manipulation;
@@ -831,8 +838,7 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 .preference-card { position: absolute; bottom: 14px; left: 14px; right: 14px; padding: 17px 18px 62px; background: white; color: var(--text); border-radius: 10px; }
 .prompt-detail { display: grid; width: 100%; gap: 8px; padding: 0; text-align: left; }
 .prompt-detail strong { font-size: clamp(22px,4vw,31px); line-height: 1.28; }
-.picks-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; position: relative; flex: none; min-height: 68px; padding: 5px 18px 5px 78px; }
-.picks-footer .skip-bubble { bottom: 11px; }
+.picks-footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: none; min-height: 54px; padding: 5px 18px; }
 .deck-arrows { display: flex; }
 .deck-arrows .icon { width: 17px; }
 .refresh-picks { min-height: 44px; color: #605961; font-size: 13px; }
@@ -863,7 +869,8 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
   overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; user-select: none;
 }
 .quick-fields::-webkit-scrollbar { display: none; }
-.quick-fields.is-dragging, .quick-fields.is-dragging button { cursor: grabbing; }
+.quick-fields.is-dragging, .quick-fields.is-dragging button,
+.online-friends.is-dragging, .online-friends.is-dragging button { cursor: grabbing; }
 .quick-fields button:focus-visible { outline-offset: -2px; }
 .filter-strip button, .filter-strip button:first-child {
   flex: none; padding: 0; min-height: 44px; border: 0; border-radius: 0;
@@ -892,6 +899,28 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 .filter-options label { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 0; margin: 0; cursor: pointer; font-size: var(--text-body); font-weight: 450; }
 .filter-options input { appearance: auto; accent-color: #342d39; width: 18px; height: 18px; margin: 0; }
 .filter-options input:checked+span { font-weight: 650; }
+.kink-picker .kink-search {
+  display: block; width: 100%; min-height: 44px; margin: 8px 0 4px; padding: 6px 12px;
+  border: 1px solid var(--brand-border); border-radius: 10px; background: var(--paper);
+  color: var(--ink); font: inherit; font-size: 16px;
+}
+.kink-options {
+  max-height: min(36dvh, 300px); min-inline-size: 0; overflow-y: auto;
+  padding-inline-end: 8px; scrollbar-width: thin;
+}
+.kink-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+.kink-group + .kink-group { border-top: 1px solid var(--brand-border); }
+.kink-picker .kink-group-title { grid-column: 1 / -1; margin: 9px 0 0; color: var(--plum); font-size: 13px; font-weight: 650; }
+.kink-options [hidden], .kink-picker-tools [hidden] { display: none; }
+.kink-options input { flex: 0 0 18px; }
+.kink-options label:has(input:disabled) { opacity: .55; cursor: default; }
+.kink-picker-tools { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding-top: 4px; border-top: 1px solid var(--brand-border); color: var(--muted); font-size: 13px; }
+.kink-picker-tools button { flex: none; min-height: 44px; color: var(--plum); }
+.kink-picker-tools button:disabled { opacity: .5; }
+.kink-selected { display: block; color: var(--ink); }
+.own-kink-picker { margin-block: 16px 8px; }
+.own-kink-picker h4 { margin: 0; font-size: 14px; font-weight: 650; }
+.own-kink-picker p { margin-block: 4px 8px; font-size: 13px; }
 .filter-sheet .filter-apply { min-height: 44px; border: 0; background: #282529; color: white; border-radius: 12px; font-size: var(--text-control); }
 .age-values, .age-scale { display: flex; align-items: center; justify-content: space-between; font-size: var(--text-caption); color: var(--muted); }
 .age-values { margin: 9px 0; }
@@ -977,13 +1006,19 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 .section-bar {
   min-height: 57px; display: flex; align-items: center; gap: 8px;
   margin-inline: calc(-1 * var(--page-inset)); padding: 6px var(--page-inset);
-  border-bottom: 1px solid var(--rule-neutral); box-sizing: border-box;
+  box-sizing: border-box;
 }
 .section-bar h2 { font: 650 16px/1.4 inherit; font-family: inherit; font-size: 16px; font-weight: 650; letter-spacing: 0; margin: 0; }
 .bar-count { color: var(--muted); font-size: var(--text-caption); }
 .secondary .section-bar .likes-switch { margin: 0; }
 .secondary .section-title, .secondary .recent-heading, .secondary .all-likes-heading { margin: var(--section-gap) 0 10px !important; }
-.online-friends { margin-top: var(--section-gap); }
+.online-friends {
+  margin-top: var(--section-gap); min-width: 0; padding-inline: 2px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; user-select: none;
+}
+.online-friends::-webkit-scrollbar { display: none; }
+.online-friends > button { flex: none; }
+.online-friends > button:focus-visible { outline-offset: -2px; border-radius: 10px; }
 .secondary .online-friends, .secondary .new-likes { padding-bottom: 4px; }
 .feed-post, .conversation-row, .account-tools, .account-wallet { border-color: var(--rule-neutral); }
 .portal-icon.rose, .portal-icon.ice, .portal-icon.sand { background: #f5f3f1; color: #514b51; }
@@ -1045,6 +1080,46 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 .account-follow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .account-follow button { min-height: 32px; padding: 0; font-size: 12px; color: var(--muted); border-radius: 4px; }
 .account-follow button b { color: var(--ink-plum); font-weight: 700; }
+.connections-page {
+  width: min(100%, 520px); min-height: 100dvh; margin-inline: auto;
+  padding: var(--top-safe-area) var(--page-gutter, 18px) calc(24px + env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+.connections-header {
+  display: grid; grid-template-columns: 44px 1fr 44px; min-height: 56px; align-items: center;
+}
+.connections-header h1 { margin: 0; font-size: 18px; font-weight: 650; text-align: center; }
+.connections-header h1:focus { outline: none; }
+.connections-back { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -7px; border-radius: 50%; }
+.connections-back .icon { width: 20px; height: 20px; }
+.connections-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--rule-neutral); }
+.connections-tabs button {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; padding: 0 4px; font-size: 14px; color: var(--muted);
+}
+.connections-tabs button[aria-pressed=true] { color: var(--ink-plum); font-weight: 700; }
+.connections-tabs button[aria-pressed=true]::after {
+  content: ''; position: absolute; bottom: 0; left: 50%; translate: -50%; width: 28px; height: 2px;
+  border-radius: 2px; background: var(--ink-plum);
+}
+.connections-tabs span { font-size: 12px; font-variant-numeric: tabular-nums; }
+.connections-list { margin: 5px 0 0; padding: 0; list-style: none; }
+.connections-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  min-height: 74px; border-bottom: 1px solid var(--rule-neutral);
+}
+.connections-person {
+  display: flex; gap: 12px; align-items: center; width: 100%; min-height: 62px;
+  border-radius: 6px; padding: 4px 0; text-align: start;
+}
+.connections-person .avatar { width: 48px; height: 48px; flex: none; }
+.connections-person strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+.connections-toggle {
+  min-width: 78px; min-height: 44px; padding: 0 10px; border: 1px solid var(--brand-border);
+  border-radius: 10px; background: var(--soft); color: var(--ink-plum); font-size: 13px; font-weight: 650;
+}
+.connections-toggle.is-following { background: var(--paper); color: var(--muted); border-color: var(--rule-neutral); }
+.connections-empty { margin: 48px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
 .account-panel { padding-top: 12px; }
 .account-panel > .account-panel-heading { margin-top: 0; }
 .account-tools { display: grid; grid-template-columns: 1fr; gap: 8px; overflow: visible; border: 0; background: transparent; border-radius: 0; }
@@ -1117,7 +1192,7 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
   .workspace:not([data-view=discover], [data-view=curated]) .main-content { border: 0; border-radius: 0; }
   .workspace[data-view] .topbar {
     display: flex; height: var(--mobile-header); margin: 0; padding: 0 var(--page-inset);
-    box-sizing: border-box; background: white; border-bottom: 1px solid #f0ecf0;
+    box-sizing: border-box; background: white;
   }
   .workspace[data-view] .page-lockup h1 { font-size: 19px; line-height: 1.2; font-weight: 680; letter-spacing: -.02em; }
   .top-actions .icon-button { width: 44px; height: 44px; border: 0; border-radius: 14px; }
@@ -1125,7 +1200,7 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
   .top-actions .icon { width: 21px; height: 21px; }
   .section-bar.destination-head { display: none; }
 }
-.destination-head { justify-content: space-between; border-bottom: 0; }
+.destination-head { justify-content: space-between; }
 .destination-head h1 { font-size: 22px; line-height: 1.2; letter-spacing: -.025em; }
 .destination-head .compose-button { margin: 0; }
 .secondary .group-heading { display: flex; align-items: baseline; gap: 8px; margin: 12px 0 8px; }
@@ -1201,9 +1276,6 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 }
 .likes-discover .icon { width: 17px; height: 17px; }
 .likes-discover .icon:last-child { margin-left: auto; }
-.likes-empty { display: grid; justify-items: center; margin-top: 12px; padding: 0 8px 20px; border: 1px solid var(--brand-border); border-radius: 17px; background: var(--soft); color: var(--plum); }
-.likes-empty .quiet-empty { width: 100%; margin: 0; padding-bottom: 16px; border: 0; background: transparent; }
-.likes-empty .empty-symbol { background: var(--lilac); color: var(--plum); }
 .match-actions > .btn:not(.primary) { background: var(--soft); border-color: var(--brand-border); color: var(--plum); }
 .decision-actions {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px;
@@ -1281,7 +1353,6 @@ body.chat-open { overflow: hidden; background: #f8f6fa; }
   gap: 10px;
   min-width: 0;
   padding: calc(10px + var(--top-safe-area)) var(--chat-inset) 10px;
-  border-bottom: 1px solid #f0ecf1;
 }
 .chat-back, .chat-more {
   display: grid; place-items: center; flex: 0 0 44px;
@@ -1481,7 +1552,7 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor)[op
 #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor) .sheet-head {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px;
   align-items: center; padding: calc(6px + var(--top-safe-area)) 16px 6px;
-  border-bottom: 1px solid #eee7ef; background: #fcfafc;
+  background: #fcfafc;
 }
 #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor) .sheet-head button {
   width: 44px; height: 44px; background: #f4edf6; color: var(--ink-plum);
@@ -1972,6 +2043,33 @@ function renderSecondary(page, ctx, panelOnly=false) {
   }
   const intro = (eyebrow, title, copy = '') => `<div class="view-intro"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2>${copy ? `<p class="muted">${copy}</p>` : ''}</div>`;
   const empty = (symbol, title, copy) => `<div class="quiet-empty"><div class="empty-symbol">${I(symbol)}</div><h3>${title}</h3><p class="muted">${copy}</p></div>`;
+  if (page === 'connections') {
+    const {connections,connectionTab,connectionTabs} = ctx;
+    const ids = connections[connectionTab];
+    const emptyLabel = {following:'还没有关注的人',followers:'还没有粉丝',mutual:'还没有互关的人'};
+    return `<div class="connections-page">
+      <header class="connections-header">
+        ${action('connections-back',undefined,'返回我的',I('arrow'),'connections-back')}
+        <h1 id="connections-title" tabindex="-1">关注关系</h1>
+      </header>
+      <main class="connections-body" id="main" tabindex="-1">
+        <div class="connections-tabs" role="group" aria-label="关注关系列表">
+          ${Object.entries(connectionTabs).map(([id,label])=>`<button type="button" data-action="follow-list" data-id="${id}" aria-pressed="${id===connectionTab}" aria-controls="connections-list">${label}<span>${connections[id].length}</span></button>`).join('')}
+        </div>
+        <section id="connections-list" aria-label="${connectionTabs[connectionTab]}列表">
+          ${ids.length?`<ul class="connections-list">${ids.map(id=>{
+            const p=person(id);
+            const following=connections.following.includes(id);
+            const mutual=connections.mutual.includes(id);
+            return `<li class="connections-row">
+              ${action('profile-detail',id,`查看 ${p.name} 的资料`,`${avatar(p)}<strong>${e(p.name)}</strong>`,'connections-person')}
+              ${action('toggle-follow',id,`${following?'取消关注':'回关'} ${p.name}`,mutual?'互相关注':following?'已关注':'回关',`connections-toggle${following?' is-following':''}`)}
+            </li>`;
+          }).join('')}</ul>`:`<p class="connections-empty">${emptyLabel[connectionTab]}</p>`}
+        </section>
+      </main>
+    </div>`;
+  }
   const visitors = s.visitorEnabled && Array.isArray(s.visitors) ? s.visitors.filter(v => v.mutual === true && !has(s.blocked,v.personId) && Number(v.visitedAt) <= Date.now() && Number(v.visitedAt) > Date.now() - 7 * 86400000 && people.some(p => String(p.id) === String(v.personId))) : [];
 
   const today = new Date().toLocaleDateString('en-CA');
@@ -2021,6 +2119,10 @@ function renderSecondary(page, ctx, panelOnly=false) {
     const tab = s.likesTab || 'likes';
     const visible = incoming.filter(p => p.id===3||has(s.unlocked,p.id)).sort((a,b)=>Number(b.id===3)-Number(a.id===3));
     const locked = incoming.filter(p=>!visible.includes(p));
+    const envelopeArt = showLock => `<div class="locked-like-art" aria-hidden="true">
+      <div class="locked-like-envelope"><span class="locked-like-seal">${I('heart')}</span></div>
+      ${showLock ? `<span class="locked-like-badge">${I('lock')}</span>` : ''}
+    </div>`;
     const panel = tab === 'visitors' ? visitorPreview() : `
       ${visible.length?`<section class="ready-likes" aria-label="可以回应的喜欢">${visible.map(p=>`
        <article class="ready-like${p.id===3?' is-special':''}">
@@ -2036,10 +2138,7 @@ function renderSecondary(page, ctx, panelOnly=false) {
        <div class="section-title"><h3 id="locked-likes-heading">普通喜欢</h3><span class="muted">${locked.length} 位</span></div>
        <ul class="locked-like-grid${locked.length===1?' is-single':''}">${locked.map(p=>`
         <li class="locked-like-card">
-         <div class="locked-like-art" aria-hidden="true">
-          <div class="locked-like-envelope"><span class="locked-like-seal">${I('heart')}</span></div>
-          <span class="locked-like-badge">${I('lock')}</span>
-         </div>
+         ${envelopeArt(true)}
          <div class="locked-like-copy">
           <h4>有人想认识你</h4>
           ${action('unlock-like',p.id,'花费 20 积分看看是谁','看看是谁 <span>· 20 积分</span>','btn locked-like-unlock')}
@@ -2048,7 +2147,17 @@ function renderSecondary(page, ctx, panelOnly=false) {
        <p class="likes-note">每位单独解锁，解锁后可免费回看。</p>
       </section>`:''}
       ${incoming.length===1?`<button type="button" class="likes-discover" data-page="discover">${I('discover')} 继续发现 ${I('chevron')}</button>`:''}
-      ${incoming.length?'':`<div class="likes-empty">${empty('heart','暂时没有待回应的喜欢','收到的新喜欢会出现在这里。')}<button type="button" class="btn primary" data-page="discover">去发现</button></div>`}`;
+      ${incoming.length?'':`<section class="locked-likes likes-empty" aria-labelledby="likes-empty-title">
+        <div class="section-title"><h3 id="likes-empty-title">收到的喜欢</h3><span class="muted">0 位</span></div>
+        <div class="locked-like-grid is-single"><div class="locked-like-card">
+          ${envelopeArt(false)}
+          <div class="locked-like-copy">
+            <h4>还没有新的喜欢</h4>
+            <button type="button" class="btn locked-like-unlock" data-page="discover">去发现</button>
+          </div>
+        </div></div>
+        <p class="likes-note">有人喜欢你时，可以在这里回应。</p>
+      </section>`}`;
     if (panelOnly) return panel;
     return `<div class="secondary likes-view"><header class="section-bar"><div class="segmented likes-switch" aria-label="喜欢与访客"><button type="button" data-action="likes-tab" data-id="likes" aria-pressed="${tab === 'likes'}" aria-controls="likes-panel">喜欢 <span>${incoming.length}</span></button><button type="button" data-action="likes-tab" data-id="visitors" aria-pressed="${tab === 'visitors'}" aria-controls="likes-panel">访客</button></div></header>
       <div id="likes-panel">${panel}</div></div>`;
@@ -2103,7 +2212,10 @@ function renderSecondary(page, ctx, panelOnly=false) {
         <div class="account-identity-copy"><h2><span>${e(p.name)}</span><small>${ctx.profileAge}</small></h2>
           ${!p.hideCity&&p.city?`<p class="account-location">${e(p.city)}</p>`:''}
           ${p.bio?`<p class="account-bio">${e(p.bio)}</p>`:''}
-          ${s.onboarded?'':`<div class="account-follow">${action('follow-list','followers','查看粉丝，2 位','<b>2</b> 粉丝')}${action('follow-list','following','查看关注，2 位','<b>2</b> 关注')}</div>`}
+          <div class="account-follow">${Object.entries(ctx.connectionTabs).map(([id,label])=>{
+            const count=ctx.connections[id].length;
+            return action('follow-list',id,`查看${label}，${count} 位`,`<b>${count}</b> ${label}`);
+          }).join('')}</div>
         </div>
         ${action('edit-profile',undefined,'编辑资料',I('edit'),'btn account-edit')}
       </header>
@@ -2123,6 +2235,8 @@ function acceptsCandidate(person, selfAge, prefs = {}) {
   if (![person.age, selfAge, min, max, person.minAge, person.maxAge].every(Number.isInteger)) return false;
   if (selfAge < 18 || person.age < 18 || person.age < min || person.age > max) return false;
   if (selfAge < person.minAge || selfAge > person.maxAge) return false;
+  const publicKinks = Array.isArray(person.kinks) ? person.kinks : [];
+  if (Array.isArray(prefs.kinks) && !prefs.kinks.every(tag => publicKinks.includes(tag))) return false;
   return answerKeys.every(key => !prefs[key] || person[key] === prefs[key]);
 }
 
@@ -2593,9 +2707,29 @@ let needsOnboarding=!location.hash&&!savedSession;
 for(const entry of state.history) if(entry.id==null && Number.isInteger(entry.index)) entry.id=people[entry.index%people.length].id;
 const intents=['认真约会','长期关系','先认识再决定'], rhythms=['先聊熟再见面','愿意尽快见面'], traits=['安静慢热','主动健谈','喜欢户外'];
 const positions=['1','0.5','0','Side'];
+const kinkGroups=[
+ ['角色与互动',['BDSM','支配','臣服','角色互换','角色扮演','调皮型臣服','宠物角色扮演','服务型角色']],
+ ['束缚与感官',['绑缚','绳艺','手铐','眼罩','感官体验','温度感受','轻拍','轻挠']],
+ ['穿搭与材质',['皮革','乳胶','尼龙','制服','运动装','内衣','袜子','靴子']],
+ ['身体与气味',['足部','手部','胸肌','臀部','体毛','胡须','腋下','自然体香']],
+ ['亲密偏好',['亲吻','拥抱','按摩','眼神接触','耳语','言语挑逗','轻咬','情趣用品']]
+];
+const kinkOptions=kinkGroups.flatMap(([,tags])=>tags);
+const kinkAliases={
+ '支配':'dom dominant','臣服':'sub submissive','角色互换':'switch','角色扮演':'roleplay','调皮型臣服':'brat',
+ '宠物角色扮演':'pet play pup play','服务型角色':'service','绑缚':'bondage','绳艺':'rope shibari','手铐':'cuffs',
+ '眼罩':'blindfold','感官体验':'sensory','温度感受':'temperature','轻拍':'spanking','轻挠':'tickling',
+ '皮革':'leather','乳胶':'latex rubber','尼龙':'nylon','制服':'uniform','运动装':'sportswear',
+ '内衣':'underwear lingerie','袜子':'socks','靴子':'boots','足部':'feet foot','手部':'hands',
+ '胸肌':'chest pecs','臀部':'butt','体毛':'body hair','胡须':'beard','腋下':'armpits pits','自然体香':'musk scent',
+ '亲吻':'kissing','拥抱':'cuddling','按摩':'massage','眼神接触':'eye contact','耳语':'whispering',
+ '言语挑逗':'verbal dirty talk','轻咬':'biting','情趣用品':'toys'
+};
+const kinkLimit=3;
 const filterFields={
  age:{label:'年龄'},
  position:{label:'Position',options:positions},
+ kinks:{label:'性癖',options:kinkOptions},
  intent:{label:'约会意图',options:intents},
  ethnicity:{label:'族裔背景',options:['亚裔','黑人或非裔','西语裔或拉丁裔','中东或北非裔','原住民','太平洋岛民','白人','多族裔','其他背景']},
  faith:{label:'宗教信仰',options:['无宗教信仰','基督教','佛教','伊斯兰教','犹太教','印度教','灵性信仰','其他信仰']},
@@ -2603,7 +2737,7 @@ const filterFields={
  rhythm:{label:'相处节奏',options:rhythms},
  trait:{label:'性格偏好',options:traits}
 };
-const quickFields=['age','position','intent','ethnicity','faith'];
+const quickFields=['age','position','kinks','intent','ethnicity','faith'];
 // Explicit fictional profile answers for this local demo. Empty fields mean undisclosed.
 const demoAnswers=[
  ['多族裔','无宗教信仰','单偶关系'],['黑人或非裔','基督教','仍在探索'],
@@ -2613,8 +2747,10 @@ const demoAnswers=[
  ['中东或北非裔','伊斯兰教','仍在探索'],['亚裔','无宗教信仰','双方知情的非单偶关系']
 ];
 const demoSelf={age:28,traits:['安静慢热','喜欢户外'],tags:['摄影','电影','周末徒步','做饭']};
+const demoKinks=[['角色扮演','制服','眼神接触'],['BDSM','臣服','绑缚'],['BDSM','支配','皮革'],[],['皮革','制服','靴子'],['自然体香'],['足部','袜子'],['绳艺'],['BDSM','制服','乳胶'],[]];
 people.forEach((p,i)=>{
  [p.ethnicity,p.faith,p.relationship]=demoAnswers[i];
+ p.kinks=demoKinks[i];
  p.position=positions[i%positions.length];
  p.intent=intents[i%3]; p.rhythm=rhythms[Math.floor(i/2)%2]; p.trait=traits[i%3]; p.wanted=traits[(i+1)%3];
  p.minAge=i===9?30:23; p.maxAge=38; p.tags.push(['烘焙','骑行','现场音乐'][i%3]);
@@ -2625,28 +2761,91 @@ for (const card of state.featuredBatch || []) {
  if (!source) continue;
  if (card.id >= 10000000) card.age = source.age;
  card.position ??= source.position;
+ card.kinks ??= source.kinks;
 }
 function matchesPreferences(person){
  return acceptsCandidate(person,profileAge(),state.preferences || {});
 }
 function profileAge(){return Number.isInteger(state.profile.age)&&state.profile.age>=18?state.profile.age:demoSelf.age}
+function knownKinks(tags){return Array.isArray(tags)?kinkOptions.filter(tag=>tags.includes(tag)):[]}
+function kinkSummary(tags){
+ const values=knownKinks(tags);
+ return values.length?`<p class="muted">性癖 · ${escape(values.join('、'))}</p>`:'';
+}
+function kinkValues(form){return [...form.querySelectorAll('[name="kink"]:checked')].map(input=>input.value)}
+function kinkPicker(tags,profile=false){
+ const selected=knownKinks(tags);
+ const title=profile?'性癖（选填）':'性癖标签';
+ const help=profile?'勾选的标签会公开在资料里，并可被筛选。留空即隐藏。':'只显示公开了全部所选标签的人。';
+ return `<div class="kink-picker${profile?' own-kink-picker':''}">
+  ${profile?`<h4 id="kink-title">${title}</h4>`:''}
+  <p class="muted" id="kink-help">最多选 ${kinkLimit} 项。${help}</p>
+  <input class="kink-search" type="search" aria-label="搜索性癖标签" placeholder="搜索标签，例如皮革或 leather" autocomplete="off">
+  <fieldset class="filter-options kink-options" ${profile?'aria-labelledby="kink-title"':`aria-label="${title}"`} aria-describedby="kink-help">
+   ${kinkGroups.map(([label,tags])=>`<div class="kink-group" role="group" aria-label="${label}">
+    <p class="kink-group-title" aria-hidden="true">${label}</p>
+    ${tags.map(tag=>`<label class="check-row"><input type="checkbox" name="kink" value="${tag}" ${selected.includes(tag)?'checked':''}><span>${tag}</span></label>`).join('')}
+   </div>`).join('')}
+   <p class="muted kink-no-results" role="status" hidden>没有找到符合的标签</p>
+  </fieldset>
+  <div class="kink-picker-tools"><div><span class="kink-count" role="status"></span><span class="kink-selected" hidden></span></div><button type="button">清空选择</button></div>
+ </div>`;
+}
+function bindKinkPicker(picker){
+ const options=picker.querySelector('.kink-options');
+ const inputs=[...options.querySelectorAll('input')];
+ const clear=picker.querySelector('button');
+ const status=picker.querySelector('.kink-count');
+ const selection=picker.querySelector('.kink-selected');
+ const search=picker.querySelector('.kink-search');
+ const groups=[...options.querySelectorAll('.kink-group')];
+ const noResults=options.querySelector('.kink-no-results');
+ const sync=()=>{
+  const tags=kinkValues(picker),count=tags.length;
+  for(const input of inputs)input.disabled=!input.checked&&count>=kinkLimit;
+  clear.disabled=count===0;
+  status.textContent=count>kinkLimit?`已选 ${count} 项，可取消已有标签`:`已选 ${count}/${kinkLimit}`;
+  selection.textContent=tags.join('、');
+  selection.hidden=count===0;
+ };
+ picker.addEventListener('change',sync);
+ search.addEventListener('input',()=>{
+  const query=search.value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  for(const input of inputs){
+   const text=(input.value+' '+(kinkAliases[input.value]||'')).toLowerCase();
+   input.closest('label').hidden=!query.every(term=>text.includes(term));
+  }
+  for(const group of groups)group.hidden=!group.querySelector('label:not([hidden])');
+  noResults.hidden=groups.some(group=>!group.hidden);
+  options.scrollTop=0;
+ });
+ search.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing)event.preventDefault()});
+ clear.addEventListener('click',()=>{
+  for(const input of inputs)input.checked=false;
+  sync();
+  search.focus();
+ });
+ sync();
+}
 function filterValue(key){
  const prefs=state.preferences||{};
+ if(key==='kinks')return knownKinks(prefs.kinks).join('、')||'不限';
  return key==='age'?`${prefs.min||24}–${prefs.max||35} 岁`:prefs[key]||'不限';
 }
-let quickFilterScroll=0;
+let quickFilterScroll=0,matchedFriendsScroll=0;
 function quickFilters(){
  const buttons=quickFields.map(key=>{
   const value=filterValue(key),active=key==='age'||value!=='不限';
   const title=filterFields[key].label;
-  const label=key==='age'?value:key==='ethnicity'?'族裔':key==='faith'?'信仰':title;
+  const label=key==='age'?value:key==='ethnicity'?'族裔':key==='faith'?'信仰':key==='kinks'&&active?`${title} · ${knownKinks(state.preferences.kinks).length}`:title;
   return `<button data-action="filter-field" data-id="${key}" class="quick-filter ${active?'chosen':''}" aria-label="${title}，${escape(value)}"><span>${label}${icon('chevron')}</span></button>`;
  }).join('');
  return `<div class="filter-strip"><div class="quick-fields" role="group" aria-label="快捷筛选">${buttons}</div><button class="all-filters" data-action="preferences">更多${icon('chevron')}</button></div>`;
 }
-function bindQuickFilters(scroller){
+function bindHorizontalDrag(scroller,scrollLeft){
  if(!scroller)return;
- scroller.scrollLeft=quickFilterScroll;
+ scroller.scrollLeft=scrollLeft;
+ scroller.addEventListener('dragstart',e=>e.preventDefault());
  let drag,suppressClick=false;
  scroller.addEventListener('pointerdown',e=>{
   suppressClick=false;
@@ -2690,6 +2889,8 @@ function filterEditor(key,fromList=false){
   const {min=24,max=35}=state.preferences||{};
   controls=`<div class="age-values"><label for="age-min">最低年龄 <output id="min-value">${min}</output></label><label for="age-max">最高年龄 <output id="max-value">${max}</output></label></div>
    <div class="age-slider"><div class="age-rail"></div><input type="range" min="18" max="80" id="age-min" value="${min}" aria-label="最低年龄"><input type="range" min="18" max="80" id="age-max" value="${max}" aria-label="最高年龄"></div><div class="age-scale"><span>18 岁</span><span>80 岁</span></div>`;
+ }else if(key==='kinks'){
+  controls=kinkPicker(state.preferences?.kinks);
  }else{
   controls=`<fieldset class="filter-options" aria-label="${field.label}">${['',...field.options].map(option=>`<label><input type="radio" name="filter-choice" value="${option}" ${option===(state.preferences?.[key]||'')?'checked':''}><span>${option||'不限'}</span></label>`).join('')}</fieldset>`;
  }
@@ -2698,6 +2899,7 @@ function filterEditor(key,fromList=false){
   const head=sheet.querySelector('.sheet-head'),back=document.createElement('button');
   back.setAttribute('aria-label','返回更多筛选');back.dataset.action='preferences';back.innerHTML=icon('arrow');head.prepend(back);
  }
+ if(key==='kinks')bindKinkPicker(sheet.querySelector('.kink-picker'));
  if(key==='age'){
   const lower=sheet.querySelector('#age-min'),upper=sheet.querySelector('#age-max');
   function sync(e){
@@ -2722,6 +2924,9 @@ function applyFilter(){
  const key=editor.dataset.field,prefs={...state.preferences};
  if(key==='age'){
   prefs.min=Number(editor.querySelector('#age-min').value);prefs.max=Number(editor.querySelector('#age-max').value);
+ }else if(key==='kinks'){
+  const tags=kinkValues(editor).slice(0,kinkLimit);
+  if(tags.length)prefs.kinks=tags;else delete prefs.kinks;
  }else{
   const value=editor.querySelector('input:checked').value;
   if(value)prefs[key]=value;else delete prefs[key];
@@ -2769,6 +2974,7 @@ const pages=[
 function pageForRoute(route){
  if(route==='curated')return 'curated';
  if(route==='visitors')return 'likes';
+ if(route.startsWith('connections/'))return 'profile';
  if(route.startsWith('chat/'))return 'messages';
  return pages.find(([id])=>id===route)?.[0] ?? 'discover';
 }
@@ -2812,8 +3018,19 @@ function updateNavigation(){
  }
  app.querySelector('.bottom-nav').style.setProperty('--nav-index',pages.findIndex(([id])=>id===activeTab()));
 }
-function secondaryContent(panelOnly=false){
- return renderSecondary(page,{icon,state,people:people.concat(Object.values(state.demoMatches||{})),escape,reward:rewardModel(),chatPreview,incoming:incoming(),profileAge:profileAge()},panelOnly);
+const connectionTabs={following:'关注',followers:'粉丝',mutual:'互关'};
+function connectionTab(){
+ return /^#connections\/(following|followers|mutual)$/.exec(location.hash)?.[1];
+}
+function followingIds(){return state.following ?? (state.onboarded?[]:[6,7])}
+function connections(){
+ const following=followingIds();
+ const followers=state.onboarded?[]:[7,8,9];
+ const visible=ids=>ids.filter(id=>person(id)&&!state.blocked.includes(id));
+ return {following:visible(following),followers:visible(followers),mutual:visible(following.filter(id=>followers.includes(id)))};
+}
+function secondaryContent(panelOnly=false, tab=connectionTab()){
+ return renderSecondary(tab?'connections':page,{icon,state,people:people.concat(Object.values(state.demoMatches||{})),escape,reward:rewardModel(),chatPreview,incoming:incoming(),profileAge:profileAge(),connections:connections(),connectionTabs,connectionTab:tab},panelOnly);
 }
 function waveformButton(action,id,label,cls=''){
  const bars=[12,20,15,26,18,30,14,22,16,27,20,29,16,24,12,21,17,26,14,20,10];
@@ -2855,6 +3072,13 @@ function finishPageLoad() {
 function render(){
  swipeBusy=false;
  document.body.classList.toggle('solid',state.solid);document.body.classList.toggle('reduce-motion',state.reduceMotion);
+ const tab=connectionTab();
+ if(tab){
+  document.body.classList.remove('chat-open');
+  app.innerHTML=inlineMarkup`${secondaryContent(false,tab)}`;
+  if(audioControl&&!audioControl.isConnected)stopAudio();
+  return;
+ }
  const match=chatPerson();
  document.body.classList.toggle('chat-open',Boolean(match));
  if(match){
@@ -2885,16 +3109,21 @@ function render(){
  const main=workspace.querySelector('#main');
  const previousFilters=main.querySelector('.quick-fields');
  if(previousFilters)quickFilterScroll=previousFilters.scrollLeft;
+ const previousMatches=main.querySelector('.online-friends');
+ if(previousMatches)matchedFriendsScroll=previousMatches.scrollLeft;
  if(isDiscovery)renderDiscovery(main);
  else main.innerHTML=inlineMarkup`${page==='nearby'?nearby():secondaryContent()}`;
  if(audioControl&&!audioControl.isConnected)stopAudio();
  if(page==='curated')bindFeaturedDrag(app.querySelector('.featured-track'));
  if(page==='discover'){
-  bindQuickFilters(main.querySelector('.quick-fields'));
+  bindHorizontalDrag(main.querySelector('.quick-fields'),quickFilterScroll);
   bindPortrait();
+  bindSkipBubble(main.querySelector('.skip-bubble'));
  }
- if(isDiscovery)bindSkipBubble(workspace.querySelector('.skip-bubble'));
- if(page==='messages')bindConversationSwipe(workspace.querySelector('.conversation-list'));
+ if(page==='messages'){
+  bindHorizontalDrag(main.querySelector('.online-friends'),matchedFriendsScroll);
+  bindConversationSwipe(main.querySelector('.conversation-list'));
+ }
 }
 function bindConversationSwipe(list){
  let openRow,drag,suppressClick=false;
@@ -3108,7 +3337,7 @@ function featuredDeck(){
  }).join('');
  return `
  ${cards?`<div class="featured-track" aria-label="横向浏览精准匹配" tabindex="0">${cards}</div>`:`<section class="picks-empty"><h2>本组暂无可看的人</h2><p>可以调整筛选，或回发现继续浏览。</p><button class="btn" data-page="discover">回到发现</button></section>`}
- <div class="picks-footer">${cards?`<button class="floating-action skip-bubble" data-action="skip-pick" aria-label="跳过当前精准匹配">${icon('close')}</button>`:''}
+ <div class="picks-footer">
  ${people.some(p=>!relationEnded(p.id)&&matchesPreferences(p))?`<button class="refresh-picks" data-action="review-batch" data-id="${state.featuredRound}" ${cards?'hidden':' '}>再看五位 · ${batchPrice} 积分</button>`:'<button class="refresh-picks" data-action="preferences">调整筛选</button>'}
  ${available.length>1?`<div class="deck-arrows"><button data-action="deck-step" data-id="-1" aria-label="上一位">${icon('arrow')}</button><button data-action="deck-step" data-id="1" aria-label="下一位">${icon('chevron')}</button></div>`:''}</div>`;
 }
@@ -3132,7 +3361,14 @@ function renderDiscovery(main){
   <div class="discovery-panel">${content}</div>
  </section>`;
 }
+const nearbyDemoActivity=[0,12,60,0,180,25,1440,45,120,0];
 const nearbyDemoDistances=[350,800,1200,1800,2600,3400,4200,5100,6300,7800];
+function nearbyActivityLabel(minutes){
+ if(minutes===0)return '在线';
+ if(minutes<60)return `${minutes} 分钟前在线`;
+ if(minutes<1440)return `${Math.floor(minutes/60)} 小时前在线`;
+ return `${Math.floor(minutes/1440)} 天前在线`;
+}
 function nearby(){
  const city=state.profile.city?.trim();
  const candidates=city?people.filter(p=>p.city.toLowerCase()===city.toLowerCase()&&eligible(p)):[];
@@ -3141,10 +3377,13 @@ function nearby(){
  const rows=cards.map(p=>({p,meters:nearbyDemoDistances[p.id-1]})).sort((a,b)=>a.meters-b.meters);
  return `<section class="nearby-preview" aria-label="附近的人">
   <div class="nearby-summary"><strong>${icon('location')}${showingExamples?'附近浏览示例':escape(city)}</strong><span>${cards.length} 位${showingExamples?'演示人物':'同城示例'}</span></div>
-  ${rows.length?`<p class="nearby-example-note">示例距离 · 从近到远</p>
+  ${rows.length?`<p class="nearby-example-note">示例距离与在线状态 · 从近到远</p>
   <ul class="nearby-list">${rows.map(({p,meters})=>`<li class="nearby-row">
    <button type="button" class="nearby-person" data-action="profile-detail" data-id="${p.id}" aria-haspopup="dialog">
-    <img src="${p.photo}" alt="" loading="lazy"><span class="nearby-name"><b>${escape(p.name)}</b> <small>${p.age} 岁</small></span>
+    <img src="${p.photo}" alt="" loading="lazy"><span class="nearby-info">
+     <span class="nearby-name"><b>${escape(p.name)}</b> <small>${p.age} 岁</small></span>
+     <span class="nearby-activity${nearbyDemoActivity[p.id-1]===0?' is-online':''}">${nearbyActivityLabel(nearbyDemoActivity[p.id-1])}</span>
+    </span>
     <span class="nearby-distance">${meters<1000?`${meters} 米`:`${(meters/1000).toFixed(1)} 公里`}</span>
    </button>
    <button type="button" class="nearby-chat" data-action="nearby-chat" data-id="${p.id}" aria-label="和 ${escape(p.name)} 聊天">${icon('chat')}</button>
@@ -3161,17 +3400,19 @@ function recommendationPanel(p){
  return `${filters}<article class="portrait-stage" aria-label="${p.name} 的推荐资料">
    ${next?`<div class="portrait-preview" aria-hidden="true"><div class="portrait-preview-photo"><img src="${next.photo}" alt="" draggable="false"></div></div>`:''}
    <div class="portrait-reader" tabindex="0" aria-label="上下阅读资料，左右滑动选择人物">
-    <div class="reader-intro">
+    <div class="portrait-cover">
+     <div class="reader-intro">
      <div class="name-line"><div><h2>${p.name}<span>, ${p.age}</span></h2><p class="portrait-meta">${positions.includes(p.position)?`<span class="portrait-position" aria-label="Position: ${escape(p.position)}">${escape(p.position)}</span>`:''}<span>${escape([p.city,p.intent].filter(Boolean).join(' · '))}</span></p></div>
       <button class="undo-action" data-action="undo" aria-label="撤销上次跳过" ${canUndo?'':'disabled'}>${icon('undo')}</button>
       <button class="more-action" data-action="profile-options" data-id="${p.id}" aria-label="更多推荐操作" aria-haspopup="dialog">${icon('more')}</button></div>
+     </div>
+     <figure class="feed-image portrait-cover-photo"><img src="${p.photo}" alt="${p.name} 的肖像" draggable="false" data-route-image>${photoButton(p,0,'肖像')}</figure>
     </div>
     <div class="story-sequence">
-     <figure class="feed-image"><img src="${p.photo}" alt="${p.name} 的肖像" draggable="false" data-route-image>${photoButton(p,0,'肖像')}</figure>
      <section class="answer-panel"><h3>我的理想周末</h3><p>${answers[(p.id-1)%answers.length]}</p></section>
      <section class="profile-block"><h3>关于我</h3><p>${p.bio}</p><div class="profile-interests">${p.tags.map(t=>`<span>${escape(t)}</span>`).join('')}</div>${shared?`<p class="profile-shared">${icon('sparkles')}你们都喜欢${escape(shared)}</p>`:''}
      ${waveformButton('voice',p.id,'试听理想周末语音','portrait-voice')}
-     <dl class="profile-table">${[['约会期待',p.intent],['相处节奏',p.rhythm],['我的性格',p.trait],['照片验证','一致性已验证 · 演示']].filter(([,value])=>value).map(([k,v])=>`<div><dt>${k}</dt><dd>${escape(v)}</dd></div>`).join('')}</dl></section>
+     <dl class="profile-table">${[['约会期待',p.intent],['相处节奏',p.rhythm],['我的性格',p.trait],['性癖',knownKinks(p.kinks).join('、')],['照片验证','一致性已验证 · 演示']].filter(([,value])=>value).map(([k,v])=>`<div><dt>${k}</dt><dd>${escape(v)}</dd></div>`).join('')}</dl></section>
      ${moments.map((m,i)=>`<figure class="life-entry"><div class="feed-image"><img src="${m.photo}" loading="lazy" alt="${m.title}" draggable="false">${photoButton(p,i+1,m.title)}</div><figcaption><strong>${m.title}</strong><p>${m.text}</p></figcaption></figure>`).join('')}
     </div>
    </div>
@@ -3239,6 +3480,16 @@ function syncRoute(){
  const route=location.hash.slice(1);
  if(route==='onboarding')signupPreview=true;
  if(route==='onboarding'||(!route&&needsOnboarding)){beginOnboarding();return}
+ if(connectionTab()){
+  stopAudio();
+  if(sheet.open)closeSheet();
+  page='profile';
+  render();
+  finishPageLoad();
+  window.scrollTo({top:0,behavior:'instant'});
+  app.querySelector('#connections-title').focus({preventScroll:true});
+  return;
+ }
  const p=chatPerson();
  if(p){
   const unread=chatUnread(p.id),hidden=state.hiddenChats?.includes(p.id);
@@ -3352,7 +3603,8 @@ function editOwnProfile(draft = state.profile) {
   <section id="own-discovery-fields" aria-labelledby="own-discovery-title">
    <h3 id="own-discovery-title">发现资料</h3>
    <p class="muted">选填。填写后的内容会显示在你的公开资料里。</p>
-   ${discoveryProfileFields.map(([key,label,options])=>`<label for="profile-${key}">${label}${key==='position'?'（选填）':''}</label><select id="profile-${key}"><option value="">不公开</option>${options.map(value=>`<option value="${escape(value)}" ${draft[key]===value?'selected':''}>${escape(value)}</option>`).join('')}</select>`).join('')}
+   ${discoveryProfileFields.map(([key,label,options])=>`<label for="profile-${key}">${label}${key==='position'?'（选填）':''}</label><select id="profile-${key}"><option value="">不公开</option>${options.map(value=>`<option value="${escape(value)}" ${draft[key]===value?'selected':''}>${escape(value)}</option>`).join('')}</select>
+    ${key==='position'?kinkPicker(draft.kinks,true):''}`).join('')}
    <label for="profile-weekend">我的理想周末</label><textarea id="profile-weekend" maxlength="160" placeholder="例如：找家咖啡店坐一会儿，再去看电影。">${escape(draft.weekend)}</textarea>
    <fieldset class="own-interest-options"><legend>公开兴趣</legend>${fields}</fieldset>
    <fieldset class="profile-voice-field">
@@ -3374,6 +3626,7 @@ function editOwnProfile(draft = state.profile) {
  });
  sheet.querySelector('#preview-own-draft').onclick = previewOwnDraft;
  const editor = sheet.querySelector('#own-profile-form');
+ bindKinkPicker(editor.querySelector('.kink-picker'));
  editor.readAlbum = bindAlbumEditor(editor.querySelector('#own-album-editor'), draft.album);
  editor.readVoice = bindProfileVoice(editor,draft.voice);
  editor.addEventListener('submit', event => {
@@ -3406,7 +3659,7 @@ function readOwnDraft() {
   name, city: sheet.querySelector('#profile-city').value.trim(),
   hideCity: sheet.querySelector('#hide-city').checked,
   bio: sheet.querySelector('#profile-bio').value.trim(),
-  ...discovery, weekend: sheet.querySelector('#profile-weekend').value.trim(),
+  ...discovery, kinks:kinkValues(field.form), weekend: sheet.querySelector('#profile-weekend').value.trim(),
   publicInterests: [...sheet.querySelectorAll('[name="interest"]:checked')].map(input => input.value)
  };
 }
@@ -3418,7 +3671,9 @@ function previewOwnDraft(){
  const [portrait]=publicAlbum(draft.album);
  const city=draft.hideCity?'':draft.city;
  const tags=draft.publicInterests.filter(tag=>profileInterests.includes(tag));
- const details=discoveryProfileFields.filter(([key,,options])=>options.includes(draft[key]));
+ const details=discoveryProfileFields.filter(([key,,options])=>options.includes(draft[key])).map(([key,label])=>[label,draft[key]]);
+ const kinks=knownKinks(draft.kinks);
+ if(kinks.length)details.push(['性癖',kinks.join('、')]);
  openSheet('公开资料预览', `<article class="own-public-profile">
   <header class="visitor-summary">
    <div class="visitor-identity">
@@ -3433,7 +3688,7 @@ function previewOwnDraft(){
   </header>
   ${details.length||draft.weekend?`<section class="visitor-summary visitor-discovery" aria-labelledby="visitor-discovery-title">
    <h3 id="visitor-discovery-title">发现资料</h3>
-   ${details.length?`<dl class="profile-table">${details.map(([key,label])=>`<div><dt>${label}</dt><dd>${escape(draft[key])}</dd></div>`).join('')}</dl>`:''}
+   ${details.length?`<dl class="profile-table">${details.map(([label,value])=>`<div><dt>${label}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`:''}
    ${draft.weekend?`<h4>我的理想周末</h4><p class="visitor-bio">${escape(draft.weekend)}</p>`:''}
   </section>`:''}
   ${publicAlbumMarkup(draft.album)}
@@ -3478,6 +3733,7 @@ function detail(id){
  const p=person(id);
  if(!p||state.blocked.includes(p.id))return;
  const fromChat=chatPerson()?.id===p.id;
+ const fromConnections=Boolean(connectionTab());
  const visible=p.id===3||state.unlocked.includes(p.id);
  const relationship=state.matched.includes(p.id)
   ?`<button class="btn primary" data-action="chat" data-id="${p.id}">继续聊天</button>`
@@ -3487,9 +3743,10 @@ function detail(id){
  openSheet(`认识 ${escape(p.name)}`,`<img class="sheet-profile-img" src="${p.photo}" alt="${escape(p.name)} 的演示照片">
   <h2>${escape(p.name)}，${p.age}</h2><p class="muted">${escape([p.city,p.intent].filter(Boolean).join(' · '))}</p>
   <div class="sheet-tags">${p.tags.map(t=>`<span class="pill">${escape(t)}</span>`).join('')}</div><p>${escape(p.bio)}</p>
+  ${kinkSummary(p.kinks)}
   <div class="sheet-note">${icon('shield')} 照片一致性已验证（演示），不代表法定身份核验或安全保证。</div>
-  <div class="profile-detail-actions">${relationship}${safetyButton(p)}</div>`,fromChat?'chat-profile-page':'',fromChat?{
-   leading:`<button type="button" data-action="close" aria-label="返回聊天">${icon('arrow')}</button>`,
+  <div class="profile-detail-actions">${relationship}${safetyButton(p)}</div>`,fromChat||fromConnections?'chat-profile-page':'',fromChat||fromConnections?{
+   leading:`<button type="button" data-action="close" aria-label="${fromChat?'返回聊天':'返回关注关系'}">${icon('arrow')}</button>`,
    trailing:''
   }:{});
 }
@@ -4032,12 +4289,6 @@ const actions={
  },
  'filter-field':key=>filterEditor(key),'filter-from-list':key=>filterEditor(key,true),'apply-filter':applyFilter,
  'task-center':rewardCenter,'claim-task':claimTasks,'claim-all':()=>claimTasks(), 'task-go'(page){closeSheet();navigate(page)},'invite-rule'(){openSheet('邀请奖励规则','<p>新用户完成邀请验证并通过审核后，邀请人得 100 分，新用户得 50 分。每月最多奖励 3 位。演示版不发送真实邀请。</p><button class="btn primary" data-action="task-center">返回任务中心</button>')},
- 'skip-pick'(){
-  const track=app.querySelector('.featured-track');if(!track)return;
-  const tile=currentTile(track);
-  featuredFocusId=Number((tile.nextElementSibling||tile.previousElementSibling)?.dataset.person)||null;
-  (state.featuredSkipped??=[]).push(Number(tile.dataset.person));save();render();
- },
  'deck-step'(dir){const track=document.querySelector('.featured-track');track.scrollBy({left:Number(dir)*(track.firstElementChild.offsetWidth+12),behavior:state.reduceMotion?'instant':'smooth'})},
  'review-batch'(round){
   if(Number(round)!==state.featuredRound)return;
@@ -4092,7 +4343,7 @@ const actions={
  const moments=profileMoments(p);
  const album=[{photo:p.photo,title:p.name+' 的头像'},...moments];
  const gallery=`<div class="profile-album"><div class="album-cover"><img class="sheet-profile-img" src="${p.photo}" alt="${p.name} 的头像">${featuredHeart(p,0)}</div><div class="album-thumbs">${album.map((item,i)=>`<button data-action="album-photo" data-id="${i}" aria-pressed="${i===0}" aria-label="查看${item.title}"><img src="${item.photo}" alt="${item.title}"></button>`).join('')}</div></div>`;
-  openSheet('认识 '+p.name,`${gallery}<h2>${p.name}，${p.age}</h2><p>男 · ${p.city}</p><div class="profile-detail-actions"><button class="btn pink-button" data-action="${state.matched.includes(p.id)?'chat':'send-heart'}" data-id="${p.id}">${state.matched.includes(p.id)?'继续聊天':'给他比心'}</button>${safetyButton(p)}</div><p>${p.intent} · ${p.rhythm}</p><p>${p.trait} · ${p.bio}</p><div class="sheet-tags">${p.tags.map(t=>`<span class="pill">${t}</span>`).join('')}</div>${waveformButton('voice',p.id,'试听语音名片')}<section class="profile-moments"><h3>生活照</h3>${moments.map((item,i)=>`<article><div class="album-moment"><img src="${item.photo}" alt="${item.title}">${featuredHeart(p,i+1)}</div><div><strong>${item.title}</strong><p>${item.text}</p></div></article>`).join('')}</section>`)},
+  openSheet('认识 '+p.name,`${gallery}<h2>${p.name}，${p.age}</h2><p>男 · ${p.city}</p><div class="profile-detail-actions"><button class="btn pink-button" data-action="${state.matched.includes(p.id)?'chat':'send-heart'}" data-id="${p.id}">${state.matched.includes(p.id)?'继续聊天':'给他比心'}</button>${safetyButton(p)}</div><p>${p.intent} · ${p.rhythm}</p><p>${p.trait} · ${p.bio}</p>${kinkSummary(p.kinks)}<div class="sheet-tags">${p.tags.map(t=>`<span class="pill">${t}</span>`).join('')}</div>${waveformButton('voice',p.id,'试听语音名片')}<section class="profile-moments"><h3>生活照</h3>${moments.map((item,i)=>`<article><div class="album-moment"><img src="${item.photo}" alt="${item.title}">${featuredHeart(p,i+1)}</div><div><strong>${item.title}</strong><p>${item.text}</p></div></article>`).join('')}</section>`)},
  'album-photo'(id){
   const buttons=Array.from(sheet.querySelectorAll('.album-thumbs button')),thumb=buttons[Number(id)]?.querySelector('img');
   if(!thumb)return;
@@ -4101,7 +4352,34 @@ const actions={
   if(heart)heart.dataset.id=heart.dataset.id.split(':')[0]+':'+id;
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(id))));
  },
- 'follow-list'(id){const ids=(id==='following'?[6,7]:[8,9]).filter(id=>!state.blocked.includes(id));openSheet(id==='following'?'我的关注':'我的粉丝',ids.map(id=>{const p=person(id);return `<button class="settings-line" data-action="profile-detail" data-id="${id}"><img class="avatar" src="${p.photo}" alt=""><strong>${p.name}</strong>${icon('chevron')}</button>`}).join('')||'<p>当前列表为空。</p>')},
+ 'follow-list'(id){
+  if(!Object.hasOwn(connectionTabs,id)||id===connectionTab())return;
+  if(connectionTab()){
+   history.replaceState(history.state,'',`#connections/${id}`);
+   render();
+   app.querySelector('[data-action="follow-list"][aria-pressed="true"]').focus({preventScroll:true});
+   return;
+  }
+  history.pushState({connectionsFromProfile:true},'',`#connections/${id}`);
+  syncRoute();
+ },
+ 'connections-back'(){
+  if(history.state?.connectionsFromProfile){history.back();return}
+  navigate('profile');
+ },
+ 'toggle-follow'(id){
+  if(!connectionTab())return;
+  const target=Number(id), lists=connections();
+  if(!lists[connectionTab()].includes(target))return;
+  const following=lists.following.includes(target);
+  state.following=following?followingIds().filter(id=>id!==target):[...followingIds(),target];
+  save();
+  render();
+  const focus=app.querySelector(`[data-action="toggle-follow"][data-id="${target}"]`) ||
+   app.querySelector('[data-action="follow-list"][aria-pressed="true"]');
+  focus?.focus({preventScroll:true});
+  toast(following?'已取消关注':'已回关');
+ },
  close:closeSheet,'profile-detail':detail,like:()=>completeSwipe('like'),skip:()=>completeSwipe('skip'),
  undo(){if(swipeBusy)return;const last=state.history.at(-1);if(state.undoUsed||last?.type!=='skip'){toast('只能撤销最近一次跳过，每天一次');return}state.history.pop();state.undoUsed=true;save();render();toast('已找回上一位，今日免费撤销已使用')},
  super(){app.querySelector('.portrait-more')?.removeAttribute('open');const p=currentPerson();if(!p||swipeBusy)return;openSheet('让这份喜欢，更特别。',`<p>向 ${p.name} 发送特别喜欢，让他免费看到你的资料和留言。对方回以喜欢后才能聊天。</p><label for="super-note">附上一句真诚的话</label><textarea id="super-note" maxlength="140" placeholder="比如：你的理想周末，听起来也很像我的。"></textarea><div class="sheet-note">本地测试将模拟对方回以喜欢。</div><button class="btn primary" data-action="confirm-super" data-id="${p.id}">确认特别喜欢</button>`)},
@@ -4248,7 +4526,7 @@ document.addEventListener('pointerdown',e=>{
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture','pointerout']){
  document.addEventListener(type,e=>{
-  const button=e.target.closest('button.floating-action.is-pressed');
+  const button=e.target.closest?.('button.floating-action.is-pressed');
   if(!button||!e.isPrimary)return;
   if(type==='pointerout'&&button.contains(e.relatedTarget))return;
   button.classList.remove('is-pressed');
