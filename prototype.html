@@ -2885,7 +2885,7 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor, .p
   background: linear-gradient(to top, rgba(24, 15, 38, 0.34), transparent);
 }
 .photo-heart { z-index: 2; color: var(--rose); }
-.photo-super-heart { z-index: 2; color: var(--plum); }
+.photo-super-heart { z-index: 2; color: var(--rose); }
 .answer-panel, .profile-block, .life-entry {
   background: var(--paper); border-color: var(--brand-border); border-radius: 16px;
 }
@@ -2895,8 +2895,7 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor, .p
   background-image: none;
   box-shadow: 0 6px 18px rgba(32, 20, 48, 0.24), inset 0 1px 0 #fff;
 }
-.photo-heart .icon { stroke-width: 2.15; }
-.photo-super-heart .icon { stroke-width: 2.05; }
+.photo-heart .icon, .photo-super-heart .icon { stroke-width: 2.15; }
 .skip-bubble { color: var(--plum); }
 .portrait-stamp[data-side=like] { color: var(--rose); border-color: #f3c4d5; background: #fff4f8; }
 .portrait-stamp[data-side=skip] { color: var(--plum); border-color: var(--brand-border); background: var(--soft); }
@@ -3079,7 +3078,7 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor, .p
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
 }
 :root[data-theme="dark"] .photo-heart { color: var(--rose); }
-:root[data-theme="dark"] .photo-super-heart { color: #e2d4f8; }
+:root[data-theme="dark"] .photo-super-heart { color: var(--rose); }
 :root[data-theme="dark"] .skip-bubble { color: #f2eef9; }
 :root[data-theme="dark"] .chat-bubble {
   background: #221d2f; border-color: var(--brand-border); color: var(--ink);
@@ -5240,11 +5239,16 @@ body.reduce-motion .portrait-cover-photo img { transform: none !important; trans
   justify-content: space-between;
   gap: 12px;
 }
+.onboarding-sheet-head.is-subview { align-items: center; }
+.onboarding-sheet-title-copy { min-width: 0; flex: 1; }
 .onboarding-sheet-head h2 { margin: 0; color: var(--signup-ink); font-size: 18px; font-weight: 700; }
+.onboarding-sheet-head h2:focus { outline: none; }
 .onboarding-sheet-head p { margin: 4px 0 0; color: #6d6577; font-size: 12px; }
+.onboarding-sheet-back,
 .onboarding-sheet-close {
   display: grid;
   place-items: center;
+  flex: none;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -5253,6 +5257,8 @@ body.reduce-motion .portrait-cover-photo img { transform: none !important; trans
   font-size: 14px;
   font-weight: 600;
 }
+.onboarding-sheet-back .icon { width: 17px; height: 17px; }
+.onboarding-quick-list { display: grid; gap: 8px; }
 .onboarding-sheet-actions { display: grid; gap: 10px; }
 .onboarding-quick-account {
   display: flex; align-items: center; gap: 12px; padding: 12px 14px;
@@ -5294,23 +5300,182 @@ body.reduce-motion .portrait-cover-photo img { transform: none !important; trans
   padding: 6px 10px; color: #5b4d6d; font-size: 12.5px; font-weight: 600;
   text-decoration: underline; text-underline-offset: 3px;
 }
+.onboarding-login-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--signup-tint);
+}
+.onboarding-login-tab {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--signup-muted);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.onboarding-login-tab.is-active {
+  background: #fff;
+  color: var(--plum);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(45, 34, 61, 0.08);
+}
+.onboarding-login-tab:focus:not(:focus-visible) { outline: none; }
 .onboarding-login-form { display: grid; gap: 12px; }
-.onboarding-login-form .btn.primary { margin-top: 4px; }
-.onboarding-sheet-register-link {
+.onboarding-login-form .btn.primary { margin-top: 2px; }
+.onboarding-phone-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+.onboarding-phone-row :is(select, input) { margin-top: 0; }
+.onboarding-phone-row select { padding-inline: 8px 4px; font-size: 13.5px; }
+.onboarding-otp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 6px;
+}
+.onboarding-otp-row input {
+  margin-top: 0;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.onboarding-otp-row input::placeholder { letter-spacing: 0; font-weight: 400; }
+.onboarding-otp-btn {
+  flex: none;
+  min-width: 104px;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--signup-line);
+  border-radius: 14px;
+  background: var(--signup-tint);
+  color: var(--plum);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.onboarding-otp-btn:disabled {
+  background: #f5f2f9;
+  color: #8c809a;
+  cursor: default;
+}
+.onboarding-otp-sent {
+  margin: -4px 0 0;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+.onboarding-field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.onboarding-field-row label { margin: 0; font-size: inherit; font-weight: inherit; color: inherit; }
+.onboarding-forgot-link {
+  padding: 2px 0;
+  color: var(--plum);
+  font-size: 12px;
+  font-weight: 600;
+}
+.onboarding-pwd-wrap {
+  position: relative;
+  margin-top: 6px;
+}
+.onboarding-pwd-wrap input {
+  margin-top: 0;
+  padding-inline-end: 44px;
+}
+.onboarding-pwd-toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--signup-muted);
+}
+.onboarding-pwd-toggle .icon { width: 18px; height: 18px; }
+.onboarding-sheet-success {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -4px 0 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #e8f7ee;
+  color: #15803d;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.onboarding-sheet-success .icon { width: 15px; height: 15px; flex: none; }
+.onboarding-sheet-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: -2px;
+  color: #c2b6d2;
+}
+.onboarding-sheet-register-link,
+.onboarding-sheet-help-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  min-height: 36px;
+  min-height: 34px;
   color: var(--signup-muted);
   font-size: 13px;
-  text-align: center;
 }
 .onboarding-sheet-register-link strong {
   color: var(--plum);
   font-weight: 650;
   margin-left: 3px;
 }
+.onboarding-sheet-legal {
+  margin: -6px 0 0;
+  color: #8b7f9b;
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+.onboarding-sheet-legal button {
+  padding: 0 2px;
+  color: #5b4d6d;
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.onboarding-help-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.onboarding-help-list li {
+  padding: 11px 13px;
+  border: 1px solid var(--signup-line);
+  border-radius: 14px;
+  background: var(--signup-tint);
+}
+.onboarding-help-list strong { display: block; color: var(--signup-ink); font-size: 13.5px; font-weight: 700; }
+.onboarding-help-list p { margin: 4px 0 0; color: var(--signup-muted); font-size: 12px; line-height: 1.5; }
+.onboarding-help-actions { display: grid; gap: 10px; }
 .onboarding-sheet-secondary {
   width: 100%;
   min-height: 44px;
@@ -5689,9 +5854,41 @@ body.reduce-motion .portrait-cover-photo img { transform: none !important; trans
 }
 :root[data-theme="dark"] .onboarding-sheet-handle { background: #463c5a; }
 :root[data-theme="dark"] .onboarding-sheet-head p { color: var(--signup-muted); }
+:root[data-theme="dark"] .onboarding-sheet-back,
 :root[data-theme="dark"] .onboarding-sheet-close {
   background: #2c243b;
   color: #efe9fb;
+}
+:root[data-theme="dark"] .onboarding-login-tabs { background: #231d30; }
+:root[data-theme="dark"] .onboarding-login-tab { color: var(--signup-muted); }
+:root[data-theme="dark"] .onboarding-login-tab.is-active {
+  background: #362c4b;
+  color: #f4eefc;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+:root[data-theme="dark"] .onboarding-otp-btn {
+  background: #2b223c;
+  border-color: var(--signup-line);
+  color: #d6c8ee;
+}
+:root[data-theme="dark"] .onboarding-otp-btn:disabled {
+  background: #1f1a2a;
+  color: #716683;
+}
+:root[data-theme="dark"] .onboarding-otp-sent { color: #4ade80; }
+:root[data-theme="dark"] .onboarding-forgot-link { color: #c5ace8; }
+:root[data-theme="dark"] .onboarding-pwd-toggle { color: #a69ab7; }
+:root[data-theme="dark"] .onboarding-sheet-success {
+  background: rgba(74, 222, 128, 0.14);
+  color: #4ade80;
+}
+:root[data-theme="dark"] .onboarding-sheet-links { color: #4a3f5e; }
+:root[data-theme="dark"] .onboarding-sheet-help-link { color: var(--signup-muted); }
+:root[data-theme="dark"] .onboarding-sheet-legal { color: #8c809f; }
+:root[data-theme="dark"] .onboarding-sheet-legal button { color: #d6c8ee; }
+:root[data-theme="dark"] .onboarding-help-list li {
+  background: #231d30;
+  border-color: var(--signup-line);
 }
 :root[data-theme="dark"] .onboarding-quick-account {
   background: #231d30;
@@ -5773,18 +5970,50 @@ const DICT = {
     ja: 'KIN · 本物の出会い、ゆっくりと',
     ko: 'KIN · 진솔한 만남, 천천히 가까이'
   },
+  'Kin · 遇见真实，慢慢靠近': {
+    'zh-TW': 'Kin · 遇見真實，慢慢靠近',
+    en: 'Kin · Meet for real, take it slow',
+    es: 'Kin · Conexiones reales',
+    ja: 'Kin · 本物の出会い、ゆっくりと',
+    ko: 'Kin · 진솔한 만남, 천천히 가까이'
+  },
+
   // Navigation & Topbar
   '发现': { 'zh-TW': '發現', en: 'Discover', es: 'Descubrir', ja: '見つける', ko: '발견' },
+  '推荐': { 'zh-TW': '推薦', en: 'For You', es: 'Para ti', ja: 'おすすめ', ko: '추천' },
+  '精准匹配': { 'zh-TW': '精準配對', en: 'Curated', es: 'Selección', ja: '厳選マッチ', ko: '맞춤 추천' },
   '附近': { 'zh-TW': '附近', en: 'Nearby', es: 'Cerca', ja: '近く', ko: '주변' },
   '信息': { 'zh-TW': '訊息', en: 'Chats', es: 'Chats', ja: 'チャット', ko: '채팅' },
   '喜欢': { 'zh-TW': '喜歡', en: 'Likes', es: 'Likes', ja: 'いいね', ko: '좋아요' },
   '我的': { 'zh-TW': '我的', en: 'Profile', es: 'Perfil', ja: 'マイページ', ko: '프로필' },
-  '精准匹配': { 'zh-TW': '精準配對', en: 'Curated', es: 'Selección', ja: 'おすすめ', ko: '맞춤 추천' },
   '关注关系': { 'zh-TW': '關注關係', en: 'Connections', es: 'Conexiones', ja: 'フォロー', ko: '팔로우' },
   '我的资料': { 'zh-TW': '我的資料', en: 'My profile', es: 'Mi perfil', ja: 'プロフィール', ko: '내 프로필' },
   '关注': { 'zh-TW': '關注', en: 'Following', es: 'Siguiendo', ja: 'フォロー中', ko: '팔로잉' },
   '粉丝': { 'zh-TW': '粉絲', en: 'Followers', es: 'Seguidores', ja: 'フォロワー', ko: '팔로워' },
   '互关': { 'zh-TW': '互關', en: 'Mutual', es: 'Mutuos', ja: '相互', ko: '맞팔' },
+  '回关': { 'zh-TW': '回關', en: 'Follow back', es: 'Seguir también', ja: 'フォロー返し', ko: '맞팔로우' },
+  '已关注': { 'zh-TW': '已關注', en: 'Following', es: 'Siguiendo', ja: 'フォロー中', ko: '팔로잉' },
+  '互相关注': { 'zh-TW': '互相關注', en: 'Mutual', es: 'Mutuo', ja: '相互フォロー', ko: '맞팔로우' },
+  '取消关注': { 'zh-TW': '取消關注', en: 'Unfollow', es: 'Dejar de seguir', ja: 'フォロー解除', ko: '언팔로우' },
+  '已取消关注': { 'zh-TW': '已取消關注', en: 'Unfollowed', es: 'Dejaste de seguir', ja: 'フォローを解除しました', ko: '팔로우를 취소했습니다' },
+  '已回关': { 'zh-TW': '已回關', en: 'Followed back', es: 'Ahora lo sigues', ja: 'フォローバックしました', ko: '맞팔로우했습니다' },
+  '还没有关注的人': { 'zh-TW': '還沒有關注的人', en: 'Not following anyone yet', es: 'Aún no sigues a nadie', ja: 'フォロー中の人はいません', ko: '아직 팔로우한 사람이 없습니다' },
+  '还没有粉丝': { 'zh-TW': '還沒有粉絲', en: 'No followers yet', es: 'Sin seguidores aún', ja: 'フォロワーはまだいません', ko: '아직 팔로워가 없습니다' },
+  '还没有互关的人': { 'zh-TW': '還沒有互關的人', en: 'No mutual connections yet', es: 'Sin conexiones mutuas aún', ja: '相互フォローはまだいません', ko: '아직 맞팔로우한 사람이 없습니다' },
+  '在发现页或附近遇到感兴趣的人，可以关注他们。': {
+    'zh-TW': '在發現頁或附近遇到感興趣的人，可以關注他們。',
+    en: 'Follow people you find interesting in Discover or Nearby.',
+    es: 'Sigue a personas interesantes en Descubrir o Cerca.',
+    ja: '見つけるや近くで気になる人をフォローしてみましょう。',
+    ko: '발견이나 주변에서 관심 있는 사람을 팔로우해 보세요.'
+  },
+  '有人关注你时，会出现在这里。': { 'zh-TW': '有人關注你時，會出現在這裡。', en: 'People who follow you will appear here.', es: 'Quienes te sigan aparecerán aquí.', ja: 'あなたをフォローした人がここに表示されます。', ko: '나를 팔로우한 사람이 여기에 표시됩니다.' },
+  '你们互相关注后，会出现在这里。': { 'zh-TW': '你們互相關注後，會出現在這裡。', en: 'Mutual follows will appear here.', es: 'Tus seguidores mutuos aparecerán aquí.', ja: '相互フォローになるとここに表示されます。', ko: '서로 팔로우하면 여기에 표시됩니다.' },
+
+  // Profile Card & Completeness & Editor
+  '资料完整度': { 'zh-TW': '資料完整度', en: 'Profile strength', es: 'Perfil completo', ja: 'プロフィール充実度', ko: '프로필 완성도' },
+  '去完善': { 'zh-TW': '去完善', en: 'Complete', es: 'Completar', ja: '充実させる', ko: '완성하기' },
+  '预览主页': { 'zh-TW': '預覽主頁', en: 'Preview', es: 'Vista previa', ja: 'プレビュー', ko: '미리보기' },
   '编辑资料': { 'zh-TW': '編輯資料', en: 'Edit profile', es: 'Editar perfil', ja: 'プロフィール編集', ko: '프로필 편집' },
   '编辑个人资料': { 'zh-TW': '編輯個人資料', en: 'Edit Profile', es: 'Editar perfil', ja: 'プロフィール編集', ko: '프로필 편집' },
   '编辑': { 'zh-TW': '編輯', en: 'Edit', es: 'Editar', ja: '編集', ko: '편집' },
@@ -5796,39 +6025,148 @@ const DICT = {
   '个人资料已保存': { 'zh-TW': '個人資料已儲存', en: 'Profile saved', es: 'Perfil guardado', ja: 'プロフィールを保存しました', ko: '프로필이 저장되었습니다' },
   '个人相册': { 'zh-TW': '個人相簿', en: 'Photos', es: 'Fotos', ja: 'アルバム', ko: '사진첩' },
   '相册': { 'zh-TW': '相簿', en: 'Photos', es: 'Fotos', ja: '写真', ko: '사진' },
-  '基础资料': { 'zh-TW': '基礎資料', en: 'Basic Info', es: 'Información básica', ja: '基本情報', ko: '기본 정보' },
-  '发现资料': { 'zh-TW': '發現資料', en: 'Discovery Info', es: 'Detalles', ja: 'プロフィール詳細', ko: '발견 정보' },
-  '名片展示': { 'zh-TW': '名片展示', en: 'Shown on card', es: 'En tu tarjeta', ja: 'カードに表示', ko: '카드 표시' },
-  '展示在发现页': { 'zh-TW': '展示在發現頁', en: 'Shown in Discover', es: 'En Descubrir', ja: '見つけるに表示', ko: '발견에 표시' },
+  '基础资料': { 'zh-TW': '基礎資料', en: 'Basic Info', es: 'Info básica', ja: '基本情報', ko: '기본 정보' },
+  '发现资料': { 'zh-TW': '發現資料', en: 'Discovery Info', es: 'Detalles', ja: '詳細プロフィール', ko: '발견 정보' },
+  '名片展示': { 'zh-TW': '名片展示', en: 'On card', es: 'En tarjeta', ja: 'カード表示', ko: '카드 표시' },
+  '展示在发现页': { 'zh-TW': '展示在發現頁', en: 'In Discover', es: 'En Descubrir', ja: '見つける表示', ko: '발견에 표시' },
   '昵称': { 'zh-TW': '暱稱', en: 'Name', es: 'Nombre', ja: 'ニックネーム', ko: '닉네임' },
   '居住城市': { 'zh-TW': '居住城市', en: 'City', es: 'Ciudad', ja: '居住地', ko: '거주 도시' },
+  '城市': { 'zh-TW': '城市', en: 'City', es: 'Ciudad', ja: '都市', ko: '도시' },
+  '生活照': { 'zh-TW': '生活照', en: 'Life photos', es: 'Fotos', ja: 'サブ写真', ko: '일상 사진' },
+  '约会意向': { 'zh-TW': '約會意向', en: 'Dating intent', es: 'Intención', ja: '出会いの目的', ko: '만남 목적' },
+  '理想周末': { 'zh-TW': '理想週末', en: 'Ideal weekend', es: 'Fin de semana', ja: '理想の週末', ko: '이상적인 주말' },
+  '更多资料': { 'zh-TW': '更多資料', en: 'More info', es: 'Más datos', ja: '詳細情報', ko: '추가 정보' },
+  '资料已完善': { 'zh-TW': '資料已完善', en: 'Profile complete', es: 'Perfil completo', ja: '入力完了', ko: '프로필 완성' },
+  '资料已完善，快去预览发现页效果吧': {
+    'zh-TW': '資料已完善，快去預覽發現頁效果吧',
+    en: 'All set! Preview how you appear in Discover.',
+    es: '¡Todo listo! Mira cómo te ves en Descubrir.',
+    ja: '入力完了！見つける画面のプレビューを確認しましょう。',
+    ko: '프로필 완성! 발견 화면 미리보기를 확인해 보세요.'
+  },
+  '选填。填写后的内容会完整展示在你的发现页名片中。': {
+    'zh-TW': '選填。填寫後的內容會完整展示在你的發現頁名片中。',
+    en: 'Optional. Filled fields appear on your Discover profile card.',
+    es: 'Opcional. Lo que completes se mostrará en Descubrir.',
+    ja: '任意。入力した項目は見つける画面のプロフィールに表示されます。',
+    ko: '선택 입력. 작성한 내용은 발견 화면 프로필에 표시됩니다.'
+  },
   '不在公开资料展示城市': { 'zh-TW': '不在公開資料展示城市', en: 'Hide city on profile', es: 'Ocultar ciudad', ja: '都市を非公開にする', ko: '프로필에 도시 숨기기' },
   '开启后其他人主页不显示你的城市': { 'zh-TW': '開啟後其他人主頁不顯示你的城市', en: 'Your city will not be shown publicly', es: 'No se mostrará tu ciudad', ja: '他の人の画面に都市を表示しません', ko: '다른 사람에게 도시가 표시되지 않습니다' },
   '公开兴趣': { 'zh-TW': '公開興趣', en: 'Interests', es: 'Intereses', ja: '興味・趣味', ko: '관심사' },
   '兴趣': { 'zh-TW': '興趣', en: 'Interests', es: 'Intereses', ja: '趣味', ko: '관심사' },
   '语音名片': { 'zh-TW': '語音名片', en: 'Voice Prompt', es: 'Nota de voz', ja: 'ボイスカード', ko: '음성 카드' },
   '语音': { 'zh-TW': '語音', en: 'Voice', es: 'Voz', ja: 'ボイス', ko: '음성' },
+  '选择语音': { 'zh-TW': '選擇語音', en: 'Choose audio', es: 'Elegir audio', ja: '音声を選択', ko: '음성 선택' },
+  '移除语音': { 'zh-TW': '移除語音', en: 'Remove audio', es: 'Quitar audio', ja: '音声を削除', ko: '음성 삭제' },
+  'MP3、M4A 或 WAV，最大 1 MB。音频保存在本机。': {
+    'zh-TW': 'MP3、M4A 或 WAV，最大 1 MB。音訊儲存在本機。',
+    en: 'MP3, M4A, or WAV up to 1 MB. Saved locally.',
+    es: 'MP3, M4A o WAV (máx. 1 MB). Guardado localmente.',
+    ja: 'MP3 / M4A / WAV（最大1MB）。端末内に保存されます。',
+    ko: 'MP3, M4A 또는 WAV(최대 1MB). 기기에 저장됩니다.'
+  },
+  '主照片': { 'zh-TW': '主照片', en: 'Main photo', es: 'Principal', ja: 'メイン写真', ko: '대표 사진' },
+  '主照片 · 待复核': { 'zh-TW': '主照片 · 待複核', en: 'Main · Pending', es: 'Principal · Pendiente', ja: 'メイン・審査中', ko: '대표 · 검토 중' },
+  '待复核': { 'zh-TW': '待複核', en: 'Pending', es: 'Pendiente', ja: '審査中', ko: '검토 중' },
+  '更换': { 'zh-TW': '更換', en: 'Replace', es: 'Cambiar', ja: '変更', ko: '변경' },
+  '添加生活照': { 'zh-TW': '添加生活照', en: 'Add photo', es: 'Añadir foto', ja: '写真を追加', ko: '사진 추가' },
+  '相册已满': { 'zh-TW': '相簿已滿', en: 'Album full', es: 'Álbum lleno', ja: '上限に達しました', ko: '앨범 가득 참' },
+  '支持 JPG、PNG、WebP，单张最大 10 MB。新照片保存在本机，复核后才会公开。': {
+    'zh-TW': '支援 JPG、PNG、WebP，單張最大 10 MB。新照片儲存在本機，複核後才會公開。',
+    en: 'JPG, PNG, or WebP up to 10 MB. New photos are reviewed before going public.',
+    es: 'JPG, PNG o WebP hasta 10 MB. Las fotos nuevas se revisan antes de publicarse.',
+    ja: 'JPG / PNG / WebP（最大10MB）。新しい写真は確認後に公開されます。',
+    ko: 'JPG, PNG, WebP(최대 10MB). 새 사진은 검토 후 공개됩니다.'
+  },
+  '暂未公开生活照': { 'zh-TW': '暫未公開生活照', en: 'No public life photos yet', es: 'Sin fotos públicas aún', ja: '公開中のサブ写真はありません', ko: '공개된 일상 사진이 없습니다' },
+  '暂未公开生活照，上传并通过复核后会像发现页一样展示在这里。': {
+    'zh-TW': '暫未公開生活照，上傳並通過複核後會像發現頁一樣展示在這裡。',
+    en: 'No life photos yet. Approved photos will appear here just like in Discover.',
+    es: 'Aún no hay fotos adicionales. Las fotos aprobadas aparecerán aquí.',
+    ja: 'まだサブ写真がありません。承認された写真がここに表示されます。',
+    ko: '일상 사진이 없습니다. 승인된 사진은 발견 화면과 동일하게 표시됩니다.'
+  },
+  '在编辑资料中填写「我的理想周末」，这里会以大字卡片展示。': {
+    'zh-TW': '在編輯資料中填寫「我的理想週末」，這裡會以大字卡片展示。',
+    en: 'Add your "Ideal weekend" in Edit Profile to display it here.',
+    es: 'Completa "Mi fin de semana ideal" para mostrarlo aquí.',
+    ja: 'プロフィール編集で「理想の週末」を入力するとここに大きく表示されます。',
+    ko: '프로필 편집에서 "이상적인 주말"을 작성하면 여기에 표시됩니다.'
+  },
+  '简单介绍一下你平时的生活状态或想遇见的人…': {
+    'zh-TW': '簡單介紹一下你平時的生活狀態或想遇見的人…',
+    en: 'Share a little about your daily life or who you hope to meet…',
+    es: 'Cuéntanos un poco sobre ti o a quién buscas…',
+    ja: '普段の暮らしや出会いたい人について少し書いてみましょう…',
+    ko: '평소 일상이나 만나고 싶은 사람에 대해 간단히 적어보세요…'
+  },
+  '例如：找家咖啡店坐一会儿，再去看电影。': {
+    'zh-TW': '例如：找家咖啡店坐一會兒，再去看電影。',
+    en: 'e.g. Grab coffee at a quiet café, then catch an evening movie.',
+    es: 'Ej.: Tomar un café tranquilo y luego ir al cine.',
+    ja: '例：静かなカフェでくつろいでから映画を観に行く。',
+    ko: '예: 조용한 카페에서 커피를 마시고 영화를 보러 가요.'
+  },
+  '还没有填写自我介绍': { 'zh-TW': '還沒有填寫自我介紹', en: 'No bio added yet', es: 'Sin biografía aún', ja: '自己紹介が未入力です', ko: '자기소개가 아직 없습니다' },
+  '未公开城市与约会意向': { 'zh-TW': '未公開城市與約會意向', en: 'City & intent hidden', es: 'Ciudad e intención ocultas', ja: '都市・目的は非公開', ko: '도시 및 목적 비공개' },
+  '查看照片': { 'zh-TW': '查看照片', en: 'View Photo', es: 'Ver foto', ja: '写真を見る', ko: '사진 보기' },
+  '返回': { 'zh-TW': '返回', en: 'Back', es: 'Volver', ja: '戻る', ko: '뒤로' },
   '选填': { 'zh-TW': '選填', en: 'Optional', es: 'Opcional', ja: '任意', ko: '선택' },
+  '（选填）': { 'zh-TW': '（選填）', en: '(Optional)', es: '(Opcional)', ja: '（任意）', ko: '(선택)' },
   '不公开': { 'zh-TW': '不公開', en: 'Hidden', es: 'Oculto', ja: '非公開', ko: '비공개' },
+  '不限': { 'zh-TW': '不限', en: 'Any', es: 'Cualquiera', ja: '指定なし', ko: '제한 없음' },
+  '更多': { 'zh-TW': '更多', en: 'More', es: 'Más', ja: 'すべて', ko: '더보기' },
+  '更多筛选': { 'zh-TW': '更多篩選', en: 'More Filters', es: 'Más filtros', ja: '詳細フィルター', ko: '상세 필터' },
+  '族裔': { 'zh-TW': '族裔', en: 'Ethnicity', es: 'Origen', ja: '背景', ko: '배경' },
+  '信仰': { 'zh-TW': '信仰', en: 'Faith', es: 'Creencia', ja: '信仰', ko: '종교' },
+  '最低年龄': { 'zh-TW': '最低年齡', en: 'Min age', es: 'Edad mín.', ja: '下限年齢', ko: '최소 나이' },
+  '最高年龄': { 'zh-TW': '最高年齡', en: 'Max age', es: 'Edad máx.', ja: '上限年齢', ko: '최대 나이' },
+  '最低': { 'zh-TW': '最低', en: 'Min', es: 'Mín.', ja: '最小', ko: '최소' },
+  '最高': { 'zh-TW': '最高', en: 'Max', es: 'Máx.', ja: '最大', ko: '최대' },
+  '清除范围': { 'zh-TW': '清除範圍', en: 'Clear range', es: 'Limpiar', ja: 'リセット', ko: '범위 초기화' },
+  '应用筛选': { 'zh-TW': '套用篩選', en: 'Apply Filters', es: 'Aplicar filtros', ja: 'フィルターを適用', ko: '필터 적용' },
+  '清空选择': { 'zh-TW': '清空選擇', en: 'Clear all', es: 'Limpiar', ja: 'クリア', ko: '선택 초기화' },
+  '没有找到符合的标签': { 'zh-TW': '沒有找到符合的標籤', en: 'No matching tags found', es: 'No se encontraron etiquetas', ja: '一致するタグが見つかりません', ko: '일치하는 태그가 없습니다' },
   '已完善': { 'zh-TW': '已完善', en: 'Complete', es: 'Completo', ja: '完了', ko: '완료' },
   '城市已隐藏': { 'zh-TW': '城市已隱藏', en: 'City hidden', es: 'Ciudad oculta', ja: '都市非公開', ko: '도시 비공개' },
-  '补充城市与约会意向': { 'zh-TW': '補充城市與約會意向', en: 'Add city & dating intent', es: 'Añade ciudad e intención', ja: '都市と目的を追加', ko: '도시 및 만남 목적 추가' },
+  '补充城市与约会意向': { 'zh-TW': '補充城市與約會意向', en: 'Add city & intent', es: 'Añade ciudad e intención', ja: '都市と目的を追加', ko: '도시 및 만남 목적 추가' },
 
-  // Profile & Points
+  // Profile & Points & Wallet & Tasks & Gift Shop
   '心动积分': { 'zh-TW': '心動積分', en: 'Heart Points', es: 'Puntos Kin', ja: 'ハートポイント', ko: '하트 포인트' },
   '可用积分': { 'zh-TW': '可用積分', en: 'Available points', es: 'Puntos disponibles', ja: '利用可能ポイント', ko: '보유 포인트' },
+  '当前可用积分': { 'zh-TW': '目前可用積分', en: 'Current balance', es: 'Saldo actual', ja: '現在の保有ポイント', ko: '현재 보유 포인트' },
   '充值积分': { 'zh-TW': '儲值積分', en: 'Top up', es: 'Recargar', ja: 'チャージ', ko: '충전하기' },
-  '解锁喜欢': { 'zh-TW': '解鎖喜歡', en: 'Unlock likes', es: 'Ver likes', ja: 'いいねを見る', ko: '좋아요 보기' },
-  '查看来赞者': { 'zh-TW': '查看來讚者', en: 'See likes', es: 'Ver quién', ja: '相手を確認', ko: '상대 확인' },
+  '积分充值': { 'zh-TW': '積分儲值', en: 'Top Up Points', es: 'Recargar puntos', ja: 'ポイントチャージ', ko: '포인트 충전' },
+  '确认充值': { 'zh-TW': '確認儲值', en: 'Confirm Top Up', es: 'Confirmar recarga', ja: 'チャージ確認', ko: '충전 확인' },
+  '热门': { 'zh-TW': '熱門', en: 'Popular', es: 'Popular', ja: '人気', ko: '인기' },
+  '积分充值后立即到账，按需消费、无自动续费。': {
+    'zh-TW': '積分儲值後立即到帳，按需消費、無自動續費。',
+    en: 'Points arrive instantly. Pay as you go with no auto-renewal.',
+    es: 'Los puntos llegan al instante. Sin suscripción ni renovación automática.',
+    ja: 'ポイントは即時反映されます。都度利用で自動更新はありません。',
+    ko: '포인트는 즉시 충전되며 자동 결제 없이 필요할 때만 사용합니다.'
+  },
+  '确认后积分将立即充入你的账户。': { 'zh-TW': '確認後積分將立即充入你的帳戶。', en: 'Points will be added to your account immediately.', es: 'Los puntos se añadirán al instante.', ja: '確認後すぐにポイントが加算されます。', ko: '확인 즉시 포인트가 계정에 충전됩니다.' },
+  '充值档位': { 'zh-TW': '儲值方案', en: 'Package', es: 'Paquete', ja: 'パック', ko: '충전 상품' },
+  '应付金额': { 'zh-TW': '應付金額', en: 'Total', es: 'Total', ja: 'お支払い額', ko: '결제 금액' },
+  '充值后余额': { 'zh-TW': '儲值後餘額', en: 'New balance', es: 'Nuevo saldo', ja: 'チャージ後残高', ko: '충전 후 잔액' },
+  '当前余额': { 'zh-TW': '目前餘額', en: 'Current balance', es: 'Saldo actual', ja: '現在の残高', ko: '현재 잔액' },
+  '本次花费': { 'zh-TW': '本次花費', en: 'Cost', es: 'Costo', ja: '消費ポイント', ko: '사용 포인트' },
+  '确认后余额': { 'zh-TW': '確認後餘額', en: 'Balance after', es: 'Saldo restante', ja: '確認後残高', ko: '사용 후 잔액' },
+  '余额': { 'zh-TW': '餘額', en: 'Balance', es: 'Saldo', ja: '残高', ko: '잔액' },
+  '积分': { 'zh-TW': '積分', en: 'pts', es: 'pts', ja: 'pt', ko: '포인트' },
+  '解锁喜欢': { 'zh-TW': '解鎖喜歡', en: 'See likes', es: 'Ver likes', ja: 'いいねを見る', ko: '좋아요 보기' },
+  '查看来赞者': { 'zh-TW': '查看來讚者', en: 'Who liked you', es: 'Ver quién', ja: '相手を確認', ko: '상대 확인' },
   '再看五位': { 'zh-TW': '再看五位', en: '5 picks', es: '5 perfiles', ja: 'あと5人', ko: '5명 더 보기' },
   '浏览下一组': { 'zh-TW': '瀏覽下一組', en: 'Next batch', es: 'Siguiente', ja: '次の組へ', ko: '다음 추천' },
-  '兑换比心': { 'zh-TW': '兌換比心', en: 'Send hearts', es: 'Corazones', ja: 'ハート交換', ko: '하트 보내기' },
+  '兑换比心': { 'zh-TW': '兌換比心', en: 'Hearts', es: 'Corazones', ja: 'ハート交換', ko: '하트 보내기' },
   '表达心意': { 'zh-TW': '表達心意', en: 'Stand out', es: 'Destaca', ja: '気持ちを伝える', ko: '마음 표현' },
   '撤回跳过': { 'zh-TW': '撤回跳過', en: 'Rewind', es: 'Deshacer', ja: 'スキップ取消', ko: '패스 취소' },
   '找回上一位': { 'zh-TW': '找回上一位', en: 'Undo last', es: 'Volver atrás', ja: '前の人へ', ko: '이전 복구' },
-  '积分任务': { 'zh-TW': '積分任務', en: 'Point tasks', es: 'Tareas de puntos', ja: 'ポイントタスク', ko: '포인트 미션' },
-  '查看全部任务': { 'zh-TW': '查看全部任務', en: 'View all tasks', es: 'Ver todas las tareas', ja: 'すべて見る', ko: '모든 미션 보기' },
-  '一键领取': { 'zh-TW': '一鍵領取', en: 'Claim all', es: 'Reclamar todo', ja: '一括受取', ko: '모두 받기' },
+  '积分任务': { 'zh-TW': '積分任務', en: 'Point tasks', es: 'Tareas', ja: 'ポイントタスク', ko: '포인트 미션' },
+  '查看全部任务': { 'zh-TW': '查看全部任務', en: 'View all tasks', es: 'Ver tareas', ja: 'すべて見る', ko: '모든 미션 보기' },
+  '一键领取': { 'zh-TW': '一鍵領取', en: 'Claim all', es: 'Reclamar', ja: '一括受取', ko: '모두 받기' },
   '已领取': { 'zh-TW': '已領取', en: 'Claimed', es: 'Reclamado', ja: '受取済', ko: '수령 완료' },
   '可领取': { 'zh-TW': '可領取', en: 'Ready', es: 'Disponible', ja: '受取可能', ko: '받기 가능' },
   '领取': { 'zh-TW': '領取', en: 'Claim', es: 'Reclamar', ja: '受け取る', ko: '받기' },
@@ -5843,30 +6181,51 @@ const DICT = {
   '双向聊天': { 'zh-TW': '雙向聊天', en: 'Two-way chat', es: 'Chat mutuo', ja: '双方向チャット', ko: '양방향 채팅' },
   '每周回访': { 'zh-TW': '每週回訪', en: 'Weekly streak', es: 'Racha semanal', ja: '週間ボーナス', ko: '주간 출석' },
   '邀请好友': { 'zh-TW': '邀請好友', en: 'Invite friends', es: 'Invitar amigos', ja: '友達を招待', ko: '친구 초대' },
+  '好友通过审核后发放，每月最多 3 位': {
+    'zh-TW': '好友通過審核後發放，每月最多 3 位',
+    en: 'Rewarded after friend verification, up to 3/month',
+    es: 'Al verificarse tu amigo, hasta 3 al mes',
+    ja: '友達の審査通過後に付与（月3名まで）',
+    ko: '친구 인증 완료 후 지급 (월 최대 3명)'
+  },
+  '邀请奖励规则': { 'zh-TW': '邀請獎勵規則', en: 'Referral Rules', es: 'Reglas de invitación', ja: '招待ルール', ko: '초대 보상 규칙' },
+  '新用户完成邀请验证并通过审核后，邀请人得 100 分，新用户得 50 分。每月最多奖励 3 位。': {
+    'zh-TW': '新用戶完成邀請驗證並通過審核後，邀請人得 100 分，新用戶得 50 分。每月最多獎勵 3 位。',
+    en: 'When an invited friend verifies their profile, you earn 100 pts and they earn 50 pts (up to 3 per month).',
+    es: 'Cuando tu amigo se verifique, tú ganas 100 pts y él 50 pts (hasta 3 al mes).',
+    ja: '招待した友達が認証を完了すると、紹介者に100pt・友達に50pt進呈（月3名まで）。',
+    ko: '초대한 친구가 인증을 완료하면 추천인 100pt, 친구 50pt를 받습니다 (월 최대 3명).'
+  },
+  '返回任务中心': { 'zh-TW': '返回任務中心', en: 'Back to Tasks', es: 'Volver a tareas', ja: 'タスクセンターへ戻る', ko: '미션 센터로 돌아가기' },
   '任务中心': { 'zh-TW': '任務中心', en: 'Task Center', es: 'Centro de tareas', ja: 'タスクセンター', ko: '미션 센터' },
   '待领取积分': { 'zh-TW': '待領取積分', en: 'Ready to claim', es: 'Por reclamar', ja: '受取可能ポイント', ko: '수령 가능 포인트' },
   '礼物商城': { 'zh-TW': '禮物商城', en: 'Gift Shop', es: 'Tienda de regalos', ja: 'ギフトショップ', ko: '기프트 샵' },
   '为喜欢的人挑选一份礼物': { 'zh-TW': '為喜歡的人挑選一份禮物', en: 'Pick a gift for someone special', es: 'Elige un regalo especial', ja: '大切な人へギフトを選ぶ', ko: '마음에 드는 사람에게 선물하기' },
-  '礼物商城筹备中，开放后可挑选礼物送给喜欢的人。': {
-    'zh-TW': '禮物商城籌備中，開放後可挑選禮物送給喜歡的人。',
-    en: 'Gift Shop is coming soon. You will be able to send curated gifts to people you like.',
-    es: 'La tienda de regalos llegará pronto.',
-    ja: 'ギフトショップは準備中です。公開後にギフトを贈れるようになります。',
-    ko: '기프트 샵을 준비 중입니다. 오픈 후 선물을 보낼 수 있습니다.'
+  '精选心动礼物即将上线': { 'zh-TW': '精選心動禮物即將上線', en: 'Curated Gifts Coming Soon', es: 'Regalos especiales muy pronto', ja: 'セレクトギフトまもなく公開', ko: '엄선된 기프트 곧 오픈' },
+  '开放后可在聊天与资料页赠送心意礼物，让表达更有仪式感。': {
+    'zh-TW': '開放後可在聊天與資料頁贈送心意禮物，讓表達更有儀式感。',
+    en: 'Soon you can send thoughtful gifts in chats and profiles to make your gesture memorable.',
+    es: 'Pronto podrás enviar regalos especiales en chats y perfiles.',
+    ja: '公開後はチャットやプロフィールから素敵なギフトを贈れるようになります。',
+    ko: '오픈 후 채팅과 프로필에서 마음을 담은 선물을 보낼 수 있습니다.'
   },
+  '手冲咖啡券': { 'zh-TW': '手沖咖啡券', en: 'Pour-Over Coffee', es: 'Café artesanal', ja: 'ドリップコーヒー', ko: '핸드드립 커피' },
+  '黑胶玫瑰': { 'zh-TW': '黑膠玫瑰', en: 'Vinyl Rose', es: 'Rosa de vinilo', ja: 'レコードローズ', ko: '바이닐 로즈' },
+  '城市胶片': { 'zh-TW': '城市膠片', en: 'City Film Roll', es: 'Rollo urbano', ja: 'シティフィルム', ko: '시티 필름' },
+  '即将开放': { 'zh-TW': '即將開放', en: 'Soon', es: 'Pronto', ja: '近日公開', ko: '오픈 예정' },
+  '知道了': { 'zh-TW': '知道了', en: 'Got it', es: 'Entendido', ja: '了解', ko: '확인' },
 
   // Settings & Privacy
   '已开启': { 'zh-TW': '已開啟', en: 'On', es: 'Activo', ja: 'オン', ko: '켜짐' },
   '未开启': { 'zh-TW': '未開啟', en: 'Off', es: 'Desactivado', ja: 'オフ', ko: '꺼짐' },
   '弹窗隐藏详情': { 'zh-TW': '彈窗隱藏詳情', en: 'Previews hidden', es: 'Sin vista previa', ja: 'プレビュー非表示', ko: '미리보기 숨김' },
   '弹窗显示详情': { 'zh-TW': '彈窗顯示詳情', en: 'Previews shown', es: 'Con vista previa', ja: 'プレビュー表示', ko: '미리보기 표시' },
-  '新匹配与消息系统提醒': { 'zh-TW': '新配對與訊息系統提醒', en: 'Alerts for matches & messages', es: 'Avisos de matches y chats', ja: 'マッチ・メッセージ通知', ko: '매치 및 메시지 알림' },
+  '新匹配与消息系统提醒': { 'zh-TW': '新配對與訊息系統提醒', en: 'Alerts for matches & chats', es: 'Avisos de matches y chats', ja: 'マッチ・メッセージ通知', ko: '매치 및 메시지 알림' },
   '聊天自动翻译': { 'zh-TW': '聊天自動翻譯', en: 'Auto-translate chats', es: 'Traducción automática', ja: 'チャット自動翻訳', ko: '채팅 자동 번역' },
   '浅色、深色或跟随系统': { 'zh-TW': '淺色、深色或跟隨系統', en: 'Light, dark, or system', es: 'Claro, oscuro o automático', ja: 'ライト・ダーク・自動', ko: '라이트, 다크 또는 시스템' },
-  '梳理期待与开场灵感': { 'zh-TW': '梳理期待與開場靈感', en: 'Clarify preferences & openers', es: 'Ideas para iniciar chats', ja: '理想の出会いと会話ヒント', ko: '만남 정리 및 첫인사 추천' },
+  '梳理期待与开场灵感': { 'zh-TW': '梳理期待與開場靈感', en: 'Preferences & opener ideas', es: 'Ideas para iniciar chats', ja: '理想の出会いと会話ヒント', ko: '만남 정리 및 첫인사 추천' },
   '切换或登录其他账号': { 'zh-TW': '切換或登入其他帳號', en: 'Switch or sign in another account', es: 'Cambiar o iniciar sesión', ja: '別アカウントへ切替・ログイン', ko: '다른 계정 전환 또는 로그인' },
-  '退出当前账号，保留资料与记录': { 'zh-TW': '登出目前帳號，保留資料與記錄', en: 'Sign out, keep profile & history', es: 'Salir conservando tus datos', ja: '履歴を残してログアウト', ko: '기록을 유지한 채 로그아웃' },
-  'Kin · 遇见真实，慢慢靠近': { 'zh-TW': 'Kin · 遇見真實，慢慢靠近', en: 'Kin · Meet for real, take it slow', es: 'Kin · Conexiones reales', ja: 'Kin · 本物の出会い、ゆっくりと', ko: 'Kin · 진솔한 만남, 천천히 가까이' },
+  '退出当前账号，保留资料与记录': { 'zh-TW': '登出目前帳號，保留資料與記錄', en: 'Sign out, keep profile & chats', es: 'Salir conservando tus datos', ja: '履歴を残してログアウト', ko: '기록을 유지한 채 로그아웃' },
   '隐私与设置': { 'zh-TW': '隱私與設定', en: 'Privacy & Settings', es: 'Privacidad y ajustes', ja: 'プライバシーと設定', ko: '개인정보 및 설정' },
   '隐私': { 'zh-TW': '隱私', en: 'Privacy', es: 'Privacidad', ja: 'プライバシー', ko: '개인정보' },
   '设置': { 'zh-TW': '設定', en: 'Settings', es: 'Ajustes', ja: '設定', ko: '설정' },
@@ -5904,19 +6263,63 @@ const DICT = {
   '已切换为深色模式': { 'zh-TW': '已切換為深色模式', en: 'Switched to Dark mode', es: 'Modo oscuro activado', ja: 'ダークモードに切り替えました', ko: '다크 모드로 전환되었습니다' },
   '已切换为浅色模式': { 'zh-TW': '已切換為淺色模式', en: 'Switched to Light mode', es: 'Modo claro activado', ja: 'ライトモードに切り替えました', ko: '라이트 모드로 전환되었습니다' },
   '已设为跟随系统': { 'zh-TW': '已設為跟隨系統', en: 'Following system theme', es: 'Siguiendo el tema del sistema', ja: 'システム設定に合わせます', ko: '시스템 설정을 따릅니다' },
-  '外观与偏好': { 'zh-TW': '外觀與偏好', en: 'Appearance & Motion', es: 'Apariencia', ja: '外観とモーション', ko: '화면 및 모션' },
-  '透明效果与动态效果': { 'zh-TW': '透明效果與動態效果', en: 'Transparency and motion', es: 'Transparencia y movimiento', ja: '透過効果とアニメーション', ko: '투명도 및 모션 효과' },
   'AI 红娘': { 'zh-TW': 'AI 紅娘', en: 'AI Matchmaker', es: 'Cupido IA', ja: 'AI マッチメーカー', ko: 'AI 매치메이커' },
+  'Kin AI 红娘': { 'zh-TW': 'Kin AI 紅娘', en: 'Kin AI Matchmaker', es: 'Kin Cupido IA', ja: 'Kin AI マッチメーカー', ko: 'Kin AI 매치메이커' },
+  '先听听，你的期待。': { 'zh-TW': '先聽聽，你的期待。', en: 'Tell us what you are looking for.', es: 'Cuéntanos qué buscas.', ja: 'まずはあなたの理想を聞かせてください。', ko: '먼저 원하는 만남을 들려주세요.' },
+  '不用急着定义理想型，可以从想一起度过的一个普通周末开始。': {
+    'zh-TW': '不用急著定義理想型，可以從想一起度過的一個普通週末開始。',
+    en: 'No need to define a rigid type—start with an ordinary weekend you would love to share.',
+    es: 'No hace falta definir un perfil perfecto; empieza por un fin de semana que te gustaría compartir.',
+    ja: '理想のタイプを決めつけず、一緒に過ごしたい普通の週末から考えてみましょう。',
+    ko: '이상형을 급히 정하기보다 함께 보내고 싶은 평범한 주말부터 떠올려 보세요.'
+  },
+  '你希望怎样认识一个人？': { 'zh-TW': '你希望怎樣認識一個人？', en: 'How would you like to meet someone?', es: '¿Cómo te gustaría conocer a alguien?', ja: 'どんなふうに出会いたいですか？', ko: '어떻게 누군가를 알아가고 싶나요?' },
+  '我希望从共同爱好开始，慢慢熟悉…': { 'zh-TW': '我希望從共同愛好開始，慢慢熟悉…', en: 'Start from shared interests and take things naturally…', es: 'Empezar por gustos en común e ir sin prisa…', ja: '共通の趣味から自然に仲良くなりたい…', ko: '공통 관심사로 시작해 천천히 가까워지고 싶어요…' },
+  '整理我的想法': { 'zh-TW': '整理我的想法', en: 'Organize My Thoughts', es: 'Organizar mis ideas', ja: '考えを整理する', ko: '생각 정리하기' },
+  'AI 红娘建议仅供参考，帮你更轻松地开启对话。': {
+    'zh-TW': 'AI 紅娘建議僅供參考，幫你更輕鬆地開啟對話。',
+    en: 'AI suggestions are for inspiration to help you start natural conversations.',
+    es: 'Las sugerencias de IA son orientativas para ayudarte a romper el hielo.',
+    ja: 'AIの提案は自然な会話を始めるための参考としてご活用ください。',
+    ko: 'AI 제안은 자연스러운 대화를 시작하기 위한 참고용입니다.'
+  },
+  '给相遇，一点空间。': { 'zh-TW': '給相遇，一點空間。', en: 'Room for real connection.', es: 'Espacio para conectar.', ja: '出会いに、少しの余白を。', ko: '만남에 여유를 더해요.' },
+  '调整我的相遇偏好': { 'zh-TW': '調整我的相遇偏好', en: 'Adjust Match Preferences', es: 'Ajustar preferencias', ja: '出会いの好みを調整', ko: '만남 선호 설정' },
   '切换账号': { 'zh-TW': '切換帳號', en: 'Switch Account', es: 'Cambiar cuenta', ja: 'アカウント切替', ko: '계정 전환' },
   '退出登录': { 'zh-TW': '登出', en: 'Log Out', es: 'Cerrar sesión', ja: 'ログアウト', ko: '로그아웃' },
   '注销账号': { 'zh-TW': '註銷帳號', en: 'Delete Account', es: 'Eliminar cuenta', ja: 'アカウント削除', ko: '계정 탈퇴' },
-  '退出当前账号，保留资料与聊天记录': {
-    'zh-TW': '登出目前帳號，保留資料與聊天記錄',
-    en: 'Sign out while keeping your profile and chats',
-    es: 'Salir conservando tu perfil y chats',
-    ja: 'プロフィールと履歴を残してログアウト',
-    ko: '프로필과 채팅 기록을 유지한 채 로그아웃'
+  '退出当前账号': { 'zh-TW': '登出目前帳號', en: 'Log out of ', es: 'Cerrar sesión de ', ja: '現在のアカウント ', ko: '현재 계정 ' },
+  '后，个人资料、匹配与聊天记录仍会保留，随时可以重新登录。': {
+    'zh-TW': '後，個人資料、配對與聊天記錄仍會保留，隨時可以重新登入。',
+    en: '? Your profile, matches, and chat history stay saved so you can sign back in anytime.',
+    es: '? Tu perfil, matches y chats se conservarán para cuando vuelvas.',
+    ja: ' からログアウトします。プロフィールや履歴は保持され、いつでも再ログインできます。',
+    ko: '에서 로그아웃해도 프로필, 매치, 채팅 기록은 그대로 유지됩니다.'
   },
+  '注销': { 'zh-TW': '註銷', en: 'Deleting ', es: 'Al eliminar ', ja: '削除すると ', ko: '탈퇴 시 ' },
+  '后，以下内容将被永久删除且无法恢复：': {
+    'zh-TW': '後，以下內容將被永久刪除且無法恢復：',
+    en: ' will permanently delete the following with no recovery:',
+    es: ' se borrará permanentemente y sin recuperación:',
+    ja: ' の以下のデータは完全に削除され、復元できません：',
+    ko: ' 계정의 아래 데이터가 영구 삭제되며 복구할 수 없습니다:'
+  },
+  '个人资料、相册照片与语音名片': { 'zh-TW': '個人資料、相簿照片與語音名片', en: 'Profile details, album photos, and voice prompt', es: 'Perfil, fotos del álbum y nota de voz', ja: 'プロフィール、写真、ボイスカード', ko: '프로필, 앨범 사진 및 음성 카드' },
+  '全部匹配关系、喜欢记录与私聊消息': { 'zh-TW': '全部配對關係、喜歡記錄與私聊訊息', en: 'All matches, likes, and private messages', es: 'Todos los matches, likes y mensajes', ja: 'すべてのマッチ、いいね、メッセージ履歴', ko: '모든 매치, 좋아요 및 개인 메시지' },
+  '我已了解注销后全部数据将永久删除且不可恢复': {
+    'zh-TW': '我已了解註銷後全部資料將永久刪除且不可恢復',
+    en: 'I understand all account data will be permanently deleted',
+    es: 'Entiendo que todos mis datos se eliminarán permanentemente',
+    ja: 'すべてのデータが完全に削除され復元できないことを理解しました',
+    ko: '탈퇴 시 모든 데이터가 영구 삭제되며 복구 불가함을 이해했습니다'
+  },
+  '当前账号': { 'zh-TW': '目前帳號', en: 'Current', es: 'Actual', ja: '現在使用中', ko: '현재 계정' },
+  '登录或注册其他账号': { 'zh-TW': '登入或註冊其他帳號', en: 'Sign in or create another account', es: 'Iniciar o crear otra cuenta', ja: '別のアカウントでログイン・登録', ko: '다른 계정으로 로그인 또는 가입' },
+  '未设置城市': { 'zh-TW': '未設定城市', en: 'No city set', es: 'Sin ciudad', ja: '都市未設定', ko: '도시 미설정' },
+  '取消': { 'zh-TW': '取消', en: 'Cancel', es: 'Cancelar', ja: 'キャンセル', ko: '취소' },
+  '确认退出': { 'zh-TW': '確認登出', en: 'Log Out', es: 'Cerrar sesión', ja: 'ログアウトする', ko: '로그아웃' },
+  '再想想': { 'zh-TW': '再想想', en: 'Go Back', es: 'Volver', ja: '戻る', ko: '취소' },
+  '确认永久注销': { 'zh-TW': '確認永久註銷', en: 'Delete Permanently', es: 'Eliminar cuenta', ja: '完全に削除する', ko: '영구 탈퇴 확인' },
   '永久删除账号及全部个人数据': {
     'zh-TW': '永久刪除帳號及全部個人資料',
     en: 'Permanently delete account and all data',
@@ -5924,12 +6327,6 @@ const DICT = {
     ja: 'アカウントと全データを完全削除',
     ko: '계정 및 모든 개인 데이터 영구 삭제'
   },
-  '当前账号': { 'zh-TW': '目前帳號', en: 'Current', es: 'Actual', ja: '現在使用中', ko: '현재 계정' },
-  '登录或注册其他账号': { 'zh-TW': '登入或註冊其他帳號', en: 'Sign in or create another account', es: 'Iniciar o crear otra cuenta', ja: '別のアカウントでログイン・登録', ko: '다른 계정으로 로그인 또는 가입' },
-  '取消': { 'zh-TW': '取消', en: 'Cancel', es: 'Cancelar', ja: 'キャンセル', ko: '취소' },
-  '确认退出': { 'zh-TW': '確認登出', en: 'Log Out', es: 'Cerrar sesión', ja: 'ログアウトする', ko: '로그아웃' },
-  '再想想': { 'zh-TW': '再想想', en: 'Go Back', es: 'Volver', ja: '戻る', ko: '취소' },
-  '确认永久注销': { 'zh-TW': '確認永久註銷', en: 'Delete Permanently', es: 'Eliminar cuenta', ja: '完全に削除する', ko: '영구 탈퇴 확인' },
 
   // Language & Translation Sheet
   'App 语言': { 'zh-TW': 'App 語言', en: 'App Language', es: 'Idioma de la app', ja: 'アプリの言語', ko: '앱 언어' },
@@ -5939,15 +6336,15 @@ const DICT = {
   '点击气泡翻译': { 'zh-TW': '點擊氣泡翻譯', en: 'Tap to translate', es: 'Tocar para traducir', ja: 'タップ翻訳', ko: '탭 번역' },
   '进入聊天后自动在对方消息气泡下方显示译文': {
     'zh-TW': '進入聊天後自動在對方訊息氣泡下方顯示譯文',
-    en: 'Automatically show translations beneath incoming message bubbles',
-    es: 'Muestra traducciones automáticamente debajo de cada mensaje recibido',
+    en: 'Automatically show translations beneath incoming messages',
+    es: 'Muestra traducciones automáticamente bajo cada mensaje recibido',
     ja: 'チャットを開くと相手のメッセージ下に訳文を自動表示します',
     ko: '채팅방에서 상대방 메시지 아래에 번역문을 자동으로 표시합니다'
   },
   '保持对话界面简洁，点击对方消息气泡即可展开或收起译文': {
     'zh-TW': '保持對話介面簡潔，點擊對方訊息氣泡即可展開或收起譯文',
-    en: 'Keep chats clean; tap any incoming message bubble to toggle translation',
-    es: 'Mantén el chat limpio; toca una burbuja para mostrar u ocultar la traducción',
+    en: 'Keep chats clean; tap any incoming bubble to toggle translation',
+    es: 'Mantén el chat limpio; toca una burbuja para traducir',
     ja: '画面をすっきりと保ち、相手の吹き出しをタップして訳文を開閉します',
     ko: '대화창을 깔끔하게 유지하고, 상대 말풍선을 탭해 번역을 여닫습니다'
   },
@@ -5983,11 +6380,41 @@ const DICT = {
   '收到新私聊消息时提醒': { 'zh-TW': '收到新私聊訊息時提醒', en: 'Alert when you receive a message', es: 'Aviso al recibir un mensaje', ja: 'メッセージ受信時に通知', ko: '새 메시지 도착 시 알림' },
   '特别喜欢与比心': { 'zh-TW': '特別喜歡與比心', en: 'Super likes & hearts', es: 'Super likes y corazones', ja: '特別いいね・ハート', ko: '슈퍼 좋아요 및 하트' },
   '收到特别喜欢或比心时提醒': { 'zh-TW': '收到特別喜歡或比心時提醒', en: 'Alert when someone sends a super like', es: 'Aviso al recibir un super like', ja: '特別いいねやハート受信時に通知', ko: '슈퍼 좋아요나 하트를 받을 때 알림' },
-  '已开启 · 隐藏详情': { 'zh-TW': '已開啟 · 隱藏詳情', en: 'On · Previews hidden', es: 'Activo · Sin vista previa', ja: 'オン・プレビュー非表示', ko: '켜짐 · 미리보기 숨김' },
-  '已开启 · 显示详情': { 'zh-TW': '已開啟 · 顯示詳情', en: 'On · Previews shown', es: 'Activo · Con vista previa', ja: 'オン・プレビュー表示', ko: '켜짐 · 미리보기 표시' },
-  '未开启 · 软件外系统弹窗': { 'zh-TW': '未開啟 · 軟體外系統彈窗', en: 'Off · System alerts', es: 'Desactivado', ja: 'オフ・システム通知', ko: '꺼짐 · 시스템 알림' },
+  '未开启 · 开启后可接收软件外系统弹窗提醒': {
+    'zh-TW': '未開啟 · 開啟後可接收軟體外系統彈窗提醒',
+    en: 'Off · Enable to receive system alerts outside the app',
+    es: 'Desactivado · Actívalo para recibir avisos del sistema',
+    ja: 'オフ・オンにするとシステム通知を受け取れます',
+    ko: '꺼짐 · 켜면 앱 밖에서도 시스템 알림을 받습니다'
+  },
+  '已开启系统级弹窗通知（离开页面或最小化窗口也会收到提醒）': {
+    'zh-TW': '已開啟系統級彈窗通知（離開頁面或最小化視窗也會收到提醒）',
+    en: 'System alerts enabled even when the app is minimized',
+    es: 'Avisos del sistema activos incluso en segundo plano',
+    ja: 'システム通知がオンです（バックグラウンドでも通知されます）',
+    ko: '시스템 알림이 켜져 있어 백그라운드에서도 알림을 받습니다'
+  },
 
-  // Nearby
+  // Nearby & Cities
+  '上海': { 'zh-TW': '上海', en: 'Shanghai', es: 'Shanghái', ja: '上海', ko: '상하이' },
+  '北京': { 'zh-TW': '北京', en: 'Beijing', es: 'Pekín', ja: '北京', ko: '베이징' },
+  '深圳': { 'zh-TW': '深圳', en: 'Shenzhen', es: 'Shenzhen', ja: '深圳', ko: '선전' },
+  '广州': { 'zh-TW': '廣州', en: 'Guangzhou', es: 'Cantón', ja: '広州', ko: '광저우' },
+  '杭州': { 'zh-TW': '杭州', en: 'Hangzhou', es: 'Hangzhou', ja: '杭州', ko: '항저우' },
+  '成都': { 'zh-TW': '成都', en: 'Chengdu', es: 'Chengdu', ja: '成都', ko: '청두' },
+  '香港': { 'zh-TW': '香港', en: 'Hong Kong', es: 'Hong Kong', ja: '香港', ko: '홍콩' },
+  '东京': { 'zh-TW': '東京', en: 'Tokyo', es: 'Tokio', ja: '東京', ko: '도쿄' },
+  '同城附近': { 'zh-TW': '同城附近', en: 'Nearby', es: 'Cerca de ti', ja: '現在地周辺', ko: '내 주변' },
+  '位置与附近可见': { 'zh-TW': '位置與附近可見', en: 'Location & Visibility', es: 'Ubicación y visibilidad', ja: '位置情報と表示設定', ko: '위치 및 주변 표시' },
+  '● 实时定位': { 'zh-TW': '● 即時定位', en: '● Live GPS', es: '● GPS en vivo', ja: '● 現在地連動', ko: '● 실시간 위치' },
+  '实时定位': { 'zh-TW': '即時定位', en: 'Use Live Location', es: 'Ubicación actual', ja: '現在地を取得', ko: '현재 위치 사용' },
+  '重新定位': { 'zh-TW': '重新定位', en: 'Relocate', es: 'Actualizar GPS', ja: '再測位', ko: '위치 재탐색' },
+  '切换城市': { 'zh-TW': '切換城市', en: 'Choose a city', es: 'Elegir ciudad', ja: '都市を選択', ko: '도시 선택' },
+  '切换': { 'zh-TW': '切換', en: 'Switch', es: 'Cambiar', ja: '変更', ko: '변경' },
+  '输入其他城市名称': { 'zh-TW': '輸入其他城市名稱', en: 'Enter another city', es: 'Escribe otra ciudad', ja: '他の都市名を入力', ko: '다른 도시 이름 입력' },
+  '在「附近」展示我': { 'zh-TW': '在「附近」展示我', en: 'Show me in Nearby', es: 'Mostrarme en Cerca', ja: '「近く」に自分を表示', ko: '주변에 내 프로필 표시' },
+  '附近的人可以看到你的距离与在线状态': { 'zh-TW': '附近的人可以看到你的距離與在線狀態', en: 'People nearby can see your distance and status', es: 'Las personas cercanas verán tu distancia y estado', ja: '近くの人から距離とオンライン状態が見えます', ko: '주변 사람에게 거리와 접속 상태가 표시됩니다' },
+  '已隐藏，你与附近的人互不可见': { 'zh-TW': '已隱藏，你與附近的人互不可見', en: 'Hidden · You are not visible in Nearby', es: 'Oculto · No apareces en Cerca', ja: '非表示・お互いに表示されません', ko: '숨김 · 주변에 서로 표시되지 않습니다' },
   '按距离由近及远排序': { 'zh-TW': '按距離由近及遠排序', en: 'Sorted by distance', es: 'Ordenado por distancia', ja: '近い順に表示', ko: '가까운 순 정렬' },
   '已按当前实时位置由近及远排序': { 'zh-TW': '已按目前即時位置由近及遠排序', en: 'Sorted by live location', es: 'Ordenado por tu ubicación', ja: '現在地から近い順', ko: '현재 위치 기준 정렬' },
   '获取位置': { 'zh-TW': '取得位置', en: 'Locate me', es: 'Ubicarme', ja: '現在地を取得', ko: '위치 가져오기' },
@@ -5995,40 +6422,118 @@ const DICT = {
   '定位中…': { 'zh-TW': '定位中…', en: 'Locating…', es: 'Ubicando…', ja: '測位中…', ko: '위치 확인 중…' },
   '在线': { 'zh-TW': '在線', en: 'Online', es: 'En línea', ja: 'オンライン', ko: '온라인' },
   '已关闭附近可见': { 'zh-TW': '已關閉附近可見', en: 'Nearby visibility is off', es: 'Visibilidad cercana desactivada', ja: '近くの表示がオフです', ko: '주변 표시 꺼짐' },
-  '开启后可基于你的当前位置查看附近的人。': {
-    'zh-TW': '開啟後可依你目前位置查看附近的人。',
-    en: 'Turn it on to discover people around your location.',
-    es: 'Actívalo para ver personas cerca de ti.',
-    ja: 'オンにすると現在地周辺の人を見つけられます。',
-    ko: '켜면 현재 위치 주변의 사람들을 볼 수 있습니다.'
-  },
+  '开启后可基于你的当前位置查看附近的人。': { 'zh-TW': '開啟後可依你目前位置查看附近的人。', en: 'Turn it on to discover people around your location.', es: 'Actívalo para ver personas cerca de ti.', ja: 'オンにすると現在地周辺の人を見つけられます。', ko: '켜면 현재 위치 주변의 사람들을 볼 수 있습니다.' },
   '开启附近可见': { 'zh-TW': '開啟附近可見', en: 'Turn on Nearby', es: 'Activar Cerca', ja: '近くの表示をオン', ko: '주변 표시 켜기' },
   '查看全部': { 'zh-TW': '查看全部', en: 'Show all', es: 'Ver todos', ja: 'すべて表示', ko: '전체 보기' },
   '当前筛选下暂无附近的人。': { 'zh-TW': '目前篩選下暫無附近的人。', en: 'No one nearby matches this filter.', es: 'No hay nadie cerca con este filtro.', ja: '条件に合う人が近くにいません。', ko: '조건에 맞는 주변 사람이 없습니다.' },
+  '暂无可展示的资料。': { 'zh-TW': '暫無可展示的資料。', en: 'No profiles to show right now.', es: 'No hay perfiles disponibles.', ja: '表示できるプロフィールがありません。', ko: '표시할 프로필이 없습니다.' },
+  '去我的': { 'zh-TW': '去我的', en: 'Go to Profile', es: 'Ir a Perfil', ja: 'マイページへ', ko: '프로필로 이동' },
 
-  // Discover & Profile Details
+  // Discover, Curated, Profile Details, Attributes, Kinks
   '认真约会': { 'zh-TW': '認真約會', en: 'Dating', es: 'Citas serias', ja: '真剣な交際', ko: '진지한 만남' },
   '长期关系': { 'zh-TW': '長期關係', en: 'Long-term', es: 'Relación seria', ja: '長期的な関係', ko: '장기적인 관계' },
   '先认识再决定': { 'zh-TW': '先認識再決定', en: 'Open to see', es: 'Conocer primero', ja: 'まずは友達から', ko: '알아가며 결정' },
   '先聊熟再见面': { 'zh-TW': '先聊熟再見面', en: 'Chat first', es: 'Chatear primero', ja: '話してから会う', ko: '대화 후 만남' },
   '愿意尽快见面': { 'zh-TW': '願意盡快見面', en: 'Meet soon', es: 'Quedar pronto', ja: '早めに会いたい', ko: '빠른 만남 선호' },
-  '安静慢热': { 'zh-TW': '安靜慢熱', en: 'Quiet & thoughtful', es: 'Tranquilo', ja: '落ち着いた性格', ko: '차분하고 신중함' },
+  '安静慢热': { 'zh-TW': '安靜慢熱', en: 'Quiet & warm', es: 'Tranquilo', ja: '落ち着いた性格', ko: '차분하고 신중함' },
   '主动健谈': { 'zh-TW': '主動健談', en: 'Outgoing', es: 'Extrovertido', ja: '話しやすい', ko: '적극적이고 활발함' },
   '喜欢户外': { 'zh-TW': '喜歡戶外', en: 'Outdoorsy', es: 'Aire libre', ja: 'アウトドア派', ko: '야외 활동 선호' },
+  '单偶关系': { 'zh-TW': '單偶關係', en: 'Monogamous', es: 'Monógamo', ja: '一対一の関係', ko: '일부일처 관계' },
+  '双方知情的非单偶关系': { 'zh-TW': '雙方知情的非單偶關係', en: 'Ethical non-monogamy', es: 'No monogamia ética', ja: '合意のオープン関係', ko: '상호 합의된 개방 관계' },
+  '仍在探索': { 'zh-TW': '仍在探索', en: 'Still exploring', es: 'Explorando', ja: '模索中', ko: '탐색 중' },
   '我的理想周末': { 'zh-TW': '我的理想週末', en: 'My ideal weekend', es: 'Mi fin de semana ideal', ja: '理想の週末', ko: '이상적인 주말' },
   '基本资料': { 'zh-TW': '基本資料', en: 'Details', es: 'Detalles', ja: '基本プロフィール', ko: '기본 정보' },
   '个人资料': { 'zh-TW': '個人資料', en: 'Profile', es: 'Perfil', ja: 'プロフィール', ko: '프로필' },
-  '发消息': { 'zh-TW': '發訊息', en: 'Message', es: 'Enviar mensaje', ja: 'メッセージ', ko: '메시지' },
+  '发消息': { 'zh-TW': '發訊息', en: 'Message', es: 'Mensaje', ja: 'メッセージ', ko: '메시지' },
   '已喜欢': { 'zh-TW': '已喜歡', en: 'Liked', es: 'Te gusta', ja: 'いいね済み', ko: '좋아요 완료' },
-  '查看喜欢': { 'zh-TW': '查看喜歡', en: 'Unlock Like', es: 'Ver like', ja: 'いいねを見る', ko: '좋아요 보기' },
+  '查看喜欢': { 'zh-TW': '查看喜歡', en: 'See Like', es: 'Ver like', ja: 'いいねを見る', ko: '좋아요 보기' },
   '性格': { 'zh-TW': '性格', en: 'Personality', es: 'Personalidad', ja: '性格', ko: '성격' },
   '关于我': { 'zh-TW': '關於我', en: 'About me', es: 'Sobre mí', ja: '自己紹介', ko: '자기소개' },
   '约会期待': { 'zh-TW': '約會期待', en: 'Looking for', es: 'Busco', ja: '求める関係', ko: '원하는 만남' },
   '相处节奏': { 'zh-TW': '相處節奏', en: 'Pace', es: 'Ritmo', ja: 'ペース', ko: '만남 속도' },
   '我的性格': { 'zh-TW': '我的性格', en: 'Personality', es: 'Personalidad', ja: '性格', ko: '성격' },
   '性癖': { 'zh-TW': '偏好', en: 'Kinks', es: 'Preferencias', ja: '好み', ko: '취향' },
+  '性癖（选填）': { 'zh-TW': '偏好（選填）', en: 'Kinks (Optional)', es: 'Preferencias (Opcional)', ja: '好み（任意）', ko: '취향 (선택)' },
+  '性癖标签': { 'zh-TW': '偏好標籤', en: 'Kink Tags', es: 'Etiquetas', ja: '好みタグ', ko: '취향 태그' },
+  '勾选的标签会公开在资料里，并可被筛选。留空即隐藏。': {
+    'zh-TW': '勾選的標籤會公開在資料裡，並可被篩選。留空即隱藏。',
+    en: 'Selected tags appear on your profile and can be filtered. Leave blank to hide.',
+    es: 'Las etiquetas elegidas se muestran en tu perfil. Déjalo vacío para ocultar.',
+    ja: '選択したタグはプロフィールに公開され検索対象になります。未選択で非表示。',
+    ko: '선택한 태그는 프로필에 공개되며 필터에 포함됩니다. 비워두면 숨겨집니다.'
+  },
+  '搜索标签，例如皮革或 leather': { 'zh-TW': '搜尋標籤，例如皮革或 leather', en: 'Search tags, e.g. leather', es: 'Buscar etiquetas…', ja: 'タグを検索（例：レザー）', ko: '태그 검색 (예: 레더)' },
+  '角色与互动': { 'zh-TW': '角色與互動', en: 'Roles & Dynamics', es: 'Roles', ja: 'ロール・関係性', ko: '역할 및 상호작용' },
+  '束缚与感官': { 'zh-TW': '束縛與感官', en: 'Bondage & Sensory', es: 'Sensorial', ja: 'ボンデージ・感覚', ko: '본디지 및 감각' },
+  '穿搭与材质': { 'zh-TW': '穿搭與材質', en: 'Gear & Materials', es: 'Materiales', ja: 'ウェア・素材', ko: '의상 및 소재' },
+  '身体与气味': { 'zh-TW': '身體與氣味', en: 'Body & Scent', es: 'Cuerpo', ja: 'ボディ・香り', ko: '신체 및 향' },
+  '亲密偏好': { 'zh-TW': '親密偏好', en: 'Intimacy', es: 'Intimidad', ja: 'スキンシップ', ko: '친밀감' },
+  '支配': { 'zh-TW': '支配', en: 'Dominant', es: 'Dominante', ja: 'ドム', ko: '돔' },
+  '臣服': { 'zh-TW': '臣服', en: 'Submissive', es: 'Sumiso', ja: 'サブ', ko: '섭' },
+  '角色互换': { 'zh-TW': '角色互換', en: 'Switch', es: 'Switch', ja: 'スイッチ', ko: '스위치' },
+  '角色扮演': { 'zh-TW': '角色扮演', en: 'Roleplay', es: 'Juego de roles', ja: 'ロールプレイ', ko: '롤플레이' },
+  '调皮型臣服': { 'zh-TW': '調皮型臣服', en: 'Brat', es: 'Brat', ja: 'ブラット', ko: '브랫' },
+  '宠物角色扮演': { 'zh-TW': '寵物角色扮演', en: 'Pet play', es: 'Pet play', ja: 'ペットプレイ', ko: '펫 플레이' },
+  '服务型角色': { 'zh-TW': '服務型角色', en: 'Service', es: 'Servicio', ja: 'サービス', ko: '서비스' },
+  '绑缚': { 'zh-TW': '綁縛', en: 'Bondage', es: 'Bondage', ja: 'ボンデージ', ko: '본디지' },
+  '绳艺': { 'zh-TW': '繩藝', en: 'Shibari', es: 'Shibari', ja: '緊縛', ko: '시바리' },
+  '手铐': { 'zh-TW': '手銬', en: 'Cuffs', es: 'Esposas', ja: '手錠', ko: '수갑' },
+  '眼罩': { 'zh-TW': '眼罩', en: 'Blindfold', es: 'Antifaz', ja: 'アイマスク', ko: '안대' },
+  '感官体验': { 'zh-TW': '感官體驗', en: 'Sensory', es: 'Sensorial', ja: '感覚プレイ', ko: '감각 플레이' },
+  '温度感受': { 'zh-TW': '溫度感受', en: 'Temperature', es: 'Temperatura', ja: '温度プレイ', ko: '온도 플레이' },
+  '轻拍': { 'zh-TW': '輕拍', en: 'Spanking', es: 'Spanking', ja: 'スパンキング', ko: '스팽킹' },
+  '轻挠': { 'zh-TW': '輕撓', en: 'Tickling', es: 'Cosquillas', ja: 'くすぐり', ko: '간지럽히기' },
+  '皮革': { 'zh-TW': '皮革', en: 'Leather', es: 'Cuero', ja: 'レザー', ko: '레더' },
+  '乳胶': { 'zh-TW': '乳膠', en: 'Latex', es: 'Látex', ja: 'ラバー', ko: '라텍스' },
+  '尼龙': { 'zh-TW': '尼龍', en: 'Nylon', es: 'Nailon', ja: 'ナイロン', ko: '나일론' },
+  '制服': { 'zh-TW': '制服', en: 'Uniform', es: 'Uniforme', ja: '制服', ko: '유니폼' },
+  '运动装': { 'zh-TW': '運動裝', en: 'Sportswear', es: 'Ropa deportiva', ja: 'スポーツウェア', ko: '스포츠웨어' },
+  '内衣': { 'zh-TW': '內衣', en: 'Underwear', es: 'Ropa interior', ja: 'アンダーウェア', ko: '언더웨어' },
+  '袜子': { 'zh-TW': '襪子', en: 'Socks', es: 'Calcetines', ja: 'ソックス', ko: '양말' },
+  '靴子': { 'zh-TW': '靴子', en: 'Boots', es: 'Botas', ja: 'ブーツ', ko: '부츠' },
+  '足部': { 'zh-TW': '足部', en: 'Feet', es: 'Pies', ja: '足', ko: '발' },
+  '手部': { 'zh-TW': '手部', en: 'Hands', es: 'Manos', ja: '手', ko: '손' },
+  '胸肌': { 'zh-TW': '胸肌', en: 'Pecs', es: 'Pectorales', ja: '胸筋', ko: '가슴' },
+  '臀部': { 'zh-TW': '臀部', en: 'Butt', es: 'Glúteos', ja: 'ヒップ', ko: '엉덩이' },
+  '体毛': { 'zh-TW': '體毛', en: 'Body hair', es: 'Vello corporal', ja: '体毛', ko: '체모' },
+  '胡须': { 'zh-TW': '鬍鬚', en: 'Beard', es: 'Barba', ja: 'ヒゲ', ko: '수염' },
+  '腋下': { 'zh-TW': '腋下', en: 'Armpits', es: 'Axilas', ja: 'ワキ', ko: '겨드랑이' },
+  '自然体香': { 'zh-TW': '自然體香', en: 'Natural scent', es: 'Aroma natural', ja: '自然な香り', ko: '자연 체취' },
+  '亲吻': { 'zh-TW': '親吻', en: 'Kissing', es: 'Besos', ja: 'キス', ko: '키스' },
+  '拥抱': { 'zh-TW': '擁抱', en: 'Cuddling', es: 'Abrazos', ja: 'ハグ', ko: '포옹' },
+  '按摩': { 'zh-TW': '按摩', en: 'Massage', es: 'Masaje', ja: 'マッサージ', ko: '마사지' },
+  '眼神接触': { 'zh-TW': '眼神接觸', en: 'Eye contact', es: 'Contacto visual', ja: 'アイコンタクト', ko: '눈맞춤' },
+  '耳语': { 'zh-TW': '耳語', en: 'Whispering', es: 'Susurros', ja: 'ささやき', ko: '속삭임' },
+  '言语挑逗': { 'zh-TW': '言語挑逗', en: 'Verbal', es: 'Verbal', ja: '言葉責め', ko: '대화 플레이' },
+  '轻咬': { 'zh-TW': '輕咬', en: 'Biting', es: 'Mordiscos', ja: '甘噛み', ko: '가벼운 깨물기' },
+  '情趣用品': { 'zh-TW': '情趣用品', en: 'Toys', es: 'Juguetes', ja: 'トイ', ko: '토이' },
+  '亚裔': { 'zh-TW': '亞裔', en: 'Asian', es: 'Asiático', ja: 'アジア系', ko: '아시아계' },
+  '黑人或非裔': { 'zh-TW': '黑人或非裔', en: 'Black / African', es: 'Negro / Afrodescendiente', ja: '黒人・アフリカ系', ko: '흑인 / 아프리카계' },
+  '西语裔或拉丁裔': { 'zh-TW': '西語裔或拉丁裔', en: 'Hispanic / Latino', es: 'Hispano / Latino', ja: 'ヒスパニック・ラテン系', ko: '히스패닉 / 라틴계' },
+  '中东或北非裔': { 'zh-TW': '中東或北非裔', en: 'Middle Eastern / North African', es: 'Medio Oriente / Norte de África', ja: '中東・北アフリカ系', ko: '중동 / 북아프리카계' },
+  '原住民': { 'zh-TW': '原住民', en: 'Indigenous', es: 'Indígena', ja: '先住民', ko: '원주민' },
+  '太平洋岛民': { 'zh-TW': '太平洋島民', en: 'Pacific Islander', es: 'Isleño del Pacífico', ja: '太平洋諸島系', ko: '태평양 제도계' },
+  '白人': { 'zh-TW': '白人', en: 'White', es: 'Blanco', ja: '白人', ko: '백인' },
+  '多族裔': { 'zh-TW': '多族裔', en: 'Multiracial', es: 'Multirracial', ja: 'マルチエスニック', ko: '다인종' },
+  '其他背景': { 'zh-TW': '其他背景', en: 'Other', es: 'Otro', ja: 'その他', ko: '기타' },
+  '无宗教信仰': { 'zh-TW': '無宗教信仰', en: 'Non-religious', es: 'Sin religión', ja: '無宗教', ko: '무교' },
+  '基督教': { 'zh-TW': '基督教', en: 'Christian', es: 'Cristiano', ja: 'キリスト教', ko: '기독교' },
+  '佛教': { 'zh-TW': '佛教', en: 'Buddhist', es: 'Budista', ja: '仏教', ko: '불교' },
+  '伊斯兰教': { 'zh-TW': '伊斯蘭教', en: 'Muslim', es: 'Musulmán', ja: 'イスラム教', ko: '이슬람교' },
+  '犹太教': { 'zh-TW': '猶太教', en: 'Jewish', es: 'Judío', ja: 'ユダヤ教', ko: '유대교' },
+  '印度教': { 'zh-TW': '印度教', en: 'Hindu', es: 'Hindú', ja: 'ヒンドゥー教', ko: '힌두교' },
+  '灵性信仰': { 'zh-TW': '靈性信仰', en: 'Spiritual', es: 'Espiritual', ja: 'スピリチュアル', ko: '영성적' },
+  '其他信仰': { 'zh-TW': '其他信仰', en: 'Other faith', es: 'Otra creencia', ja: 'その他', ko: '기타 종교' },
+
   '照片验证': { 'zh-TW': '照片驗證', en: 'Photo check', es: 'Verificación', ja: '写真確認', ko: '사진 인증' },
   '照片一致性已验证': { 'zh-TW': '照片一致性已驗證', en: 'Photo verified', es: 'Foto verificada', ja: '写真確認済み', ko: '사진 인증 완료' },
+  '照片一致性已验证，不代表法定身份核验或安全保证。': {
+    'zh-TW': '照片一致性已驗證，不代表法定身分核驗或安全保證。',
+    en: 'Photo consistency verified. Not a legal ID check or safety guarantee.',
+    es: 'Foto verificada. No sustituye verificación oficial ni garantiza seguridad.',
+    ja: '写真の一致性を確認済みです（公的本人確認や安全保証ではありません）。',
+    ko: '사진 일치 인증 완료. 법적 신원 확인이나 안전 보장이 아닙니다.'
+  },
   '已通过照片一致性验证，不代表法定身份核验或安全保证。': {
     'zh-TW': '已通過照片一致性驗證，不代表法定身分核驗或安全保證。',
     en: 'Photo consistency verified. Does not constitute legal ID verification.',
@@ -6047,6 +6552,18 @@ const DICT = {
   '性格偏好': { 'zh-TW': '性格偏好', en: 'Traits', es: 'Personalidad', ja: '性格', ko: '성격' },
   '调整筛选': { 'zh-TW': '調整篩選', en: 'Adjust filters', es: 'Ajustar filtros', ja: 'フィルター調整', ko: '필터 조정' },
   '暂无符合条件的人': { 'zh-TW': '暫無符合條件的人', en: 'No matching profiles right now', es: 'Sin perfiles con estos filtros', ja: '条件に合う人がいません', ko: '조건에 맞는 프로필이 없습니다' },
+  '放宽筛选条件，看看更多同城新朋友。': { 'zh-TW': '放寬篩選條件，看看更多同城新朋友。', en: 'Broaden your filters to discover more people nearby.', es: 'Amplía tus filtros para descubrir más personas.', ja: '条件を少し広げると新しい出会いが見つかります。', ko: '필터를 넓혀 더 많은 새 친구를 만나보세요.' },
+  '本组暂无可看的人': { 'zh-TW': '本組暫無可看的人', en: 'No picks in this batch', es: 'Sin perfiles en este grupo', ja: 'このグループには現在表示できる人がいません', ko: '이번 추천에 표시할 사람이 없습니다' },
+  '可以调整筛选，或回发现继续浏览。': { 'zh-TW': '可以調整篩選，或回發現繼續瀏覽。', en: 'Adjust your filters or return to Discover.', es: 'Ajusta los filtros o vuelve a Descubrir.', ja: 'フィルターを調整するか、見つけるに戻ってください。', ko: '필터를 조정하거나 발견 탭으로 돌아가세요.' },
+  '回到发现': { 'zh-TW': '回到發現', en: 'Back to Discover', es: 'Volver a Descubrir', ja: '見つけるへ戻る', ko: '발견으로 돌아가기' },
+  '给他比心': { 'zh-TW': '給他比心', en: 'Send Heart', es: 'Enviar corazón', ja: 'ハートを贈る', ko: '하트 보내기' },
+  '购买比心': { 'zh-TW': '購買比心', en: 'Buy Hearts', es: 'Comprar corazones', ja: 'ハートを購入', ko: '하트 구매' },
+  '给特别想认识的人送出比心': { 'zh-TW': '給特別想認識的人送出比心', en: 'Send a Heart to someone you really want to meet', es: 'Envía un corazón a alguien especial', ja: '特に気になる人へハートを贈ろう', ko: '꼭 만나고 싶은 사람에게 하트를 보내세요' },
+  '送出 1 个': { 'zh-TW': '送出 1 個', en: 'Send 1', es: 'Enviar 1', ja: '1個贈る', ko: '1개 보내기' },
+  '再逛一会儿': { 'zh-TW': '再逛一會兒', en: 'Keep browsing', es: 'Seguir viendo', ja: 'もう少し見る', ko: '더 둘러보기' },
+  '打个招呼': { 'zh-TW': '打個招呼', en: 'Say hello', es: 'Saludar', ja: 'あいさつする', ko: '인사하기' },
+  '精准匹配成功': { 'zh-TW': '精準配對成功', en: 'Curated Match!', es: '¡Match especial!', ja: '厳選マッチ成立！', ko: '맞춤 매치 성공!' },
+  '是双向的心动': { 'zh-TW': '是雙向的心動', en: 'It is a Match!', es: '¡Es un Match!', ja: 'お互いにいいね！', ko: '서로 마음이 통했어요!' },
   '你的相遇偏好': { 'zh-TW': '你的相遇偏好', en: 'Your Match Preferences', es: 'Tus preferencias', ja: '出会いの好み', ko: '만남 취향' },
   '和红娘一起梳理期待，找到适合自己的开场白。': {
     'zh-TW': '和紅娘一起梳理期待，找到適合自己的開場白。',
@@ -6057,7 +6574,7 @@ const DICT = {
   },
   '和 AI 红娘聊聊': { 'zh-TW': '和 AI 紅娘聊聊', en: 'Talk to AI Matchmaker', es: 'Hablar con Cupido IA', ja: 'AI マッチメーカーと話す', ko: 'AI 매치메이커와 대화' },
 
-  // Interests
+  // Interests & Moment titles
   '咖啡探店': { 'zh-TW': '咖啡探店', en: 'Coffee shops', es: 'Cafeterías', ja: 'カフェ巡り', ko: '카페 투어' },
   '周末徒步': { 'zh-TW': '週末健行', en: 'Weekend hikes', es: 'Senderismo', ja: '週末ハイキング', ko: '주말 등산' },
   '独立音乐': { 'zh-TW': '獨立音樂', en: 'Indie music', es: 'Música indie', ja: 'インディー音楽', ko: '인디 음악' },
@@ -6073,11 +6590,16 @@ const DICT = {
   '烘焙': { 'zh-TW': '烘焙', en: 'Baking', es: 'Repostería', ja: 'お菓子作り', ko: '베이킹' },
   '骑行': { 'zh-TW': '騎行', en: 'Cycling', es: 'Ciclismo', ja: 'サイクリング', ko: '자전거' },
   '现场音乐': { 'zh-TW': '現場音樂', en: 'Live music', es: 'Música en vivo', ja: 'ライブ音楽', ko: '라이브 음악' },
+  '咖啡时光': { 'zh-TW': '咖啡時光', en: 'Coffee Time', es: 'Hora del café', ja: 'カフェタイム', ko: '커피 타임' },
+  '街角咖啡': { 'zh-TW': '街角咖啡', en: 'Corner Café', es: 'Café de la esquina', ja: '街角のカフェ', ko: '골목 카페' },
+  '运动日常': { 'zh-TW': '運動日常', en: 'Daily Workout', es: 'Rutina deportiva', ja: 'ワークアウト', ko: '운동 일상' },
 
-  // Messages & Chat
+  // Messages & Chat & Safety
   '已匹配': { 'zh-TW': '已配對', en: 'Matched', es: 'Matches', ja: 'マッチ済み', ko: '매치됨' },
   '最近聊天': { 'zh-TW': '最近聊天', en: 'Recent Chats', es: 'Chats recientes', ja: '最近のチャット', ko: '최근 채팅' },
   '搜索匹配对象或聊天内容': { 'zh-TW': '搜尋配對對象或聊天內容', en: 'Search matches or messages', es: 'Buscar chats o mensajes', ja: 'マッチやメッセージを検索', ko: '매치 또는 메시지 검색' },
+  '清空搜索': { 'zh-TW': '清空搜尋', en: 'Clear search', es: 'Borrar búsqueda', ja: '検索をクリア', ko: '검색 지우기' },
+  '查看全部对话': { 'zh-TW': '查看全部對話', en: 'View all chats', es: 'Ver todos los chats', ja: 'すべてのチャットを見る', ko: '전체 대화 보기' },
   '全部': { 'zh-TW': '全部', en: 'All', es: 'Todos', ja: 'すべて', ko: '전체' },
   '打招呼': { 'zh-TW': '打招呼', en: 'Say hi', es: 'Saludar', ja: 'あいさつ', ko: '인사하기' },
   '新匹配 · 快来打个招呼吧': { 'zh-TW': '新配對 · 快來打個招呼吧', en: 'New match · Say hello', es: 'Nuevo match · Di hola', ja: '新しいマッチ・話しかけてみよう', ko: '새 매치 · 먼저 인사해 보세요' },
@@ -6090,6 +6612,7 @@ const DICT = {
   '聊过的人会出现在这里。': { 'zh-TW': '聊過的人會出現在這裡。', en: 'People you chat with will appear here.', es: 'Tus conversaciones aparecerán aquí.', ja: '話した相手がここに表示されます。', ko: '대화한 사람들이 여기에 표시됩니다.' },
   '未读': { 'zh-TW': '未讀', en: 'Unread', es: 'No leído', ja: '未読', ko: '안 읽음' },
   '置顶': { 'zh-TW': '置頂', en: 'Pin', es: 'Fijar', ja: 'ピン留め', ko: '고정' },
+  '已置顶': { 'zh-TW': '已置頂', en: 'Pinned', es: 'Fijado', ja: 'ピン留め済み', ko: '고정됨' },
   '取消置顶': { 'zh-TW': '取消置頂', en: 'Unpin', es: 'Desfijar', ja: 'ピン解除', ko: '고정 해제' },
   '标为已读': { 'zh-TW': '標為已讀', en: 'Mark read', es: 'Marcar leído', ja: '既読にする', ko: '읽음 표시' },
   '标为未读': { 'zh-TW': '標為未讀', en: 'Mark unread', es: 'Marcar no leído', ja: '未読にする', ko: '안 읽음 표시' },
@@ -6097,6 +6620,9 @@ const DICT = {
   '已互相喜欢': { 'zh-TW': '已互相喜歡', en: 'Matched', es: 'Match mutuo', ja: '相互いいね', ko: '서로 좋아요' },
   '来自附近': { 'zh-TW': '來自附近', en: 'From Nearby', es: 'Desde Cerca', ja: '近くから', ko: '주변에서 만남' },
   '查看资料': { 'zh-TW': '查看資料', en: 'Profile', es: 'Ver perfil', ja: 'プロフィール', ko: '프로필' },
+  '你和': { 'zh-TW': '你和', en: 'You matched with ', es: 'Hiciste match con ', ja: 'あなたと ', ko: '회원님과 ' },
+  '匹配了': { 'zh-TW': '配對了', en: '', es: '', ja: ' がマッチしました', ko: ' 님이 매치되었습니다' },
+  '彼此喜欢后，就能开始聊天。': { 'zh-TW': '彼此喜歡後，就能開始聊天。', en: 'Once you both like each other, you can start chatting.', es: 'Cuando ambos se den like, podrán chatear.', ja: 'お互いいいねするとチャットを始められます。', ko: '서로 좋아요를 보내면 대화를 시작할 수 있어요.' },
   '破冰话题': { 'zh-TW': '破冰話題', en: 'Icebreaker', es: 'Rompehielos', ja: '話題のヒント', ko: '대화 주제' },
   '如果周末只能做一件喜欢的事，你会选什么？': {
     'zh-TW': '如果週末只能做一件喜歡的事，你會選什麼？',
@@ -6109,6 +6635,9 @@ const DICT = {
   'AI 开场白': { 'zh-TW': 'AI 開場白', en: 'AI Openers', es: 'Aperturas IA', ja: 'AI 最初の一言', ko: 'AI 첫인사' },
   '查看本组建议': { 'zh-TW': '查看本組建議', en: 'View suggestions', es: 'Ver sugerencias', ja: '候補を見る', ko: '추천 보기' },
   '收起建议': { 'zh-TW': '收起建議', en: 'Hide suggestions', es: 'Ocultar', ja: '閉じる', ko: '접기' },
+  '自然回应': { 'zh-TW': '自然回應', en: 'Natural', es: 'Natural', ja: '自然な返信', ko: '자연스럽게' },
+  '轻松一点': { 'zh-TW': '輕鬆一點', en: 'Playful', es: 'Ligero', ja: '軽やかに', ko: '가볍게' },
+  '继续提问': { 'zh-TW': '繼續提問', en: 'Keep asking', es: 'Seguir preguntando', ja: '質問を続ける', ko: '질문 이어가기' },
   '每条消息 1 积分': { 'zh-TW': '每則訊息 1 積分', en: '1 pt / message', es: '1 pto / mensaje', ja: '1通 1ポイント', ko: '메시지당 1포인트' },
   '积分不足': { 'zh-TW': '積分不足', en: 'Not enough points', es: 'Puntos insuficientes', ja: 'ポイント不足', ko: '포인트 부족' },
   '查看充值': { 'zh-TW': '查看儲值', en: 'Top up', es: 'Recargar', ja: 'チャージする', ko: '충전하기' },
@@ -6116,6 +6645,18 @@ const DICT = {
   '收起译文': { 'zh-TW': '收起譯文', en: 'Hide translation', es: 'Ocultar traducción', ja: '訳文を閉じる', ko: '번역 숨기기' },
   '安全与关系': { 'zh-TW': '安全與關係', en: 'Safety & Relationship', es: 'Seguridad', ja: '安全と関係', ko: '안전 및 관계' },
   '举报': { 'zh-TW': '檢舉', en: 'Report', es: 'Denunciar', ja: '通報する', ko: '신고하기' },
+  '举报对方': { 'zh-TW': '檢舉對方', en: 'Report User', es: 'Denunciar usuario', ja: '相手を通報する', ko: '상대방 신고' },
+  '匿名提交不当行为，我们会在 24 小时内核实处理': { 'zh-TW': '匿名提交不當行為，我們會在 24 小時內核實處理', en: 'Anonymous report reviewed within 24 hours', es: 'Reporte anónimo revisado en 24 h', ja: '匿名で通報でき、24時間以内に確認します', ko: '익명으로 접수되며 24시간 내에 검토합니다' },
+  '双方资料与历史消息将互相隐藏，不再出现': { 'zh-TW': '雙方資料與歷史訊息將互相隱藏，不再出現', en: 'Hide profiles and past messages from each other', es: 'Oculta perfiles y mensajes mutuamente', ja: 'お互いのプロフィールと履歴が非表示になります', ko: '서로의 프로필과 대화 기록이 숨겨집니다' },
+  '移除聊天会话，之后无法继续互发消息': { 'zh-TW': '移除聊天會話，之後無法繼續互發訊息', en: 'Remove this chat and stop messaging', es: 'Elimina este chat y deja de recibir mensajes', ja: 'チャットを削除しメッセージできなくなります', ko: '대화가 삭제되며 더 이상 메시지를 보낼 수 없습니다' },
+  '举报原因': { 'zh-TW': '檢舉原因', en: 'Reason', es: 'Motivo', ja: '通報理由', ko: '신고 사유' },
+  '补充说明（选填）': { 'zh-TW': '補充說明（選填）', en: 'Additional details (optional)', es: 'Detalles adicionales (opcional)', ja: '補足説明（任意）', ko: '추가 설명 (선택)' },
+  '提交举报': { 'zh-TW': '提交檢舉', en: 'Submit Report', es: 'Enviar denuncia', ja: '通報を送信', ko: '신고 제출' },
+  '请选择举报原因，我们会在核实后严格保密处理。': { 'zh-TW': '請選擇檢舉原因，我們會在核實後嚴格保密處理。', en: 'Select a reason. All reports are handled confidentially.', es: 'Elige un motivo. Tu reporte es confidencial.', ja: '理由を選択してください。厳秘で対応します。', ko: '신고 사유를 선택해 주세요. 비밀이 철저히 보장됩니다.' },
+  '骚扰或威胁': { 'zh-TW': '騷擾或威脅', en: 'Harassment or threats', es: 'Acoso o amenazas', ja: '嫌がらせ・脅迫', ko: '괴롭힘 또는 위협' },
+  '虚假资料或冒充': { 'zh-TW': '虛假資料或冒充', en: 'Fake profile or impersonation', es: 'Perfil falso', ja: 'なりすまし・虚偽プロフィール', ko: '허위 프로필 또는 사칭' },
+  '诈骗或垃圾信息': { 'zh-TW': '詐騙或垃圾訊息', en: 'Scam or spam', es: 'Estafa o spam', ja: '詐欺・スパム', ko: '사기 또는 스팸' },
+  '其他': { 'zh-TW': '其他', en: 'Other', es: 'Otro', ja: 'その他', ko: '기타' },
   '拉黑': { 'zh-TW': '封鎖', en: 'Block', es: 'Bloquear', ja: 'ブロック', ko: '차단하기' },
   '解除匹配': { 'zh-TW': '解除配對', en: 'Unmatch', es: 'Deshacer match', ja: 'マッチ解除', ko: '매치 해제' },
   '继续聊天': { 'zh-TW': '繼續聊天', en: 'Continue Chat', es: 'Seguir chateando', ja: 'チャットを続ける', ko: '채팅 계속하기' },
@@ -6128,13 +6669,8 @@ const DICT = {
   '普通喜欢': { 'zh-TW': '普通喜歡', en: 'Likes', es: 'Likes', ja: 'いいね', ko: '일반 좋아요' },
   '有人想认识你': { 'zh-TW': '有人想認識你', en: 'Someone wants to meet you', es: 'Alguien quiere conocerte', ja: 'あなたに興味がある人', ko: '누군가 당신을 알고 싶어해요' },
   '看看是谁': { 'zh-TW': '看看是誰', en: 'See who', es: 'Ver quién es', ja: '誰か見る', ko: '누구인지 보기' },
-  '每位单独解锁，解锁后可免费回看。': {
-    'zh-TW': '每位單獨解鎖，解鎖後可免費回看。',
-    en: 'Unlock individually and revisit anytime for free.',
-    es: 'Desbloquea uno a uno y vuelve a verlo gratis.',
-    ja: '1人ずつ解放でき、解放後は何度でも見返せます。',
-    ko: '개별 잠금 해제 후 언제든 무료로 다시 볼 수 있습니다.'
-  },
+  '确认解锁': { 'zh-TW': '確認解鎖', en: 'Unlock', es: 'Desbloquear', ja: '解放する', ko: '잠금 해제' },
+  '每位单独解锁，解锁后可免费回看。': { 'zh-TW': '每位單獨解鎖，解鎖後可免費回看。', en: 'Unlock individually and revisit anytime for free.', es: 'Desbloquea uno a uno y vuelve a verlo gratis.', ja: '1人ずつ解放でき、解放後は何度でも見返せます。', ko: '개별 잠금 해제 후 언제든 무료로 다시 볼 수 있습니다.' },
   '继续发现': { 'zh-TW': '繼續發現', en: 'Keep Discovering', es: 'Seguir descubriendo', ja: 'もっと見つける', ko: '계속 발견하기' },
   '收到的喜欢': { 'zh-TW': '收到的喜歡', en: 'Received Likes', es: 'Likes recibidos', ja: 'もらったいいね', ko: '받은 좋아요' },
   '还没有新的喜欢': { 'zh-TW': '還沒有新的喜歡', en: 'No new likes yet', es: 'Aún no hay likes nuevos', ja: '新しいいいねはまだありません', ko: '아직 새 좋아요가 없습니다' },
@@ -6143,67 +6679,89 @@ const DICT = {
   '访客查询会员': { 'zh-TW': '訪客查詢會員', en: 'Visitor Pass', es: 'Pase de visitas', ja: '足あとパス', ko: '방문자 패스' },
   '看看是谁来看过你': { 'zh-TW': '看看是誰來看過你', en: 'See who viewed you', es: 'Descubre quién te visitó', ja: '誰が見に来たか確認', ko: '누가 방문했는지 확인하세요' },
   '开通后可查看访客头像与昵称': { 'zh-TW': '開通後可查看訪客頭像與暱稱', en: 'Reveal visitor photos and names', es: 'Muestra fotos y nombres de visitantes', ja: '訪問者の写真と名前を表示', ko: '방문자 사진과 닉네임 확인' },
+  '会员可查看最新和历史访客的头像与昵称。': { 'zh-TW': '會員可查看最新和歷史訪客的頭像與暱稱。', en: 'Members can view photos and names of all recent and past visitors.', es: 'Los miembros pueden ver fotos y nombres de todos sus visitantes.', ja: '会員になると最新および過去の訪問者の写真と名前を確認できます。', ko: '멤버십 가입 시 최근 및 이전 방문자의 사진과 이름을 확인할 수 있습니다.' },
+  '会员充值服务待接入，当前无法付款或开通。': { 'zh-TW': '會員儲值服務待接入，目前無法付款或開通。', en: 'Membership billing is not enabled yet.', es: 'La suscripción aún no está disponible.', ja: '現在、会員決済は準備中です。', ko: '멤버십 결제는 현재 준비 중입니다.' },
+  '返回访客': { 'zh-TW': '返回訪客', en: 'Back to Visitors', es: 'Volver a Visitas', ja: '足あとへ戻る', ko: '방문자로 돌아가기' },
   '充值开通': { 'zh-TW': '儲值開通', en: 'Unlock', es: 'Activar', ja: '有効にする', ko: '이용하기' },
   '最新访客': { 'zh-TW': '最新訪客', en: 'Recent Visitors', es: 'Visitas recientes', ja: '最新の足あと', ko: '최근 방문자' },
   '今天': { 'zh-TW': '今天', en: 'Today', es: 'Hoy', ja: '今日', ko: '오늘' },
   '昨天': { 'zh-TW': '昨天', en: 'Yesterday', es: 'Ayer', ja: '昨日', ko: '어제' },
   '历史访客': { 'zh-TW': '歷史訪客', en: 'Past Visitors', es: 'Visitas anteriores', ja: '過去の足あと', ko: '이전 방문자' },
   '匿名访客': { 'zh-TW': '匿名訪客', en: 'Anonymous Visitor', es: 'Visitante anónimo', ja: '匿名の訪問者', ko: '익명 방문자' },
+  '今天有': { 'zh-TW': '今天有', en: '', es: '', ja: '本日 ', ko: '오늘 ' },
+  '位访客多次查看了你的主页': { 'zh-TW': '位訪客多次查看了你的主頁', en: ' visitor(s) viewed your profile multiple times today', es: ' visitante(s) vieron tu perfil varias veces hoy', ja: ' 人があなたのプロフィールを複数回見ました', ko: '명의 방문자가 오늘 프로필을 여러 번 봤습니다' },
   '仅记录双方开启后的访问': { 'zh-TW': '僅記錄雙方開啟後的訪問', en: 'Recorded only when both opt in', es: 'Solo si ambos lo activan', ja: '双方オンの場合のみ記録', ko: '양쪽 모두 켠 경우에만 기록' },
   '已关闭，暂不记录彼此访问': { 'zh-TW': '已關閉，暫不記錄彼此訪問', en: 'Off · Visits are not recorded', es: 'Desactivado · Sin registro', ja: 'オフ・訪問は記録されません', ko: '꺼짐 · 방문 기록 안 함' },
 
-  // Appearance & Toasts
-  '自在一点，用你喜欢的方式': { 'zh-TW': '自在一點，用你喜歡的方式', en: 'Appearance & Comfort', es: 'Apariencia y confort', ja: '外観と快適設定', ko: '화면 및 모션 설정' },
-  '减少透明效果': { 'zh-TW': '減少透明效果', en: 'Reduce Transparency', es: 'Reducir transparencia', ja: '透明度を下げる', ko: '투명도 줄이기' },
-  '玻璃表面切换为更清晰的实色': { 'zh-TW': '玻璃表面切換為更清晰的實色', en: 'Use solid surfaces for higher clarity', es: 'Usa superficies sólidas más claras', ja: 'ガラス調をくっきりした単色に変更', ko: '유리 효과를 선명한 단색으로 변경' },
-  '减少动态效果': { 'zh-TW': '減少動態效果', en: 'Reduce Motion', es: 'Reducir movimiento', ja: '視差効果を減らす', ko: '동작 줄이기' },
-  '也会自动尊重系统的减少动态效果设置': { 'zh-TW': '也會自動尊重系統的減少動態效果設定', en: 'Also respects your system reduce-motion setting', es: 'También respeta la configuración del sistema', ja: 'システム設定も自動的に尊重します', ko: '시스템의 동작 줄이기 설정도 반영합니다' },
-  '外观与动态偏好将自动保存在你的设备上。': { 'zh-TW': '外觀與動態偏好將自動保存在你的裝置上。', en: 'Display preferences are saved locally on your device.', es: 'Las preferencias se guardan en tu dispositivo.', ja: '外観設定はこのデバイスに保存されます。', ko: '화면 설정은 기기에 자동 저장됩니다.' },
-  '保存设置': { 'zh-TW': '儲存設定', en: 'Save Settings', es: 'Guardar ajustes', ja: '設定を保存', ko: '설정 저장' },
+  // Onboarding / Login
+  '欢迎来到 Kin': { 'zh-TW': '歡迎來到 Kin', en: 'Welcome to Kin', es: 'Bienvenido a Kin', ja: 'Kin へようこそ', ko: 'Kin에 오신 것을 환영합니다' },
+  '欢迎回来': { 'zh-TW': '歡迎回來', en: 'Welcome Back', es: 'Bienvenido de nuevo', ja: 'おかえりなさい', ko: '다시 오신 것을 환영해요' },
+  '选择快捷方式一键登录，继续聊天与发现': { 'zh-TW': '選擇快捷方式一鍵登入，繼續聊天與發現', en: 'Sign in quickly to continue chatting and discovering', es: 'Inicia sesión rápido para seguir conectando', ja: 'ログインしてチャットと見つけるを続けましょう', ko: '빠르게 로그인하고 대화와 발견을 이어가세요' },
+  '使用 Apple 快捷登录': { 'zh-TW': '使用 Apple 快捷登入', en: 'Continue with Apple', es: 'Continuar con Apple', ja: 'Apple でサインイン', ko: 'Apple로 계속하기' },
+  '使用 Google 快捷登录': { 'zh-TW': '使用 Google 快捷登入', en: 'Continue with Google', es: 'Continuar con Google', ja: 'Google でサインイン', ko: 'Google로 계속하기' },
+  '使用手机号 / 邮箱登录': { 'zh-TW': '使用手機號 / 信箱登入', en: 'Sign in with Phone / Email', es: 'Teléfono o correo', ja: '電話番号・メールでログイン', ko: '휴대폰 / 이메일로 로그인' },
+  '还没有账号？': { 'zh-TW': '還沒有帳號？', en: 'New to Kin?', es: '¿Aún no tienes cuenta?', ja: 'アカウントをお持ちでないですか？', ko: '계정이 없으신가요?' },
+  '立即创建': { 'zh-TW': '立即建立', en: 'Create account', es: 'Crear cuenta', ja: '新規登録', ko: '계정 만들기' },
+  '无法登录？': { 'zh-TW': '無法登入？', en: 'Trouble signing in?', es: '¿Problemas para entrar?', ja: 'ログインできない場合', ko: '로그인에 문제가 있나요?' },
+  '已有账号？': { 'zh-TW': '已有帳號？', en: 'Already have an account?', es: '¿Ya tienes cuenta?', ja: 'すでにアカウントをお持ちですか？', ko: '이미 계정이 있으신가요?' },
+  '登录': { 'zh-TW': '登入', en: 'Sign In', es: 'Iniciar sesión', ja: 'ログイン', ko: '로그인' },
+  '继续': { 'zh-TW': '繼續', en: 'Continue', es: 'Continuar', ja: '次へ', ko: '계속' },
+  '暂时跳过': { 'zh-TW': '暫時跳過', en: 'Skip for now', es: 'Omitir por ahora', ja: '後で設定する', ko: '나중에 하기' },
   '重置本地缓存': { 'zh-TW': '重設本地快取', en: 'Reset Local Cache', es: 'Restablecer caché', ja: 'キャッシュをリセット', ko: '로컬 캐시 초기화' },
-  '外观设置已保存': { 'zh-TW': '外觀設定已儲存', en: 'Appearance settings saved', es: 'Ajustes guardados', ja: '外観設定を保存しました', ko: '화면 설정이 저장되었습니다' },
+  '确认重置': { 'zh-TW': '確認重設', en: 'Confirm Reset', es: 'Confirmar', ja: 'リセットする', ko: '초기화 확인' },
+  '将清除本地缓存的聊天草稿与界面偏好并重新加载。': { 'zh-TW': '將清除本地快取的聊天草稿與介面偏好並重新載入。', en: 'This clears local drafts and UI preferences and reloads the app.', es: 'Se borrarán borradores y preferencias locales.', ja: 'ローカルの下書きと表示設定を初期化します。', ko: '로컬 임시 저장 내용과 화면 설정을 초기화합니다.' },
+
+  // Toasts
   '已切换为自动翻译': { 'zh-TW': '已切換為自動翻譯', en: 'Switched to auto-translate', es: 'Traducción automática activada', ja: '自動翻訳に切り替えました', ko: '자동 번역으로 전환되었습니다' },
   '已切换为点击对话气泡翻译': { 'zh-TW': '已切換為點擊對話氣泡翻譯', en: 'Switched to tap-to-translate', es: 'Traducir al tocar activado', ja: 'タップ翻訳に切り替えました', ko: '말풍선 탭 번역으로 전환되었습니다' },
   '筛选已应用': { 'zh-TW': '篩選已套用', en: 'Filters applied', es: 'Filtros aplicados', ja: 'フィルターを適用しました', ko: '필터가 적용되었습니다' },
   '已开启附近可见': { 'zh-TW': '已開啟附近可見', en: 'Nearby visibility turned on', es: 'Visibilidad cercana activada', ja: '近くの表示をオンにしました', ko: '주변 표시가 켜졌습니다' },
   '已关闭附近可见': { 'zh-TW': '已關閉附近可見', en: 'Nearby visibility turned off', es: 'Visibilidad cercana desactivada', ja: '近くの表示をオフにしました', ko: '주변 표시가 꺼졌습니다' },
   '已退出登录': { 'zh-TW': '已登出', en: 'Logged out', es: 'Sesión cerrada', ja: 'ログアウトしました', ko: '로그아웃되었습니다' },
-  '账号已永久注销': { 'zh-TW': '帳號已永久註銷', en: 'Account permanently deleted', es: 'Cuenta eliminada', ja: 'アカウントを削除しました', ko: '계정이 영구 삭제되었습니다' }
+  '账号已永久注销': { 'zh-TW': '帳號已永久註銷', en: 'Account permanently deleted', es: 'Cuenta eliminada', ja: 'アカウントを削除しました', ko: '계정이 영구 삭제되었습니다' },
+  '已跳过': { 'zh-TW': '已跳過', en: 'Skipped', es: 'Pasado', ja: 'スキップしました', ko: '패스했습니다' },
+  '已拉黑': { 'zh-TW': '已封鎖', en: 'Blocked', es: 'Bloqueado', ja: 'ブロックしました', ko: '차단되었습니다' },
+  '已解除匹配': { 'zh-TW': '已解除配對', en: 'Unmatched', es: 'Match eliminado', ja: 'マッチを解除しました', ko: '매치가 해제되었습니다' },
+  '已重置本地缓存': { 'zh-TW': '已重設本地快取', en: 'Local cache reset', es: 'Caché restablecida', ja: 'キャッシュをリセットしました', ko: '로컬 캐시가 초기화되었습니다' }
 };
 
 const PATTERNS = [
   [/^全部 \((\d+)\)$/, { 'zh-TW': '全部 ($1)', en: 'All ($1)', es: 'Todos ($1)', ja: 'すべて ($1)', ko: '전체 ($1)' }],
-  [/^此刻在线 \((\d+)\)$/, { 'zh-TW': '此刻在線 ($1)', en: 'Online now ($1)', es: 'En línea ($1)', ja: 'オンライン ($1)', ko: '접속 중 ($1)' }],
+  [/^此刻在线 \((\d+)\)$/, { 'zh-TW': '此刻在線 ($1)', en: 'Online ($1)', es: 'En línea ($1)', ja: 'オンライン ($1)', ko: '접속 중 ($1)' }],
   [/^2 公里内 \((\d+)\)$/, { 'zh-TW': '2 公里內 ($1)', en: 'Within 2 km ($1)', es: 'A 2 km ($1)', ja: '2km以内 ($1)', ko: '2km 이내 ($1)' }],
+  [/^(\d+)–(\d+) 岁$/, { 'zh-TW': '$1–$2 歲', en: '$1–$2', es: '$1–$2 años', ja: '$1–$2歳', ko: '$1–$2세' }],
+  [/^(\d+) 岁$/, { 'zh-TW': '$1 歲', en: '$1', es: '$1 años', ja: '$1歳', ko: '$1세' }],
   [/^(\d+) 米$/, { 'zh-TW': '$1 公尺', en: '$1 m', es: '$1 m', ja: '$1m', ko: '$1m' }],
   [/^([\d.]+) 公里$/, { 'zh-TW': '$1 公里', en: '$1 km', es: '$1 km', ja: '$1km', ko: '$1km' }],
   [/^(\d+) 位$/, { 'zh-TW': '$1 位', en: '$1', es: '$1', ja: '$1人', ko: '$1명' }],
-  [/^· (\d+) 位$/, { 'zh-TW': '· $1 位', en: '· $1 nearby', es: '· $1 cerca', ja: '· $1人', ko: '· $1명' }],
-  [/^(\d+) 分钟前在线$/, { 'zh-TW': '$1 分鐘前在線', en: 'Active $1m ago', es: 'Activo hace $1 min', ja: '$1分前オンライン', ko: '$1분 전 활동' }],
-  [/^(\d+) 小时前在线$/, { 'zh-TW': '$1 小時前在線', en: 'Active $1h ago', es: 'Activo hace $1 h', ja: '$1時間前オンライン', ko: '$1시간 전 활동' }],
-  [/^待领取 (\d+) 积分$/, { 'zh-TW': '待領取 $1 積分', en: '$1 pts to claim', es: '$1 pts disponibles', ja: '$1 pt 受取可能', ko: '$1 포인트 받기' }],
-  [/^余额 (\d+) 积分$/, { 'zh-TW': '餘額 $1 積分', en: 'Balance $1 pts', es: 'Saldo $1 pts', ja: '残高 $1 pt', ko: '잔액 $1 포인트' }],
-  [/^余额 $/, { 'zh-TW': '餘額 ', en: 'Balance ', es: 'Saldo ', ja: '残高 ', ko: '잔액 ' }],
-  [/^ 积分$/, { 'zh-TW': ' 積分', en: ' pts', es: ' pts', ja: ' pt', ko: ' 포인트' }],
-  [/^(\d+) 积分\/组$/, { 'zh-TW': '$1 積分/組', en: '$1 pt / set', es: '$1 pto / set', ja: '$1 pt / 組', ko: '$1 pt / 세트' }],
+  [/^· (\d+) 位$/, { 'zh-TW': '· $1 位', en: '· $1', es: '· $1', ja: '· $1人', ko: '· $1명' }],
+  [/^(\d+) 分钟前在线$/, { 'zh-TW': '$1 分鐘前在線', en: 'Active $1m ago', es: 'Hace $1 min', ja: '$1分前', ko: '$1분 전' }],
+  [/^(\d+) 小时前在线$/, { 'zh-TW': '$1 小時前在線', en: 'Active $1h ago', es: 'Hace $1 h', ja: '$1時間前', ko: '$1시간 전' }],
+  [/^(\d+) 天前在线$/, { 'zh-TW': '$1 天前在線', en: 'Active $1d ago', es: 'Hace $1 d', ja: '$1日前', ko: '$1일 전' }],
+  [/^待领取 (\d+) 积分$/, { 'zh-TW': '待領取 $1 積分', en: '$1 pts ready', es: '$1 pts listos', ja: '$1 pt 受取可', ko: '$1 pt 받기' }],
+  [/^余额 (\d+) 积分$/, { 'zh-TW': '餘額 $1 積分', en: 'Balance $1 pts', es: 'Saldo $1 pts', ja: '残高 $1 pt', ko: '잔액 $1 pt' }],
+  [/^(\d+) 积分\/组$/, { 'zh-TW': '$1 積分/組', en: '$1 pt/set', es: '$1 pto/set', ja: '$1 pt/組', ko: '$1 pt/세트' }],
   [/^· (\d+) 积分$/, { 'zh-TW': '· $1 積分', en: '· $1 pts', es: '· $1 pts', ja: '· $1 pt', ko: '· $1 pt' }],
-  [/^(\d+) 积分$/, { 'zh-TW': '$1 積分', en: '$1 pts', es: '$1 pts', ja: '$1 pt', ko: '$1 포인트' }],
+  [/^(\d+) 积分$/, { 'zh-TW': '$1 積分', en: '$1 pts', es: '$1 pts', ja: '$1 pt', ko: '$1 pt' }],
   [/^积分余额 (\d+)$/, { 'zh-TW': '積分餘額 $1', en: 'Balance: $1 pts', es: 'Saldo: $1 pts', ja: 'ポイント残高 $1', ko: '포인트 잔액 $1' }],
+  [/^主图 \+ (\d+)\/(\d+) 张生活照$/, { 'zh-TW': '主圖 + $1/$2 張生活照', en: 'Main + $1/$2 photos', es: 'Principal + $1/$2 fotos', ja: 'メイン + $1/$2枚', ko: '대표 + $1/$2장' }],
+  [/^已选 (\d+)\/(\d+)$/, { 'zh-TW': '已選 $1/$2', en: '$1/$2 selected', es: '$1/$2 elegidos', ja: '$1/$2件選択', ko: '$1/$2개 선택' }],
+  [/^已选 (\d+) 项$/, { 'zh-TW': '已選 $1 項', en: '$1 selected', es: '$1 elegidos', ja: '$1件選択', ko: '$1개 선택' }],
+  [/^资料完整度 (\d+)%$/, { 'zh-TW': '資料完整度 $1%', en: 'Profile $1%', es: 'Perfil $1%', ja: '充実度 $1%', ko: '완성도 $1%' }],
   [/^此前 6 天 · (\d+) 位$/, { 'zh-TW': '此前 6 天 · $1 位', en: 'Past 6 days · $1', es: 'Últimos 6 días · $1', ja: '過去6日間 · $1人', ko: '지난 6일 · $1명' }],
   [/^今日到访 (\d+) 次$/, { 'zh-TW': '今日到訪 $1 次', en: 'Visited $1× today', es: '$1 visitas hoy', ja: '本日$1回訪問', ko: '오늘 $1회 방문' }],
-  [/^(.+)来访 · 共 (\d+) 次$/, { 'zh-TW': '$1來訪 · 共 $2 次', en: 'Visited $1 · $2× total', es: 'Visita $1 · $2 veces', ja: '$1訪問 · 計$2回', ko: '$1 방문 · 총 $2회' }],
-  [/^当前：(.+) · 切换或登录其他账号$/, {
-    'zh-TW': '目前：$1 · 切換或登入其他帳號',
-    en: 'Current: $1 · Switch or sign in',
-    es: 'Actual: $1 · Cambiar o iniciar sesión',
-    ja: '現在：$1 · 切替またはログイン',
-    ko: '현재: $1 · 전환 또는 로그인'
-  }],
-  [/^(.+) · 自动翻译$/, { 'zh-TW': '$1 · 自動翻譯', en: '$1 · Auto-translate', es: '$1 · Traducción auto', ja: '$1 · 自動翻訳', ko: '$1 · 자동 번역' }],
-  [/^(.+) · 点击气泡翻译$/, { 'zh-TW': '$1 · 點擊氣泡翻譯', en: '$1 · Tap to translate', es: '$1 · Tocar para traducir', ja: '$1 · タップ翻訳', ko: '$1 · 탭 번역' }],
+  [/^(.+)来访 · 共 (\d+) 次$/, { 'zh-TW': '$1來訪 · 共 $2 次', en: 'Visited $1 · $2×', es: 'Visita $1 · $2×', ja: '$1訪問 · 計$2回', ko: '$1 방문 · 총 $2회' }],
+  [/^(\d+) 个比心$/, { 'zh-TW': '$1 個比心', en: '$1 Hearts', es: '$1 corazones', ja: 'ハート $1個', ko: '하트 $1개' }],
+  [/^已有 (\d+) 个比心$/, { 'zh-TW': '已有 $1 個比心', en: '$1 Hearts owned', es: 'Tienes $1 corazones', ja: '所持ハート $1個', ko: '보유 하트 $1개' }],
+  [/^确认充值 (\d+) 积分$/, { 'zh-TW': '確認儲值 $1 積分', en: 'Confirm $1 pts', es: 'Confirmar $1 pts', ja: '$1 pt をチャージ', ko: '$1 pt 충전 확인' }],
+  [/^已隐藏的会话（(\d+)）$/, { 'zh-TW': '已隱藏的會話（$1）', en: 'Hidden chats ($1)', es: 'Chats ocultos ($1)', ja: '非表示のチャット（$1）', ko: '숨긴 대화 ($1)' }],
+  [/^在线 (\d+)$/, { 'zh-TW': '在線 $1', en: 'Online $1', es: 'En línea $1', ja: 'オンライン $1', ko: '온라인 $1' }],
+  [/^未读 (\d+)$/, { 'zh-TW': '未讀 $1', en: 'Unread $1', es: 'Sin leer $1', ja: '未読 $1', ko: '안 읽음 $1' }],
+  [/^(\d+) 位 · (\d+) 位在线$/, { 'zh-TW': '$1 位 · $2 位在線', en: '$1 · $2 online', es: '$1 · $2 en línea', ja: '$1人 · $2人オンライン', ko: '$1명 · $2명 온라인' }],
+  [/^当前：(.+) · 切换或登录其他账号$/, { 'zh-TW': '目前：$1 · 切換或登入其他帳號', en: 'Current: $1 · Switch or sign in', es: 'Actual: $1 · Cambiar cuenta', ja: '現在：$1 · 切替またはログイン', ko: '현재: $1 · 전환 또는 로그인' }],
   [/^译文将自动匹配你所选的 App 语言（当前：(.+)）。$/, {
     'zh-TW': '譯文將自動符合你所選的 App 語言（目前：$1）。',
-    en: 'Translations automatically match your selected App language (Current: $1).',
+    en: 'Translations automatically match your App language (Current: $1).',
     es: 'Las traducciones coinciden con el idioma elegido (Actual: $1).',
     ja: '訳文は選択したアプリ言語に合わせて自動表示されます（現在：$1）。',
     ko: '번역문은 선택한 앱 언어에 맞춰 자동 표시됩니다 (현재: $1).'
@@ -6218,42 +6776,69 @@ const PATTERNS = [
   [/^发消息给 (.+)…$/, { 'zh-TW': '傳訊息給 $1…', en: 'Message $1…', es: 'Mensaje a $1…', ja: '$1へメッセージ…', ko: '$1에게 메시지…' }],
   [/^认识 (.+)$/, { 'zh-TW': '認識 $1', en: 'Meet $1', es: 'Conoce a $1', ja: '$1のプロフィール', ko: '$1 프로필' }],
   [/^喜欢 (.+)$/, { 'zh-TW': '喜歡 $1', en: 'Like $1', es: 'Me gusta $1', ja: '$1にいいね', ko: '$1에게 좋아요' }],
+  [/^举报 (.+)$/, { 'zh-TW': '檢舉 $1', en: 'Report $1', es: 'Denunciar a $1', ja: '$1を通報', ko: '$1 신고' }],
   [/^你和 (.+) 匹配了$/, { 'zh-TW': '你和 $1 配對了', en: 'You matched with $1', es: 'Hiciste match con $1', ja: '$1とマッチしました', ko: '$1님과 매치되었습니다' }],
   [/^与 (.+) 的聊天$/, { 'zh-TW': '與 $1 的聊天', en: 'Chat with $1', es: 'Chat con $1', ja: '$1とのチャット', ko: '$1님과의 채팅' }],
   [/^与 (.+) 的互动$/, { 'zh-TW': '與 $1 的互動', en: 'Manage $1', es: 'Gestionar $1', ja: '$1の管理', ko: '$1 관리' }],
   [/^今天 (\d{1,2}:\d{2})$/, { 'zh-TW': '今天 $1', en: 'Today $1', es: 'Hoy $1', ja: '今日 $1', ko: '오늘 $1' }],
   [/^昨天 (\d{1,2}:\d{2})$/, { 'zh-TW': '昨天 $1', en: 'Yesterday $1', es: 'Ayer $1', ja: '昨日 $1', ko: '어제 $1' }],
+  [/^(\d{1,2})月(\d{1,2})日$/, { 'zh-TW': '$1月$2日', en: '$1/$2', es: '$2/$1', ja: '$1月$2日', ko: '$1월 $2일' }],
   [/^已判断 (\d+)\/(\d+) 位不同的人$/, { 'zh-TW': '已判斷 $1/$2 位不同的人', en: 'Reviewed $1/$2 profiles', es: 'Vistos $1/$2 perfiles', ja: '$1/$2人をチェック済', ko: '$1/$2명 확인 완료' }],
+  [/^同一会话已发送 (\d+)\/(\d+) 条，收到回复 (\d+)\/(\d+) 条$/, { 'zh-TW': '同一會話已傳送 $1/$2 則，收到回覆 $3/$4 則', en: 'Sent $1/$2, received $3/$4 replies', es: 'Enviados $1/$2, respuestas $3/$4', ja: '送信 $1/$2通・返信 $3/$4通', ko: '전송 $1/$2 · 답장 $3/$4' }],
   [/^本周已签到 (\d+)\/4 天$/, { 'zh-TW': '本週已簽到 $1/4 天', en: 'Checked in $1/4 days this week', es: 'Registro $1/4 días esta semana', ja: '今週 $1/4日チェックイン', ko: '이번 주 $1/4일 출석' }],
-  [/^你们都喜欢(.+)$/, { 'zh-TW': '你們都喜歡$1', en: 'You both like $1', es: 'A ambos les gusta $1', ja: '2人とも「$1」が好き', ko: '둘 다 $1 좋아함' }],
+  [/^账户内剩余的 (\d+) 积分与已解锁记录$/, { 'zh-TW': '帳戶內剩餘的 $1 積分與已解鎖記錄', en: 'Remaining $1 pts balance and unlocked history', es: 'Saldo restante de $1 pts e historial', ja: '残り $1 ポイントおよび解放履歴', ko: '남은 $1 포인트 및 잠금 해제 기록' }],
+  [/^已向 (.+) 发送喜欢$/, { 'zh-TW': '已向 $1 傳送喜歡', en: 'Liked $1', es: 'Te gusta $1', ja: '$1にいいねしました', ko: '$1님에게 좋아요를 보냈습니다' }],
   [/^已切换位置到 (.+)$/, { 'zh-TW': '已切換位置到 $1', en: 'Location set to $1', es: 'Ubicación cambiada a $1', ja: '位置を $1 に変更しました', ko: '위치가 $1(으)로 변경되었습니다' }],
   [/^已切换至 (.+)$/, { 'zh-TW': '已切換至 $1', en: 'Switched to $1', es: 'Cambiado a $1', ja: '$1 に切り替えました', ko: '$1 계정으로 전환되었습니다' }],
   [/^已领取 (\d+) 积分$/, { 'zh-TW': '已領取 $1 積分', en: 'Claimed $1 pts', es: 'Reclamados $1 pts', ja: '$1ポイントを受け取りました', ko: '$1 포인트를 받았습니다' }],
-  [/^资料完整度 (\d+)%$/, { 'zh-TW': '資料完整度 $1%', en: 'Profile $1%', es: 'Perfil $1%', ja: '充実度 $1%', ko: '완성도 $1%' }],
-  [/^已选 (\d+) 项$/, { 'zh-TW': '已選 $1 項', en: '$1 selected', es: '$1 elegidos', ja: '$1件選択', ko: '$1개 선택' }],
-  [/^在线 (\d+)$/, { 'zh-TW': '在線 $1', en: 'Online $1', es: 'En línea $1', ja: 'オンライン $1', ko: '온라인 $1' }],
-  [/^未读 (\d+)$/, { 'zh-TW': '未讀 $1', en: 'Unread $1', es: 'Sin leer $1', ja: '未読 $1', ko: '안 읽음 $1' }],
-  [/^(\d+) 位 · (\d+) 位在线$/, { 'zh-TW': '$1 位 · $2 位在線', en: '$1 · $2 online', es: '$1 · $2 en línea', ja: '$1人 · $2人オンライン', ko: '$1명 · $2명 온라인' }],
-  [/^已向 (.+) 发送喜欢$/, { 'zh-TW': '已向 $1 傳送喜歡', en: 'Liked $1', es: 'Te gusta $1', ja: '$1にいいねしました', ko: '$1님에게 좋아요를 보냈습니다' }],
   [/^已充值 (\d+) 积分$/, { 'zh-TW': '已儲值 $1 積分', en: 'Added $1 pts', es: 'Añadidos $1 pts', ja: '$1ポイントをチャージしました', ko: '$1 포인트가 충전되었습니다' }]
 ];
 
 const origText = new WeakMap();
 const origAttr = new WeakMap();
 
+function translateSegment(trimmed, lang) {
+  const exact = DICT[trimmed]?.[lang];
+  if (exact !== undefined) return exact;
+  for (const [re, map] of PATTERNS) {
+    if (re.test(trimmed) && map[lang] !== undefined) {
+      return trimmed.replace(re, map[lang]);
+    }
+  }
+  if (trimmed.startsWith('建议补充：')) {
+    const rest = trimmed.slice(5);
+    const items = rest.split('、').map(part => translateSegment(part.trim(), lang));
+    const joiner = lang === 'zh-TW' || lang === 'ja' ? '、' : ', ';
+    const prefix = { 'zh-TW': '建議補充：', en: 'Add: ', es: 'Añade: ', ja: 'おすすめ追加：', ko: '추천 추가: ' }[lang] || 'Add: ';
+    return prefix + items.join(joiner);
+  }
+  if (trimmed.startsWith('你们都喜欢')) {
+    const item = translateSegment(trimmed.slice(5).trim(), lang);
+    const fmt = { 'zh-TW': `你們都喜歡${item}`, en: `You both like ${item}`, es: `A ambos les gusta ${item}`, ja: `2人とも「${item}」が好き`, ko: `둘 다 ${item} 좋아함` }[lang];
+    if (fmt) return fmt;
+  }
+  if (trimmed.includes(' · ')) {
+    const parts = trimmed.split(' · ');
+    const mapped = parts.map(part => translateSegment(part.trim(), lang));
+    if (mapped.some((v, i) => v !== parts[i].trim())) return mapped.join(' · ');
+  }
+  if (trimmed.includes('、')) {
+    const parts = trimmed.split('、');
+    const mapped = parts.map(part => translateSegment(part.trim(), lang));
+    if (mapped.some((v, i) => v !== parts[i].trim())) {
+      const joiner = lang === 'zh-TW' || lang === 'ja' ? '、' : ', ';
+      return mapped.join(joiner);
+    }
+  }
+  return trimmed;
+}
+
 function translateText(raw, lang) {
   if (!raw || !lang || lang === 'zh-CN') return raw;
   const trimmed = raw.trim();
   if (!trimmed) return raw;
-  const exact = DICT[trimmed]?.[lang];
-  if (exact) return raw.replace(trimmed, exact);
-  for (const [re, map] of PATTERNS) {
-    if (re.test(trimmed) && map[lang]) {
-      const replaced = trimmed.replace(re, map[lang]);
-      return raw.replace(trimmed, replaced);
-    }
-  }
-  return raw;
+  const translated = translateSegment(trimmed, lang);
+  return translated === trimmed ? raw : raw.replace(trimmed, translated);
 }
 
 function localizeDom(root, lang) {
@@ -7590,7 +8175,7 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
    choice.querySelector('[data-photo-status]').textContent = selectedPhoto ? '✓ 已选为主照片' : '点击选用主照片';
    finish.disabled = !selectedPhoto;
   };
-  finish.onclick = () => { if (selectedPhoto) onComplete({age,...profile}); };
+  finish.onclick = () => { if (selectedPhoto) { clearTimers(); onComplete({age,...profile}); } };
  }
 
  function showError(form, field, message) {
@@ -7637,8 +8222,13 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
   }
   const back = view.querySelector('[data-onboarding-back]');
   if (back) back.onclick = () => { read?.(); go(step - 1); };
-  window.scrollTo({top:0,behavior:'instant'});
-  view.querySelector('#onboarding-title').focus({preventScroll:true});
+  if (!activeSheet) {
+   window.scrollTo({top:0,behavior:'instant'});
+   view.querySelector('#onboarding-title').focus({preventScroll:true});
+  } else {
+   const sheetTitle = view.querySelector('#onboarding-sheet-title');
+   if (sheetTitle) { sheetTitle.setAttribute('tabindex', '-1'); sheetTitle.focus({preventScroll:true}); }
+  }
  }
 
  render();
@@ -8710,18 +9300,84 @@ function beginOnboarding(){
  document.body.classList.remove('chat-open');
  const isLocal=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);
  const savedRaw=readDemo(()=>localStorage.getItem(demoKey));
- const savedAccountName=savedRaw?.profile?.name||'';
+ const accountsList=readSavedAccounts();
+ const savedAccounts=accountsList.length
+  ? accountsList.map(item=>({
+   id:item.id,
+   name:item.name||'Kin 用户',
+   meta:`${item.city||'本机账号'} · ${Number(item.balance??0)} 积分`
+  }))
+  : (savedRaw ? [{id:savedRaw.accountId||'',name:savedRaw.profile?.name||'Dev',meta:`${savedRaw.profile?.city||'本机账号'} · ${Number(savedRaw.balance??0)} 积分`}] : []);
+ const savedAccountName=savedAccounts[0]?.name||savedRaw?.profile?.name||'';
+ const clearPreviewParam=()=>{
+  if(location.protocol==='file:')return;
+  const url=new URL(location.href);
+  url.searchParams.delete('signup-preview');
+  url.hash='discover';
+  history.replaceState(null,'',url.href);
+ };
  mountOnboarding(app,{
   icon,escape,interests:profileInterests,intents,
-  returning:Boolean(savedRaw),
+  returning:Boolean(savedAccounts.length||savedRaw),
   savedAccountName,
+  savedAccounts,
   localAccountUrl:isLocal?`http://${location.hostname}:4174/`:undefined,
   onExit(){
-   const url=new URL(location.href);
-   url.searchParams.delete('signup-preview');
-   url.hash='discover';
-   history.replaceState(null,'',url.href);
+   clearPreviewParam();
    location.reload();
+  },
+  onLogin({accountId,provider,identifier,displayName}={}){
+   const list=readSavedAccounts();
+   const cleanId=String(identifier||'').trim().toLowerCase();
+   let target=accountId?list.find(item=>item.id===accountId):null;
+   if(!target&&cleanId){
+    target=list.find(item=>String(item.snapshot?.loginAccount||'').trim().toLowerCase()===cleanId);
+   }
+   if(!target&&provider==='saved'){
+    target=list[0]||null;
+   }
+   if(!target&&(provider==='apple'||provider==='google')){
+    target=list.find(item=>item.snapshot?.loginProvider===provider)||list[0]||null;
+   }
+   signupPreview=false;
+   needsOnboarding=false;
+   if(target?.snapshot){
+    state={...defaults(),...target.snapshot,accountId:target.id,onboarded:true};
+    save();
+    upsertSavedAccount(target.id,state);
+    applyTheme();
+    clearPreviewParam();
+    navigate('discover');
+    toast(`欢迎回来，${state.profile.name}`);
+    return;
+   }
+   if(provider==='saved'&&savedRaw){
+    const restoredId=savedRaw.accountId||ensureAccountId();
+    state={...defaults(),...savedRaw,accountId:restoredId,onboarded:true};
+    save();
+    upsertSavedAccount(restoredId,state);
+    applyTheme();
+    clearPreviewParam();
+    navigate('discover');
+    toast(`欢迎回来，${state.profile.name}`);
+    return;
+   }
+   const newId='acc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+   const fallbackName=displayName||(provider==='apple'?'Apple 用户':provider==='google'?'Google 用户':savedAccountName||'Dev');
+   state={
+    ...defaults(),
+    accountId:newId,
+    onboarded:true,
+    loginAccount:identifier||'',
+    loginProvider:provider||'',
+    profile:{...defaults().profile,name:fallbackName,album:{secondary:[]}}
+   };
+   save();
+   upsertSavedAccount(newId,state);
+   applyTheme();
+   clearPreviewParam();
+   navigate('discover');
+   toast(`已登录：${state.profile.name}`);
   },
   onComplete(profile){
    const newId='acc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
@@ -8737,6 +9393,7 @@ function beginOnboarding(){
    navigate('discover');
   }
  });
+ applyLanguage(app);
  finishPageLoad();
 }
 function syncRoute(){
@@ -8930,7 +9587,9 @@ function editOwnProfile(draft = state.profile) {
  sheet.querySelector('#preview-own-draft').onclick = previewOwnDraft;
  const editor = sheet.querySelector('#own-profile-form');
  bindKinkPicker(editor.querySelector('.kink-picker'));
- editor.readAlbum = bindAlbumEditor(editor.querySelector('#own-album-editor'), draft.album);
+ const albumHost = editor.querySelector('#own-album-editor');
+ editor.readAlbum = bindAlbumEditor(albumHost, draft.album);
+ applyLanguage(albumHost);
  editor.readVoice = bindProfileVoice(editor,draft.voice);
  const syncEditorMeta = () => {
   const bioEl = editor.querySelector('#profile-bio');
@@ -8966,7 +9625,8 @@ function editOwnProfile(draft = state.profile) {
  };
  editor.addEventListener('input', syncEditorMeta);
  editor.addEventListener('change', syncEditorMeta);
- editor.querySelector('#own-album-editor').addEventListener('click', () => setTimeout(syncEditorMeta, 0));
+ editor.querySelector('#own-album-editor').addEventListener('click', () => setTimeout(() => { applyLanguage(albumHost); syncEditorMeta(); }, 0));
+ editor.querySelector('#own-album-editor').addEventListener('change', () => setTimeout(() => { applyLanguage(albumHost); syncEditorMeta(); }, 200));
  for (const chip of editor.querySelectorAll('.own-section-chip')) {
   chip.addEventListener('click', () => {
    const target = editor.querySelector(`#${chip.dataset.jump}`);
