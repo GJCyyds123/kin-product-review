@@ -2885,7 +2885,7 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor, .p
   background: linear-gradient(to top, rgba(24, 15, 38, 0.34), transparent);
 }
 .photo-heart { z-index: 2; color: var(--rose); }
-.photo-super-heart { z-index: 2; color: #fff; }
+.photo-super-heart { z-index: 2; color: var(--plum); }
 .answer-panel, .profile-block, .life-entry {
   background: var(--paper); border-color: var(--brand-border); border-radius: 16px;
 }
@@ -2894,17 +2894,6 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor, .p
   border-color: rgba(255, 255, 255, 0.98);
   background-image: none;
   box-shadow: 0 6px 18px rgba(32, 20, 48, 0.24), inset 0 1px 0 #fff;
-}
-.photo-super-heart::before {
-  background-color: #3b3049;
-  background-image: linear-gradient(145deg, #5a4378 0%, #3b3049 100%);
-  border-color: rgba(255, 255, 255, 0.36);
-  box-shadow: 0 6px 18px rgba(36, 22, 54, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-}
-.photo-super-heart:is(.is-pressed, :active)::before {
-  background-color: #46365a;
-  background-image: linear-gradient(145deg, #694f8c 0%, #443459 100%);
-  box-shadow: 0 8px 22px rgba(42, 26, 62, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .photo-heart .icon { stroke-width: 2.15; }
 .photo-super-heart .icon { stroke-width: 2.05; }
@@ -3090,13 +3079,7 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor, .p
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
 }
 :root[data-theme="dark"] .photo-heart { color: var(--rose); }
-:root[data-theme="dark"] .photo-super-heart { color: #fff; }
-:root[data-theme="dark"] .photo-super-heart::before {
-  background-color: #7c5fa8;
-  background-image: linear-gradient(145deg, #9474c6 0%, #6d4f9c 100%);
-  border-color: rgba(235, 225, 252, 0.34);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-}
+:root[data-theme="dark"] .photo-super-heart { color: #e2d4f8; }
 :root[data-theme="dark"] .skip-bubble { color: #f2eef9; }
 :root[data-theme="dark"] .chat-bubble {
   background: #221d2f; border-color: var(--brand-border); color: var(--ink);
@@ -6835,7 +6818,7 @@ function onboardingAge(birthDate, today = new Date()) {
  return age >= 0 ? age : null;
 }
 
-function mountOnboarding(container, {icon, escape, interests, intents, onComplete, onExit, localAccountUrl, returning, savedAccountName}) {
+function mountOnboarding(container, {icon, escape, interests, intents, onComplete, onLogin, onExit, localAccountUrl, returning, savedAccountName, savedAccounts}) {
  let step = 0;
  let age;
  let selectedPhoto = false;
@@ -6844,7 +6827,99 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
  let birthdayDraft = {year:'', month:'', day:''};
  let moreProfileOpen = false;
  let activeSheet = null;
- let passwordLoginOpen = false;
+ let sheetReturnTo = null;
+ let loginView = 'main';
+ let loginDraft = {
+  region: '+86',
+  phone: '',
+  otp: '',
+  otpSentTo: '',
+  account: '',
+  password: '',
+  showPwd: false,
+  forgotAccount: '',
+  forgotOtp: '',
+  forgotSentTo: '',
+  forgotNewPwd: '',
+  showForgotPwd: false,
+  notice: '',
+  helpCopied: false
+ };
+ let otpLeft = 0;
+ let otpTimer = null;
+ let forgotLeft = 0;
+ let forgotTimer = null;
+ const regions = [
+  ['+86', '中国 +86'],
+  ['+1', '美国/加拿大 +1'],
+  ['+852', '中国香港 +852'],
+  ['+886', '中国台湾 +886'],
+  ['+81', '日本 +81'],
+  ['+44', '英国 +44'],
+  ['+65', '新加坡 +65']
+ ];
+ const eyeOffSvg = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.5 0 10 7 10 7a18.5 18.5 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M3 3l18 18"/></svg>';
+ const clearTimers = () => {
+  if (otpTimer) { clearInterval(otpTimer); otpTimer = null; }
+  if (forgotTimer) { clearInterval(forgotTimer); forgotTimer = null; }
+ };
+ const isValidPhone = (region, raw) => {
+  const digits = String(raw || '').replace(/[\s-]/g, '');
+  if (region === '+86') return /^1[3-9]\d{9}$/.test(digits);
+  return /^\d{7,15}$/.test(digits);
+ };
+ const isValidAccount = raw => {
+  const value = String(raw || '').trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return true;
+  const digits = value.replace(/[\s-]/g, '');
+  return /^\+?\d{7,15}$/.test(digits);
+ };
+ const maskIdentifier = raw => {
+  const value = String(raw || '').trim();
+  if (value.includes('@')) {
+   const [local, domain] = value.split('@');
+   return `${local.slice(0, 2)}***@${domain}`;
+  }
+  const clean = value.replace(/\s+/g, '');
+  if (clean.length <= 7) return clean;
+  return `${clean.slice(0, clean.length - 8)}****${clean.slice(-4)}`;
+ };
+ const startCountdown = kind => {
+  if (kind === 'otp') {
+   if (otpTimer) clearInterval(otpTimer);
+   otpLeft = 60;
+   otpTimer = setInterval(() => {
+    otpLeft = Math.max(0, otpLeft - 1);
+    const btn = container.querySelector('[data-send-otp]');
+    if (btn) {
+     btn.disabled = otpLeft > 0;
+     btn.textContent = otpLeft > 0 ? `${otpLeft}s 后重发` : '重新获取';
+    }
+    if (otpLeft === 0) { clearInterval(otpTimer); otpTimer = null; }
+   }, 1000);
+  } else {
+   if (forgotTimer) clearInterval(forgotTimer);
+   forgotLeft = 60;
+   forgotTimer = setInterval(() => {
+    forgotLeft = Math.max(0, forgotLeft - 1);
+    const btn = container.querySelector('[data-send-forgot-otp]');
+    if (btn) {
+     btn.disabled = forgotLeft > 0;
+     btn.textContent = forgotLeft > 0 ? `${forgotLeft}s 后重发` : '重新获取';
+    }
+    if (forgotLeft === 0) { clearInterval(forgotTimer); forgotTimer = null; }
+   }, 1000);
+  }
+ };
+ const finishLogin = payload => {
+  clearTimers();
+  activeSheet = null;
+  sheetReturnTo = null;
+  loginView = 'main';
+  if (typeof onLogin === 'function') { onLogin(payload); return; }
+  if (returning && typeof onExit === 'function') onExit();
+  else onComplete({age: 28, ...profile, name: payload.displayName || savedAccountName || 'Dev'});
+ };
  const intentHints = {
   '认真约会': '真诚相处，看看彼此是否合拍',
   '长期关系': '期待稳定陪伴与共同生活',
@@ -6972,7 +7047,129 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
  function sheetMarkup() {
   if (!activeSheet) return '';
   if (activeSheet === 'login') {
-   const savedName = escape(savedAccountName || 'Dev');
+   const accountList = Array.isArray(savedAccounts) && savedAccounts.length
+    ? savedAccounts.slice(0, 2)
+    : (returning ? [{id: '', name: savedAccountName || 'Dev', meta: '本机已登录过的账号'}] : []);
+   const legalFooter = `<p class="onboarding-sheet-legal">登录即同意<button type="button" data-onboarding-legal="terms">服务条款</button>与<button type="button" data-onboarding-legal="privacy">隐私政策</button></p>`;
+
+   if (loginView === 'otp' || loginView === 'password') {
+    const isOtp = loginView === 'otp';
+    return `<div class="onboarding-sheet-backdrop" data-sheet-close>
+     <div class="onboarding-sheet" role="dialog" aria-modal="true" aria-labelledby="onboarding-sheet-title">
+      <div class="onboarding-sheet-handle" aria-hidden="true"></div>
+      <div class="onboarding-sheet-head is-subview">
+       <button type="button" class="onboarding-sheet-back" data-login-view="main" aria-label="返回登录方式">${icon('arrow')}</button>
+       <div class="onboarding-sheet-title-copy">
+        <h2 id="onboarding-sheet-title">账号登录</h2>
+        <p>${isOtp ? '使用手机验证码快速登录' : '使用邮箱或手机号密码登录'}</p>
+       </div>
+       <button type="button" class="onboarding-sheet-close" data-sheet-close aria-label="关闭">✕</button>
+      </div>
+      <div class="onboarding-login-tabs" role="tablist" aria-label="登录方式切换">
+       <button type="button" role="tab" aria-selected="${isOtp}" class="onboarding-login-tab${isOtp ? ' is-active' : ''}" data-login-view="otp">验证码登录</button>
+       <button type="button" role="tab" aria-selected="${!isOtp}" class="onboarding-login-tab${!isOtp ? ' is-active' : ''}" data-login-view="password">密码登录</button>
+      </div>
+      ${loginDraft.notice ? `<p class="onboarding-sheet-success" role="status">${icon('check')}<span>${escape(loginDraft.notice)}</span></p>` : ''}
+      ${isOtp ? `<form class="onboarding-login-form" id="onboarding-otp-form" novalidate>
+       <div class="onboarding-field">手机号
+        <div class="onboarding-phone-row">
+         <select name="region" aria-label="国家或地区区号">${regions.map(([code, label]) => `<option value="${code}" ${code === loginDraft.region ? 'selected' : ''}>${escape(label)}</option>`).join('')}</select>
+         <input type="tel" name="phone" inputmode="tel" autocomplete="tel-national" maxlength="15" value="${escape(loginDraft.phone)}" placeholder="请输入手机号" required>
+        </div>
+       </div>
+       <div class="onboarding-field">验证码
+        <div class="onboarding-otp-row">
+         <input type="text" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${escape(loginDraft.otp)}" placeholder="请输入 6 位验证码" required>
+         <button type="button" class="onboarding-otp-btn" data-send-otp ${otpLeft > 0 ? 'disabled' : ''}>${otpLeft > 0 ? `${otpLeft}s 后重发` : (loginDraft.otpSentTo ? '重新获取' : '获取验证码')}</button>
+        </div>
+       </div>
+       ${loginDraft.otpSentTo ? `<p class="onboarding-otp-sent">验证码已发送至 ${escape(loginDraft.otpSentTo)}，5 分钟内有效</p>` : ''}
+       <p class="onboarding-error" id="onboarding-login-error" role="alert" hidden></p>
+       <button type="submit" class="btn primary">登录</button>
+      </form>` : `<form class="onboarding-login-form" id="onboarding-login-form" novalidate>
+       <label class="onboarding-field">邮箱或手机号
+        <input type="text" name="account" autocomplete="username" value="${escape(loginDraft.account)}" placeholder="请输入邮箱或手机号" required>
+       </label>
+       <div class="onboarding-field">
+        <div class="onboarding-field-row">
+         <label for="onboarding-pwd-input">密码</label>
+         <button type="button" class="onboarding-forgot-link" data-login-view="forgot">忘记密码？</button>
+        </div>
+        <div class="onboarding-pwd-wrap">
+         <input id="onboarding-pwd-input" type="${loginDraft.showPwd ? 'text' : 'password'}" name="password" autocomplete="current-password" value="${escape(loginDraft.password)}" placeholder="请输入密码（至少 6 位）" required>
+         <button type="button" class="onboarding-pwd-toggle" data-toggle-pwd aria-label="${loginDraft.showPwd ? '隐藏密码' : '显示密码'}" aria-pressed="${loginDraft.showPwd}">${loginDraft.showPwd ? eyeOffSvg : icon('eye')}</button>
+        </div>
+       </div>
+       <p class="onboarding-error" id="onboarding-login-error" role="alert" hidden></p>
+       <button type="submit" class="btn primary">登录</button>
+      </form>`}
+      ${legalFooter}
+     </div>
+    </div>`;
+   }
+
+   if (loginView === 'forgot') {
+    return `<div class="onboarding-sheet-backdrop" data-sheet-close>
+     <div class="onboarding-sheet" role="dialog" aria-modal="true" aria-labelledby="onboarding-sheet-title">
+      <div class="onboarding-sheet-handle" aria-hidden="true"></div>
+      <div class="onboarding-sheet-head is-subview">
+       <button type="button" class="onboarding-sheet-back" data-login-view="password" aria-label="返回密码登录">${icon('arrow')}</button>
+       <div class="onboarding-sheet-title-copy">
+        <h2 id="onboarding-sheet-title">重置密码</h2>
+        <p>验证手机号或邮箱后设置新密码</p>
+       </div>
+       <button type="button" class="onboarding-sheet-close" data-sheet-close aria-label="关闭">✕</button>
+      </div>
+      <form class="onboarding-login-form" id="onboarding-forgot-form" novalidate>
+       <label class="onboarding-field">手机号或邮箱
+        <input type="text" name="forgotAccount" autocomplete="username" value="${escape(loginDraft.forgotAccount)}" placeholder="请输入已绑定的手机号或邮箱" required>
+       </label>
+       <div class="onboarding-field">验证码
+        <div class="onboarding-otp-row">
+         <input type="text" name="forgotOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="${escape(loginDraft.forgotOtp)}" placeholder="请输入 6 位验证码" required>
+         <button type="button" class="onboarding-otp-btn" data-send-forgot-otp ${forgotLeft > 0 ? 'disabled' : ''}>${forgotLeft > 0 ? `${forgotLeft}s 后重发` : (loginDraft.forgotSentTo ? '重新获取' : '获取验证码')}</button>
+        </div>
+       </div>
+       ${loginDraft.forgotSentTo ? `<p class="onboarding-otp-sent">验证码已发送至 ${escape(loginDraft.forgotSentTo)}，5 分钟内有效</p>` : ''}
+       <div class="onboarding-field">新密码
+        <div class="onboarding-pwd-wrap">
+         <input type="${loginDraft.showForgotPwd ? 'text' : 'password'}" name="forgotNewPwd" autocomplete="new-password" value="${escape(loginDraft.forgotNewPwd)}" placeholder="设置新密码（至少 6 位）" required>
+         <button type="button" class="onboarding-pwd-toggle" data-toggle-forgot-pwd aria-label="${loginDraft.showForgotPwd ? '隐藏新密码' : '显示新密码'}" aria-pressed="${loginDraft.showForgotPwd}">${loginDraft.showForgotPwd ? eyeOffSvg : icon('eye')}</button>
+        </div>
+       </div>
+       <p class="onboarding-error" id="onboarding-login-error" role="alert" hidden></p>
+       <button type="submit" class="btn primary">确认重置密码</button>
+      </form>
+     </div>
+    </div>`;
+   }
+
+   if (loginView === 'help') {
+    return `<div class="onboarding-sheet-backdrop" data-sheet-close>
+     <div class="onboarding-sheet" role="dialog" aria-modal="true" aria-labelledby="onboarding-sheet-title">
+      <div class="onboarding-sheet-handle" aria-hidden="true"></div>
+      <div class="onboarding-sheet-head is-subview">
+       <button type="button" class="onboarding-sheet-back" data-login-view="main" aria-label="返回登录">${icon('arrow')}</button>
+       <div class="onboarding-sheet-title-copy">
+        <h2 id="onboarding-sheet-title">登录遇到问题？</h2>
+        <p>常见登录排查与账号找回指引</p>
+       </div>
+       <button type="button" class="onboarding-sheet-close" data-sheet-close aria-label="关闭">✕</button>
+      </div>
+      <ul class="onboarding-help-list">
+       <li><strong>收不到短信验证码</strong><p>请确认国际区号填写正确并关闭拦截短信，也可切换「密码登录」。</p></li>
+       <li><strong>更换了手机号或邮箱</strong><p>如旧号已停用无法收码，请发送原账号信息至支持邮箱协助核验换绑。</p></li>
+       <li><strong>Apple / Google 授权异常</strong><p>请检查系统账号登录状态并重试授权，或使用绑定的手机号/邮箱登录。</p></li>
+      </ul>
+      ${loginDraft.helpCopied ? `<p class="onboarding-sheet-success" role="status">${icon('check')}<span>已复制客服邮箱 support@kinapp.com</span></p>` : ''}
+      <div class="onboarding-help-actions">
+       <button type="button" class="onboarding-oauth-btn" data-copy-support>复制支持邮箱 support@kinapp.com</button>
+       <button type="button" class="btn primary" data-login-view="main">返回登录</button>
+      </div>
+     </div>
+    </div>`;
+   }
+
    return `<div class="onboarding-sheet-backdrop" data-sheet-close>
     <div class="onboarding-sheet" role="dialog" aria-modal="true" aria-labelledby="onboarding-sheet-title">
      <div class="onboarding-sheet-handle" aria-hidden="true"></div>
@@ -6983,39 +7180,34 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
       </div>
       <button type="button" class="onboarding-sheet-close" data-sheet-close aria-label="关闭">✕</button>
      </div>
-     ${returning ? `<div class="onboarding-quick-account">
-      <img src="assets/portrait-dev.jpg" alt="${savedName}">
+     ${accountList.length ? `<div class="onboarding-quick-list">${accountList.map(acc => `<div class="onboarding-quick-account">
+      <img src="assets/portrait-dev.jpg" alt="${escape(acc.name || 'Dev')}">
       <div class="onboarding-quick-copy">
-       <strong>${savedName}</strong>
-       <small>本机已登录过的账号</small>
+       <strong>${escape(acc.name || 'Dev')}</strong>
+       <small>${escape(acc.meta || '本机已登录过的账号')}</small>
       </div>
-      <button type="button" class="onboarding-quick-go" data-quick-login="saved">一键登录</button>
-     </div>` : ''}
+      <button type="button" class="onboarding-quick-go" data-saved-login="${escape(acc.id || '')}">一键登录</button>
+     </div>`).join('')}</div>` : ''}
      <div class="onboarding-oauth-stack">
-      <button type="button" class="onboarding-oauth-btn is-apple" data-quick-login="apple">
+      <button type="button" class="onboarding-oauth-btn is-apple" data-oauth-login="apple">
        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.7 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.5-2.6-1.7-3.1-1.7-1.3-.1-2.6.8-3.2.8-.7 0-1.7-.8-2.8-.8-1.4 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.7.7 2.8.7 1.2 0 1.9-1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.5-.1 0-2.4-.9-2.4-3.2zM14.5 6.3c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.5-1.2z"/></svg>
        <span>使用 Apple 快捷登录</span>
       </button>
-      <button type="button" class="onboarding-oauth-btn" data-quick-login="google">
+      <button type="button" class="onboarding-oauth-btn" data-oauth-login="google">
        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4c-.2 1.2-1 2.3-2 3v2.5h3.3c1.9-1.8 2.9-4.4 2.9-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.5l-3.3-2.5c-.9.6-2.1 1-3.4 1-2.6 0-4.9-1.8-5.7-4.2H2.9v2.6C4.6 19.7 8 22 12 22z"/><path fill="#FBBC05" d="M6.3 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H2.9C2.2 9 1.8 10.5 1.8 12s.4 3 1.1 4.4l3.4-2.6z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9C17 3 14.7 2 12 2 8 2 4.6 4.3 2.9 7.6l3.4 2.6C7.1 7.8 9.4 6 12 6z"/></svg>
        <span>使用 Google 快捷登录</span>
       </button>
-      <button type="button" class="onboarding-oauth-btn" data-toggle-pwd-login aria-expanded="${passwordLoginOpen}">
+      <button type="button" class="onboarding-oauth-btn" data-login-view="otp">
        ${icon('profile')}
-       <span>${passwordLoginOpen ? '收起邮箱 / 手机号登录' : '使用邮箱或手机号登录'}</span>
+       <span>使用手机号 / 邮箱登录</span>
       </button>
      </div>
-     ${passwordLoginOpen ? `<form class="onboarding-login-form" id="onboarding-login-form" novalidate>
-      <label class="onboarding-field">邮箱或手机号
-       <input type="text" name="account" autocomplete="username" placeholder="请输入邮箱或手机号" required>
-      </label>
-      <label class="onboarding-field">密码
-       <input type="password" name="password" autocomplete="current-password" placeholder="请输入密码" required>
-      </label>
-      <p class="onboarding-error" id="onboarding-login-error" role="alert" hidden></p>
-      <button type="submit" class="btn primary">登录</button>
-     </form>` : ''}
-     <button type="button" class="onboarding-sheet-register-link" data-sheet-register>还没有账号？<strong>立即创建</strong></button>
+     <div class="onboarding-sheet-links">
+      <button type="button" class="onboarding-sheet-register-link" data-sheet-register>还没有账号？<strong>立即创建</strong></button>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="onboarding-sheet-help-link" data-login-view="help">无法登录？</button>
+     </div>
+     ${legalFooter}
     </div>
    </div>`;
   }
@@ -7051,7 +7243,10 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
  }
 
  function go(next) {
+  clearTimers();
   activeSheet = null;
+  sheetReturnTo = null;
+  loginView = 'main';
   step = next;
   render();
  }
@@ -7059,45 +7254,235 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
  function bindWelcome(view) {
   view.querySelector('[data-onboarding-start]').onclick = () => go(1);
   const login = view.querySelector('[data-onboarding-login]');
-  if (login) login.onclick = () => { activeSheet = 'login'; render(); };
+  if (login) login.onclick = () => { activeSheet = 'login'; sheetReturnTo = null; loginView = 'main'; loginDraft.notice = ''; render(); };
   const exit = view.querySelector('[data-onboarding-exit]');
-  if (exit) exit.onclick = onExit;
+  if (exit) exit.onclick = () => { clearTimers(); onExit?.(); };
   view.querySelectorAll('[data-onboarding-legal]').forEach(btn => {
-   btn.onclick = () => { activeSheet = btn.dataset.onboardingLegal; render(); };
+   btn.onclick = () => {
+    sheetReturnTo = activeSheet === 'login' ? 'login' : null;
+    activeSheet = btn.dataset.onboardingLegal;
+    render();
+   };
   });
   view.querySelectorAll('[data-sheet-close]').forEach(el => {
    el.onclick = event => {
     if (el.classList.contains('onboarding-sheet-backdrop') && event.target !== el) return;
-    activeSheet = null;
+    if (sheetReturnTo && activeSheet !== 'login') {
+     activeSheet = sheetReturnTo;
+     sheetReturnTo = null;
+    } else {
+     clearTimers();
+     activeSheet = null;
+     sheetReturnTo = null;
+     loginView = 'main';
+     loginDraft.notice = '';
+     loginDraft.helpCopied = false;
+    }
     render();
    };
   });
   const switchReg = view.querySelector('[data-sheet-register]');
-  if (switchReg) switchReg.onclick = () => { passwordLoginOpen = false; go(1); };
-  const togglePwd = view.querySelector('[data-toggle-pwd-login]');
-  if (togglePwd) togglePwd.onclick = () => { passwordLoginOpen = !passwordLoginOpen; render(); };
-  view.querySelectorAll('[data-quick-login]').forEach(btn => {
+  if (switchReg) switchReg.onclick = () => go(1);
+  const syncActiveDraft = () => {
+   const otpForm = view.querySelector('#onboarding-otp-form');
+   if (otpForm) {
+    loginDraft.region = otpForm.elements.region.value;
+    loginDraft.phone = otpForm.elements.phone.value;
+    loginDraft.otp = otpForm.elements.otp.value;
+   }
+   const pwdForm = view.querySelector('#onboarding-login-form');
+   if (pwdForm) {
+    loginDraft.account = pwdForm.elements.account.value;
+    loginDraft.password = pwdForm.elements.password.value;
+   }
+   const forgotForm = view.querySelector('#onboarding-forgot-form');
+   if (forgotForm) {
+    loginDraft.forgotAccount = forgotForm.elements.forgotAccount.value;
+    loginDraft.forgotOtp = forgotForm.elements.forgotOtp.value;
+    loginDraft.forgotNewPwd = forgotForm.elements.forgotNewPwd.value;
+   }
+  };
+  view.querySelectorAll('[data-login-view]').forEach(btn => {
    btn.onclick = () => {
-    activeSheet = null;
-    passwordLoginOpen = false;
-    if (returning && typeof onExit === 'function') onExit();
-    else onComplete({age: 28, ...profile, name: savedAccountName || 'Dev'});
+    syncActiveDraft();
+    const nextView = btn.dataset.loginView;
+    if (nextView === 'forgot' && !loginDraft.forgotAccount && loginDraft.account) {
+     loginDraft.forgotAccount = loginDraft.account;
+    }
+    if (nextView !== 'password') loginDraft.notice = '';
+    if (nextView !== 'help') loginDraft.helpCopied = false;
+    loginView = nextView;
+    render();
    };
   });
+  view.querySelectorAll('[data-saved-login]').forEach(btn => {
+   btn.onclick = () => finishLogin({provider: 'saved', accountId: btn.dataset.savedLogin || ''});
+  });
+  view.querySelectorAll('[data-oauth-login]').forEach(btn => {
+   btn.onclick = () => finishLogin({provider: btn.dataset.oauthLogin});
+  });
+  const copyBtn = view.querySelector('[data-copy-support]');
+  if (copyBtn) {
+   copyBtn.onclick = () => {
+    try { navigator.clipboard?.writeText('support@kinapp.com'); } catch {}
+    loginDraft.helpCopied = true;
+    render();
+   };
+  }
+  const togglePwd = view.querySelector('[data-toggle-pwd]');
+  if (togglePwd) {
+   togglePwd.onclick = () => { syncActiveDraft(); loginDraft.showPwd = !loginDraft.showPwd; render(); };
+  }
+  const toggleForgotPwd = view.querySelector('[data-toggle-forgot-pwd]');
+  if (toggleForgotPwd) {
+   toggleForgotPwd.onclick = () => { syncActiveDraft(); loginDraft.showForgotPwd = !loginDraft.showForgotPwd; render(); };
+  }
+  const otpForm = view.querySelector('#onboarding-otp-form');
+  if (otpForm) {
+   const phoneInput = otpForm.elements.phone;
+   const otpInput = otpForm.elements.otp;
+   const err = otpForm.querySelector('#onboarding-login-error');
+   phoneInput.oninput = () => { phoneInput.value = phoneInput.value.replace(/[^\d\s-]/g, ''); loginDraft.phone = phoneInput.value; err.hidden = true; };
+   otpInput.oninput = () => { otpInput.value = otpInput.value.replace(/[^0-9]/g, ''); loginDraft.otp = otpInput.value; err.hidden = true; };
+   const sendBtn = otpForm.querySelector('[data-send-otp]');
+   if (sendBtn) {
+    sendBtn.onclick = () => {
+     syncActiveDraft();
+     if (!isValidPhone(loginDraft.region, loginDraft.phone)) {
+      err.hidden = false;
+      err.textContent = loginDraft.region === '+86' ? '请输入有效的 11 位中国大陆手机号。' : '请输入有效的手机号码（7–15 位数字）。';
+      phoneInput.focus();
+      return;
+     }
+     err.hidden = true;
+     const cleanPhone = loginDraft.phone.replace(/[\s-]/g, '');
+     loginDraft.otpSentTo = `${loginDraft.region} ${maskIdentifier(cleanPhone)}`;
+     startCountdown('otp');
+     render();
+     container.querySelector('#onboarding-otp-form [name="otp"]')?.focus();
+    };
+   }
+   otpForm.onsubmit = event => {
+    event.preventDefault();
+    syncActiveDraft();
+    if (!isValidPhone(loginDraft.region, loginDraft.phone)) {
+     err.hidden = false;
+     err.textContent = loginDraft.region === '+86' ? '请输入有效的 11 位中国大陆手机号。' : '请输入有效的手机号码（7–15 位数字）。';
+     phoneInput.focus();
+     return;
+    }
+    if (!loginDraft.otpSentTo) {
+     err.hidden = false;
+     err.textContent = '请先点击「获取验证码」。';
+     return;
+    }
+    if (!/^\d{6}$/.test(loginDraft.otp)) {
+     err.hidden = false;
+     err.textContent = '请输入 6 位数字验证码。';
+     otpInput.focus();
+     return;
+    }
+    err.hidden = true;
+    const cleanPhone = loginDraft.phone.replace(/[\s-]/g, '');
+    finishLogin({
+     provider: 'phone',
+     identifier: `${loginDraft.region}${cleanPhone}`,
+     displayName: `用户 ${cleanPhone.slice(-4)}`
+    });
+   };
+  }
   const loginForm = view.querySelector('#onboarding-login-form');
   if (loginForm) {
+   const accInput = loginForm.elements.account;
+   const pwdInput = loginForm.elements.password;
+   const err = loginForm.querySelector('#onboarding-login-error');
+   accInput.oninput = () => { loginDraft.account = accInput.value; err.hidden = true; };
+   pwdInput.oninput = () => { loginDraft.password = pwdInput.value; err.hidden = true; };
    loginForm.onsubmit = event => {
     event.preventDefault();
-    const account = loginForm.elements.account.value.trim();
-    const password = loginForm.elements.password.value;
-    const err = loginForm.querySelector('#onboarding-login-error');
-    if (!account) { err.hidden = false; err.textContent = '请输入邮箱或手机号。'; loginForm.elements.account.focus(); return; }
-    if (password.length < 6) { err.hidden = false; err.textContent = '请输入至少 6 位密码。'; loginForm.elements.password.focus(); return; }
+    syncActiveDraft();
+    const account = loginDraft.account.trim();
+    const password = loginDraft.password;
+    if (!isValidAccount(account)) {
+     err.hidden = false;
+     err.textContent = '请输入有效的邮箱地址或手机号。';
+     accInput.focus();
+     return;
+    }
+    if (password.length < 6) {
+     err.hidden = false;
+     err.textContent = '请输入至少 6 位密码。';
+     pwdInput.focus();
+     return;
+    }
     err.hidden = true;
-    activeSheet = null;
-    passwordLoginOpen = false;
-    if (returning && typeof onExit === 'function') onExit();
-    else onComplete({age: 28, ...profile, name: account.split('@')[0].slice(0, 24) || 'Dev'});
+    const displayName = account.includes('@')
+     ? account.split('@')[0].slice(0, 24)
+     : `用户 ${account.replace(/\D/g, '').slice(-4) || 'Kin'}`;
+    finishLogin({provider: 'password', identifier: account, displayName});
+   };
+  }
+  const forgotForm = view.querySelector('#onboarding-forgot-form');
+  if (forgotForm) {
+   const accInput = forgotForm.elements.forgotAccount;
+   const otpInput = forgotForm.elements.forgotOtp;
+   const pwdInput = forgotForm.elements.forgotNewPwd;
+   const err = forgotForm.querySelector('#onboarding-login-error');
+   accInput.oninput = () => { loginDraft.forgotAccount = accInput.value; err.hidden = true; };
+   otpInput.oninput = () => { otpInput.value = otpInput.value.replace(/[^0-9]/g, ''); loginDraft.forgotOtp = otpInput.value; err.hidden = true; };
+   pwdInput.oninput = () => { loginDraft.forgotNewPwd = pwdInput.value; err.hidden = true; };
+   const sendBtn = forgotForm.querySelector('[data-send-forgot-otp]');
+   if (sendBtn) {
+    sendBtn.onclick = () => {
+     syncActiveDraft();
+     if (!isValidAccount(loginDraft.forgotAccount)) {
+      err.hidden = false;
+      err.textContent = '请输入有效的手机号或邮箱地址。';
+      accInput.focus();
+      return;
+     }
+     err.hidden = true;
+     loginDraft.forgotSentTo = maskIdentifier(loginDraft.forgotAccount.trim());
+     startCountdown('forgot');
+     render();
+     container.querySelector('#onboarding-forgot-form [name="forgotOtp"]')?.focus();
+    };
+   }
+   forgotForm.onsubmit = event => {
+    event.preventDefault();
+    syncActiveDraft();
+    if (!isValidAccount(loginDraft.forgotAccount)) {
+     err.hidden = false;
+     err.textContent = '请输入有效的手机号或邮箱地址。';
+     accInput.focus();
+     return;
+    }
+    if (!loginDraft.forgotSentTo) {
+     err.hidden = false;
+     err.textContent = '请先获取验证码完成身份验证。';
+     return;
+    }
+    if (!/^\d{6}$/.test(loginDraft.forgotOtp)) {
+     err.hidden = false;
+     err.textContent = '请输入 6 位数字验证码。';
+     otpInput.focus();
+     return;
+    }
+    if (loginDraft.forgotNewPwd.length < 6) {
+     err.hidden = false;
+     err.textContent = '新密码长度需至少为 6 位。';
+     pwdInput.focus();
+     return;
+    }
+    err.hidden = true;
+    loginDraft.account = loginDraft.forgotAccount.trim();
+    loginDraft.password = '';
+    loginDraft.forgotOtp = '';
+    loginDraft.forgotNewPwd = '';
+    loginDraft.forgotSentTo = '';
+    loginDraft.notice = '密码已重置，请使用新密码登录';
+    loginView = 'password';
+    render();
    };
   }
  }
