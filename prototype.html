@@ -644,36 +644,87 @@ body.reduce-motion .discover-modes::before { transition: none; }
 .nearby-locate-inline .icon { width: 13px; height: 13px; }
 .nearby-locate-inline:disabled { opacity: 0.6; cursor: default; }
 .nearby-loc-sheet { display: grid; gap: 16px; }
-.nearby-loc-status { display: grid; gap: 10px; }
-.nearby-loc-badge {
-  display: flex; align-items: center; gap: 8px; padding: 11px 13px;
-  border: 1px solid var(--brand-border); border-radius: 14px; background: var(--soft);
-  color: var(--plum); font-size: 13px; font-weight: 550; line-height: 1.45;
+.nearby-loc-hero {
+  display: flex; align-items: center; gap: 12px; padding: 13px 14px;
+  border: 1px solid var(--brand-border); border-radius: 18px;
+  background: linear-gradient(145deg, #f6f2fb 0%, #faf8fd 100%);
 }
-.nearby-loc-badge .icon { width: 16px; height: 16px; flex: none; }
-.nearby-loc-error { margin: 0; color: #a12e4d; font-size: 12.5px; line-height: 1.5; }
-.nearby-loc-status .btn.primary { width: 100%; margin-top: 0; }
+.nearby-loc-icon {
+  display: grid; place-items: center; flex: none; width: 40px; height: 40px;
+  border: 1px solid var(--brand-border); border-radius: 12px;
+  background: #fff; color: var(--plum);
+}
+.nearby-loc-icon.is-gps {
+  border-color: #bbf7d0; background: #e8f7ee; color: #15803d;
+}
+.nearby-loc-icon .icon { width: 18px; height: 18px; }
+.nearby-loc-copy { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.nearby-loc-copy strong {
+  color: var(--ink); font-size: 15.5px; font-weight: 700; line-height: 1.25;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nearby-loc-copy small {
+  color: var(--muted); font-size: 12px; line-height: 1.35;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nearby-loc-copy .is-gps { color: #15803d; font-weight: 600; }
+.nearby-loc-gps-btn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: var(--plum); color: #fff; font-size: 12.5px; font-weight: 650;
+  white-space: nowrap; box-shadow: 0 4px 12px rgba(59, 48, 73, 0.2);
+}
+.nearby-loc-gps-btn:disabled { opacity: 0.6; cursor: default; }
+.nearby-loc-error {
+  margin: -6px 0 0; padding: 9px 12px; border-radius: 12px;
+  background: #fdf1f4; color: #a12e4d; font-size: 12.5px; line-height: 1.45;
+}
 .nearby-loc-section { display: grid; gap: 10px; }
-.nearby-loc-label { margin: 0; color: var(--muted); font-size: 12.5px; font-weight: 600; }
-.nearby-city-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.nearby-city-chip {
-  padding: 7px 13px; border: 1px solid var(--brand-border); border-radius: 999px;
-  background: #fff; color: var(--ink); font-size: 13px; font-weight: 550;
+.nearby-loc-label { margin: 0; color: var(--muted); font-size: 12.5px; font-weight: 650; }
+.nearby-city-form {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 4px 4px 12px; border: 1px solid var(--brand-border); border-radius: 14px;
+  background: #faf8fd; transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
-.nearby-city-chip[aria-pressed="true"] { border-color: var(--plum); background: var(--plum); color: #fff; }
-.nearby-city-form { display: flex; gap: 8px; }
+.nearby-city-form:focus-within {
+  border-color: var(--plum); background: #fff; box-shadow: 0 0 0 3px rgba(59, 48, 73, 0.1);
+}
+.nearby-city-form .icon { width: 16px; height: 16px; flex: none; color: var(--muted); }
 .nearby-city-form input {
-  flex: 1; min-width: 0; min-height: 42px; padding: 8px 12px;
-  border: 1px solid var(--brand-border); border-radius: 12px; background: #faf8fd;
-  color: var(--ink); font: inherit; font-size: 14px;
+  flex: 1; min-width: 0; min-height: 36px; padding: 4px 0; border: 0; background: transparent;
+  color: var(--ink); font: inherit; font-size: 14px; outline: none; box-shadow: none;
 }
-.nearby-city-form .btn { flex: none; min-height: 42px; padding: 0 16px; border-radius: 12px; background: var(--soft); color: var(--plum); }
+.nearby-city-form input::placeholder { color: #9c91ab; }
+.nearby-city-submit {
+  flex: none; min-height: 34px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: var(--plum); color: #fff; font-size: 12.5px; font-weight: 650;
+}
+.nearby-city-chips {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.nearby-city-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 38px; padding: 6px 8px; border: 1px solid var(--brand-border); border-radius: 12px;
+  background: #fff; color: var(--ink); font-size: 13px; font-weight: 550;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.nearby-city-chip:hover { background: var(--soft); }
+.nearby-city-chip[aria-pressed="true"] {
+  border-color: var(--plum); background: var(--plum); color: #fff; font-weight: 650;
+}
 .nearby-loc-visible {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding-top: 12px; border-top: 1px solid var(--line);
+  display: flex; align-items: center; gap: 11px; padding: 13px 14px;
+  border: 1px solid var(--brand-border); border-radius: 16px; background: var(--paper);
 }
+.nearby-visible-icon {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
+  border-radius: 11px; background: var(--soft); color: var(--plum);
+}
+.nearby-visible-icon .icon { width: 17px; height: 17px; }
+.nearby-visible-copy { min-width: 0; flex: 1; }
 .nearby-loc-visible strong { display: block; color: var(--ink); font-size: 14px; font-weight: 650; }
-.nearby-loc-visible p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.nearby-loc-visible p { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .nearby-switch {
   position: relative; flex: none; width: 42px; height: 24px; padding: 0; border: 0;
   border-radius: 999px; background: #dcd4e6; transition: background-color 0.18s ease;
@@ -4478,10 +4529,54 @@ body.reduce-motion .portrait-cover-photo img { transform: none !important; trans
   background: #7c5fa8;
   color: #fff;
 }
-:root[data-theme="dark"] .nearby-loc-status,
-:root[data-theme="dark"] .nearby-loc-visible,
+:root[data-theme="dark"] .nearby-loc-hero {
+  background: linear-gradient(145deg, #251f34 0%, #1d1828 100%);
+  border-color: var(--brand-border);
+}
+:root[data-theme="dark"] .nearby-loc-icon {
+  background: #16131d;
+  border-color: var(--brand-border);
+  color: #d6c8ee;
+}
+:root[data-theme="dark"] .nearby-loc-icon.is-gps {
+  background: rgba(74, 222, 128, 0.14);
+  border-color: rgba(74, 222, 128, 0.3);
+  color: #4ade80;
+}
+:root[data-theme="dark"] .nearby-loc-copy .is-gps { color: #4ade80; }
+:root[data-theme="dark"] .nearby-loc-gps-btn,
+:root[data-theme="dark"] .nearby-city-submit {
+  background: #7c5fa8;
+  color: #fff;
+}
+:root[data-theme="dark"] .nearby-loc-error {
+  background: rgba(248, 113, 113, 0.14);
+  color: #fca5a5;
+}
+:root[data-theme="dark"] .nearby-city-form {
+  background: #1a1524;
+  border-color: var(--brand-border);
+}
+:root[data-theme="dark"] .nearby-city-form:focus-within {
+  background: #161220;
+  border-color: #9d7ed0;
+  box-shadow: 0 0 0 3px rgba(157, 126, 208, 0.22);
+}
+:root[data-theme="dark"] .nearby-city-form input {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+:root[data-theme="dark"] .nearby-loc-visible {
+  background: #1e1928;
+  border-color: var(--brand-border);
+}
+:root[data-theme="dark"] .nearby-visible-icon {
+  background: #2b233a;
+  color: #d6c8ee;
+}
 :root[data-theme="dark"] .nearby-city-chip {
-  background: var(--soft);
+  background: #1e1928;
   border-color: var(--brand-border);
   color: var(--ink);
 }
@@ -4489,6 +4584,35 @@ body.reduce-motion .portrait-cover-photo img { transform: none !important; trans
   background: #7c5fa8;
   border-color: #7c5fa8;
   color: #fff;
+}
+
+/* Prominent First-Fold Photo Verification Badge */
+.photo-verified-badge {
+  position: absolute; top: 12px; left: 12px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 28px; padding: 4px 10px 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 999px;
+  background: rgba(24, 17, 36, 0.58); color: #fff;
+  font-size: 11.5px; font-weight: 650; line-height: 1.2; letter-spacing: 0.01em;
+  box-shadow: 0 4px 14px rgba(18, 12, 28, 0.24);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2);
+  transition: transform 0.14s ease, background-color 0.15s ease;
+}
+.photo-verified-badge:active { transform: scale(0.96); background: rgba(24, 17, 36, 0.74); }
+.photo-verified-badge .icon { width: 14px; height: 14px; color: #7bf0b2; stroke-width: 2.1; flex: none; }
+.detail-hero-name { flex-wrap: wrap; }
+.detail-verified-inline {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px 3px 7px; border-radius: 999px;
+  border: 1px solid rgba(123, 240, 178, 0.36);
+  background: rgba(20, 48, 36, 0.62); color: #e9fff2;
+  font-size: 11px; font-weight: 650; line-height: 1.25; white-space: nowrap;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.detail-verified-inline .icon { width: 13px; height: 13px; color: #7bf0b2; stroke-width: 2.1; flex: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .photo-verified-badge { background: rgba(24, 17, 36, 0.88); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .detail-verified-inline { background: rgba(20, 48, 36, 0.9); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 .onboarding {
@@ -5922,6 +6046,13 @@ const DICT = {
   '性癖': { 'zh-TW': '偏好', en: 'Kinks', es: 'Preferencias', ja: '好み', ko: '취향' },
   '照片验证': { 'zh-TW': '照片驗證', en: 'Photo check', es: 'Verificación', ja: '写真確認', ko: '사진 인증' },
   '照片一致性已验证': { 'zh-TW': '照片一致性已驗證', en: 'Photo verified', es: 'Foto verificada', ja: '写真確認済み', ko: '사진 인증 완료' },
+  '已通过照片一致性验证，不代表法定身份核验或安全保证。': {
+    'zh-TW': '已通過照片一致性驗證，不代表法定身分核驗或安全保證。',
+    en: 'Photo consistency verified. Does not constitute legal ID verification.',
+    es: 'Foto verificada. No sustituye la verificación oficial de identidad.',
+    ja: '写真の一致性を確認済みです（公的本人確認ではありません）。',
+    ko: '사진 일치 인증이 완료되었습니다(법적 신원 확인은 아닙니다).'
+  },
   '跳过': { 'zh-TW': '跳過', en: 'Skip', es: 'Pasar', ja: 'スキップ', ko: '패스' },
   '年龄': { 'zh-TW': '年齡', en: 'Age', es: 'Edad', ja: '年齢', ko: '나이' },
   '身高': { 'zh-TW': '身高', en: 'Height', es: 'Altura', ja: '身長', ko: '키' },
@@ -7940,6 +8071,7 @@ function featuredDeck(){
    <button class="featured-portrait" data-action="curated-detail" data-id="${p.id}" aria-label="查看 ${p.name} 的完整资料">
     <img src="${p.photo}" alt="" draggable="false">
    </button>
+   <button type="button" class="photo-verified-badge" data-action="photo-verified-info" aria-label="照片一致性已验证">${icon('shield')}<span>照片一致性已验证</span></button>
    <div class="preference-card"><button class="prompt-detail" data-action="curated-detail" data-id="${p.id}">
     <span class="featured-name">${escape(p.name)}<small>${p.age}</small></span>
     <span class="featured-city">${escape(p.city)}</span>
@@ -7975,7 +8107,7 @@ function renderDiscovery(main){
 }
 const nearbyDemoActivity=[0,12,60,0,180,0,1440,45,120,0];
 const nearbyDemoDistances=[350,800,1200,1800,2600,3400,4200,5100,6300,7800];
-const nearbyPresetCities=['San Francisco','上海','北京','深圳','杭州','成都','香港','东京'];
+const nearbyPresetCities=['San Francisco','上海','北京','深圳','广州','杭州','成都','香港','东京'];
 let nearbyFilter='all', nearbyLocating=false, nearbyGeoError='';
 function personOnline(id){
  const idx=Number(id)-1;
@@ -8012,27 +8144,34 @@ function openNearbyLocationSheet(){
  const loc=state.nearbyLocation;
  const currentCity=nearbyDisplayCity();
  const visible=state.nearbyVisible!==false;
- const statusText=loc?.mode==='gps'
-  ? `已通过定位更新（${loc.lat.toFixed(3)}, ${loc.lng.toFixed(3)}）`
+ const isGps=loc?.mode==='gps';
+ const subText=isGps
+  ? `<span class="is-gps">● 实时定位</span> · ${loc.lat.toFixed(2)}, ${loc.lng.toFixed(2)}`
   : loc?.mode==='manual'
-   ? `当前手动定位城市：${escape(loc.city)}`
-   : `当前使用资料城市：${escape(currentCity)}`;
+   ? '已手动切换城市'
+   : (currentCity==='同城附近'?'未设置资料城市，可开启实时定位':'来自个人资料城市');
  openSheet('位置与附近可见',`<div class="nearby-loc-sheet">
-  <div class="nearby-loc-status">
-   <span class="nearby-loc-badge">${icon('location')}<span>${statusText}</span></span>
-   ${nearbyGeoError?`<p class="nearby-loc-error" role="alert">${escape(nearbyGeoError)}</p>`:''}
-   <button type="button" class="btn primary" data-action="request-geolocation" ${nearbyLocating?'disabled':''}>${icon('location')}<span>${nearbyLocating?'正在获取当前位置…':'获取我的实时位置'}</span></button>
+  <div class="nearby-loc-hero">
+   <span class="nearby-loc-icon${isGps?' is-gps':''}">${icon('location')}</span>
+   <div class="nearby-loc-copy">
+    <strong>${escape(currentCity)}</strong>
+    <small>${subText}</small>
+   </div>
+   <button type="button" class="nearby-loc-gps-btn" data-action="request-geolocation" ${nearbyLocating?'disabled':''}>${nearbyLocating?'定位中…':(isGps?'重新定位':'实时定位')}</button>
   </div>
+  ${nearbyGeoError?`<p class="nearby-loc-error" role="alert">${escape(nearbyGeoError)}</p>`:''}
   <div class="nearby-loc-section">
-   <p class="nearby-loc-label">或手动选择城市</p>
-   <div class="nearby-city-chips">${nearbyPresetCities.map(c=>`<button type="button" class="nearby-city-chip" data-action="set-nearby-city" data-id="${escape(c)}" aria-pressed="${currentCity.toLowerCase()===c.toLowerCase()}">${escape(c)}</button>`).join('')}</div>
+   <p class="nearby-loc-label">切换城市</p>
    <form class="nearby-city-form" id="nearby-city-form">
-    <input type="text" name="city" maxlength="40" placeholder="输入其他城市名称" value="${escape(loc?.city||'')}">
-    <button type="submit" class="btn">切换</button>
+    ${icon('search')}
+    <input type="text" name="city" maxlength="40" placeholder="输入其他城市名称" value="${escape(loc?.mode==='manual'?loc.city:'')}">
+    <button type="submit" class="nearby-city-submit">切换</button>
    </form>
+   <div class="nearby-city-chips">${nearbyPresetCities.map(c=>`<button type="button" class="nearby-city-chip" data-action="set-nearby-city" data-id="${escape(c)}" aria-pressed="${currentCity.toLowerCase()===c.toLowerCase()}">${escape(c)}</button>`).join('')}</div>
   </div>
   <div class="nearby-loc-visible">
-   <div><strong>在「附近」展示我</strong><p>${visible?'附近的人可以看到你的距离与在线状态':'已隐藏，你与附近的人互不可见'}</p></div>
+   <span class="nearby-visible-icon">${icon('eye')}</span>
+   <div class="nearby-visible-copy"><strong>在「附近」展示我</strong><p>${visible?'附近的人可以看到你的距离与在线状态':'已隐藏，你与附近的人互不可见'}</p></div>
    <button type="button" role="switch" aria-checked="${visible}" class="nearby-switch" data-action="toggle-nearby-visible" aria-label="切换附近可见"></button>
   </div>
  </div>`,'nearby-location-sheet');
@@ -8125,7 +8264,7 @@ function recommendationPanel(p){
  const answers=['找一家陌生的咖啡店，各自挑一本书，坐到午后。','约在小影院门口，看完电影沿路交换最喜欢的镜头。','一起逛菜市场，每人挑一样食材，回家拼一道菜。','挑一条轻松的步道，带上野餐垫，累了就停下来。'];
  const shared=fit(p).shared[0],moments=profileMoments(p);
  const canUndo=state.history.at(-1)?.type==='skip';
- const specRows=[...measurementRows(p),['约会期待',p.intent],['相处节奏',p.rhythm],['我的性格',p.trait],['性癖',knownKinks(p.kinks).join('、')],['照片验证','照片一致性已验证']].filter(([,value])=>value).map(([k,v])=>({k,v,wide:k==='性癖'||k==='照片验证'||String(v).length>10}));
+ const specRows=[...measurementRows(p),['约会期待',p.intent],['相处节奏',p.rhythm],['我的性格',p.trait],['性癖',knownKinks(p.kinks).join('、')]].filter(([,value])=>value).map(([k,v])=>({k,v,wide:k==='性癖'||String(v).length>10}));
  for(let i=0,run=0;i<specRows.length;i++){
   if(specRows[i].wide){if(run%2===1)specRows[i-1].wide=true;run=0}
   else run++;
@@ -8140,7 +8279,7 @@ function recommendationPanel(p){
       <button class="undo-action" data-action="undo" aria-label="${state.undoUsed?'花费 10 积分撤销上次跳过':'免费撤销上次跳过（新用户 1 次）'}" ${canUndo?'':'disabled'}>${icon('undo')}</button>
       <button class="more-action" data-action="profile-options" data-id="${p.id}" aria-label="更多推荐操作" aria-haspopup="dialog">${icon('more')}</button></div>
      </div>
-     <figure class="feed-image portrait-cover-photo"><img src="${p.photo}" alt="${p.name} 的肖像" draggable="false" data-route-image>${photoButton(p,0,'肖像')}</figure>
+     <figure class="feed-image portrait-cover-photo"><img src="${p.photo}" alt="${p.name} 的肖像" draggable="false" data-route-image><button type="button" class="photo-verified-badge" data-action="photo-verified-info" aria-label="照片一致性已验证">${icon('shield')}<span>照片一致性已验证</span></button>${photoButton(p,0,'肖像')}</figure>
     </div>
     <div class="story-sequence">
      <section class="answer-panel"><h3>我的理想周末</h3><p>${answers[(p.id-1)%answers.length]}</p></section>
@@ -8505,9 +8644,8 @@ function openDiscoveryPreview(draft,{fromEditor=false,scroll=0}={}){
   ['相处节奏',draft.rhythm],
   ['我的性格',draft.trait],
   ['关系形式',draft.relationship],
-  ['性癖',kinks.join('、')],
-  ['照片验证','照片一致性已验证']
- ].filter(([,value])=>value).map(([k,v])=>({k,v,wide:k==='性癖'||k==='照片验证'||String(v).length>10}));
+  ['性癖',kinks.join('、')]
+ ].filter(([,value])=>value).map(([k,v])=>({k,v,wide:k==='性癖'||String(v).length>10}));
  for(let i=0,run=0;i<tableRows.length;i++){
   if(tableRows[i].wide){if(run%2===1)tableRows[i-1].wide=true;run=0}
   else run++;
@@ -8530,6 +8668,7 @@ function openDiscoveryPreview(draft,{fromEditor=false,scroll=0}={}){
     <button type="button" class="preview-photo-trigger" data-public-photo aria-label="查看主照片" aria-haspopup="dialog">
      <img src="${portrait.src}" alt="${portrait.label}">
     </button>
+    <button type="button" class="photo-verified-badge" data-action="photo-verified-info" aria-label="照片一致性已验证">${icon('shield')}<span>照片一致性已验证</span></button>
     <span class="floating-action photo-super-heart preview-heart-badge" aria-hidden="true">${icon('paired')}</span>
     <span class="floating-action photo-heart preview-heart-badge" aria-hidden="true">${icon('heart')}</span>
    </figure>
@@ -8823,8 +8962,7 @@ function detail(id){
   ['相处节奏',p.rhythm],
   ['性格',p.trait],
   ['关系形式',p.relationship],
-  ['性癖',knownKinks(p.kinks).join('、')],
-  ['照片验证','照片一致性已验证']
+  ['性癖',knownKinks(p.kinks).join('、')]
  ].filter(([,value])=>value);
  const moments=profileMoments(p);
  let footerBar;
@@ -8848,11 +8986,12 @@ function detail(id){
    ${nearbyRow?`<div class="detail-hero-top">
     <span class="detail-hero-pill">${icon('location')}<span>${distLabel}</span></span>
     <span class="detail-hero-pill${nearbyRow.minutes===0?' is-online':''}">${activeLabel}</span>
-   </div>`:''}
+   </div>`:`<button type="button" class="photo-verified-badge" data-action="photo-verified-info" aria-label="照片一致性已验证">${icon('shield')}<span>照片一致性已验证</span></button>`}
    <figcaption class="detail-hero-caption">
     <div class="detail-hero-name">
      <h2>${escape(p.name)}<span>, ${p.age}</span></h2>
      ${positions.includes(p.position)?`<span class="detail-hero-pos">${escape(p.position)}</span>`:''}
+     ${nearbyRow?`<button type="button" class="detail-verified-inline" data-action="photo-verified-info" aria-label="照片一致性已验证">${icon('shield')}<span>照片一致性已验证</span></button>`:''}
     </div>
     <p class="detail-hero-meta">${escape([p.city,p.intent].filter(Boolean).join(' · '))}</p>
    </figcaption>
@@ -9676,9 +9815,13 @@ const actions={
    ['相处节奏',p.rhythm],
    ['性格',p.trait],
    ['关系形式',p.relationship],
-   ['性癖',knownKinks(p.kinks).join('、')],
-   ['照片验证','照片一致性已验证']
-  ].filter(([,value])=>value);
+   ['性癖',knownKinks(p.kinks).join('、')]
+  ].filter(([,value])=>value).map(([k,v])=>({k,v,wide:k==='性癖'||String(v).length>10}));
+  for(let i=0,run=0;i<tableRows.length;i++){
+   if(tableRows[i].wide){if(run%2===1)tableRows[i-1].wide=true;run=0}
+   else run++;
+   if(i===tableRows.length-1&&run%2===1)tableRows[i].wide=true;
+  }
   const isMatched=state.matched.includes(p.id);
   const footerBar=isMatched
    ?`<div class="detail-cta-pair"><button type="button" class="btn detail-like-btn" data-action="send-heart" data-id="${p.id}">${icon('paired')}<span>给他比心</span></button><button type="button" class="btn primary" data-action="chat" data-id="${p.id}">${icon('chat')}<span>继续聊天</span></button></div>`
@@ -9686,6 +9829,7 @@ const actions={
   openSheet('个人资料',`<article class="person-detail-flow">
    <figure class="detail-hero album-cover">
     <img src="${escape(p.photo)}" alt="${escape(p.name)} 的照片">
+    <button type="button" class="photo-verified-badge" data-action="photo-verified-info" aria-label="照片一致性已验证">${icon('shield')}<span>照片一致性已验证</span></button>
     ${featuredHeart(p,0)}
     <figcaption class="detail-hero-caption">
      <div class="detail-hero-name">
@@ -9753,7 +9897,7 @@ syncRoute();
   focus?.focus({preventScroll:true});
   toast(following?'已取消关注':'已回关');
  },
- close:closeSheet,'profile-detail':detail,like:()=>completeSwipe('like'),skip:()=>completeSwipe('skip'),
+ close:closeSheet,'profile-detail':detail,'photo-verified-info'(){toast('已通过照片一致性验证，不代表法定身份核验或安全保证。')},like:()=>completeSwipe('like'),skip:()=>completeSwipe('skip'),
  undo(){
   if(swipeBusy)return;
   const last=state.history.at(-1);
