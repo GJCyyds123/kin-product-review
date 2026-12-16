@@ -5922,7 +5922,14 @@ body.reduce-motion .portrait-cover-photo img { transform: none !important; trans
   color: #cbbfe0;
 }
 
-#sheet.person-detail-sheet .sheet-body { touch-action: pan-y pinch-zoom; }
+#sheet.person-detail-sheet {
+  -webkit-user-select: none;
+  user-select: none;
+}
+#sheet.person-detail-sheet :is(.sheet-body, .sheet-head, .detail-hero, .feed-image) {
+  touch-action: pan-y pinch-zoom;
+}
+#sheet.person-detail-sheet img { -webkit-user-drag: none; }
 </style>
 </head>
 <body>
@@ -10322,50 +10329,80 @@ function refreshProfileSettings(){
 }
 // Only the full-screen person detail uses swipe-to-dismiss. The dialog is reused.
 function bindDetailDismiss(dialog){
- let drag=null, motion=null;
- const reset=()=>{
+ let drag=null, motion=null, suppressClick=false;
+ const isDetail=()=>dialog.matches('.person-detail-sheet[open]');
+ function reset(){
+  const id=drag?.id;
   drag=null;
+  if(id!=null&&dialog.hasPointerCapture(id))dialog.releasePointerCapture(id);
   motion?.cancel();
   motion=null;
   dialog.style.removeProperty('translate');
- };
- dialog.addEventListener('close',reset);
- dialog.addEventListener('touchstart',e=>{
-  if(!dialog.matches('.person-detail-sheet[open]'))return;
-  if(e.touches.length!==1){reset();return}
-  if(motion||e.target.closest('button,a,input,textarea,select,.album-thumbs'))return;
-  const t=e.touches[0];
-  drag={x:t.clientX,y:t.clientY,time:e.timeStamp,width:dialog.clientWidth,active:false};
- },{passive:true});
- dialog.addEventListener('touchmove',e=>{
-  if(!drag)return;
-  const dx=drag.x-e.touches[0].clientX,dy=Math.abs(e.touches[0].clientY-drag.y);
-  if(!drag.active){
-   if(Math.max(Math.abs(dx),dy)<9)return;
-   if(dx<dy*1.3||!e.cancelable){drag=null;return}
-   drag.active=true;
-  }
-  if(e.cancelable)e.preventDefault();
-  dialog.style.translate=-Math.max(0,Math.min(dx,drag.width))+'px 0';
- },{passive:false});
- dialog.addEventListener('touchcancel',reset);
- dialog.addEventListener('touchend',e=>{
-  const d=drag;
-  drag=null;
-  if(!d?.active)return;
-  if(e.cancelable)e.preventDefault();
-  const dx=d.x-e.changedTouches[0].clientX;
-  const dismiss=dx>=Math.min(100,d.width*.23)||(dx>=40&&dx/(e.timeStamp-d.time)>=.55);
-  const finish=()=>{reset();if(dismiss)closeSheet()};
+ }
+ function settle(dismiss,exitDistance){
+  const finish=()=>{
+   reset();
+   if(dismiss&&isDetail())closeSheet();
+  };
   if(state.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
-  motion=dialog.animate([{translate:dialog.style.translate},{translate:dismiss?'-100% 0':'0px 0'}],
+  motion=dialog.animate([{translate:dialog.style.translate},{translate:dismiss?`-${exitDistance}px 0`:'0px 0'}],
    {duration:dismiss?190:150,easing:'cubic-bezier(.2,.75,.3,1)',fill:'forwards'});
   motion.onfinish=finish;
+ }
+ dialog.addEventListener('close',()=>{if(!dialog.open)reset()});
+ dialog.addEventListener('dragstart',e=>{if(isDetail())e.preventDefault()});
+ dialog.addEventListener('pointerdown',e=>{
+  suppressClick=Boolean(motion);
+  if(!isDetail()||motion)return;
+  if(!e.isPrimary){reset();return}
+  if(e.button!==0||e.target===dialog||e.target.closest('input,textarea,select,.album-thumbs'))return;
+  const bounds=dialog.getBoundingClientRect();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,width:bounds.width,exit:bounds.right,active:false};
+  // Keep the original tap target until a horizontal drag wins.
+  if(e.pointerType==='mouse'&&!e.target.closest('button,a'))e.target.setPointerCapture(e.pointerId);
+ });
+ dialog.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=drag.x-e.clientX,dy=Math.abs(e.clientY-drag.y);
+  if(!drag.active){
+   if(Math.max(Math.abs(dx),dy)<8)return;
+   suppressClick=true;
+   if(dx<=0||dy>=dx){drag=null;return}
+   if(dx<dy*1.2&&dx<18)return;
+   drag.active=true;
+   dialog.setPointerCapture(e.pointerId);
+  }
+  dialog.style.translate=-Math.max(0,Math.min(dx,drag.exit))+'px 0';
+ });
+ // Stop native swipe inertia from swallowing the next tap after dismissal.
+ dialog.addEventListener('touchmove',e=>{
+  if(drag?.active&&e.cancelable)e.preventDefault();
  },{passive:false});
+ dialog.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;
+  drag=null;
+  if(!d.active)return;
+  const dx=d.x-e.clientX,dy=Math.abs(e.clientY-d.y);
+  const flick=dx>=36&&dx>=.5*(e.timeStamp-d.time);
+  settle(dx>dy&&(dx>=Math.min(96,d.width*.2)||flick),d.exit);
+ });
+ dialog.addEventListener('pointercancel',e=>{if(e.pointerId===drag?.id)reset()});
+ dialog.addEventListener('lostpointercapture',e=>{
+  if(e.target===dialog&&e.pointerId===drag?.id)reset();
+ });
+ // A drag starting on a control must never also activate that control.
+ dialog.addEventListener('click',e=>{
+  if(suppressClick&&e.detail&&isDetail()){
+   e.preventDefault();
+   e.stopImmediatePropagation();
+   suppressClick=false;
+  }
+ },true);
  return reset;
 }
 const resetDetailDismiss=bindDetailDismiss(sheet);
-function closeSheet(){walletReturn=null;sheet.close();modalFocus?.isConnected&&modalFocus.focus()}
+function closeSheet(){walletReturn=null;sheet.close();modalFocus?.isConnected&&modalFocus.focus({preventScroll:true})}
 sheet.addEventListener('click',e=>{
  if(e.target!==sheet||sheet.classList.contains('first-discovery-sheet'))return;
  const r=sheet.getBoundingClientRect();
