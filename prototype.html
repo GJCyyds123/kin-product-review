@@ -10345,7 +10345,7 @@ function bindDetailDismiss(dialog){
    if(dismiss&&isDetail())closeSheet();
   };
   if(state.reduceMotion||matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
-  motion=dialog.animate([{translate:dialog.style.translate},{translate:dismiss?`-${exitDistance}px 0`:'0px 0'}],
+  motion=dialog.animate([{translate:dialog.style.translate},{translate:dismiss?`${exitDistance}px 0`:'0px 0'}],
    {duration:dismiss?190:150,easing:'cubic-bezier(.2,.75,.3,1)',fill:'forwards'});
   motion.onfinish=finish;
  }
@@ -10357,13 +10357,13 @@ function bindDetailDismiss(dialog){
   if(!e.isPrimary){reset();return}
   if(e.button!==0||e.target===dialog||e.target.closest('input,textarea,select,.album-thumbs'))return;
   const bounds=dialog.getBoundingClientRect();
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,width:bounds.width,exit:bounds.right,active:false};
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,width:bounds.width,exit:document.documentElement.clientWidth-bounds.left,active:false};
   // Keep the original tap target until a horizontal drag wins.
   if(e.pointerType==='mouse'&&!e.target.closest('button,a'))e.target.setPointerCapture(e.pointerId);
  });
  dialog.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
-  const dx=drag.x-e.clientX,dy=Math.abs(e.clientY-drag.y);
+  const dx=e.clientX-drag.x,dy=Math.abs(e.clientY-drag.y);
   if(!drag.active){
    if(Math.max(Math.abs(dx),dy)<8)return;
    suppressClick=true;
@@ -10372,7 +10372,7 @@ function bindDetailDismiss(dialog){
    drag.active=true;
    dialog.setPointerCapture(e.pointerId);
   }
-  dialog.style.translate=-Math.max(0,Math.min(dx,drag.exit))+'px 0';
+  dialog.style.translate=Math.max(0,Math.min(dx,drag.exit))+'px 0';
  });
  // Stop native swipe inertia from swallowing the next tap after dismissal.
  dialog.addEventListener('touchmove',e=>{
@@ -10383,7 +10383,7 @@ function bindDetailDismiss(dialog){
   const d=drag;
   drag=null;
   if(!d.active)return;
-  const dx=d.x-e.clientX,dy=Math.abs(e.clientY-d.y);
+  const dx=e.clientX-d.x,dy=Math.abs(e.clientY-d.y);
   const flick=dx>=36&&dx>=.5*(e.timeStamp-d.time);
   settle(dx>dy&&(dx>=Math.min(96,d.width*.2)||flick),d.exit);
  });
