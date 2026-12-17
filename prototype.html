@@ -6501,6 +6501,9 @@ for (const [source, tw, en, es, ja, ko] of [
   ["香港","香港","Hong Kong","Hong Kong","香港","홍콩"],
   ["东京","東京","Tokyo","Tokio","東京","도쿄"],
   ["同城附近","同城附近","Nearby in your city","En tu ciudad","同じ街の人","같은 도시"],
+  ["当前位置","目前位置","Current location","Ubicación actual","現在地","현재 위치"],
+  ["大致位置","大致位置","Approximate location","Ubicación aproximada","おおよその位置","대략적인 위치"],
+  ["已获取位置，暂时无法识别城市。请重试或手动选择城市。","已取得位置，暫時無法辨識城市。請重試或手動選擇城市。","We found your location but couldn’t identify the city. Try again or choose a city.","No pudimos identificar tu ciudad con la ubicación obtenida. Inténtalo de nuevo o elige una ciudad.","現在地を取得しましたが、都市を特定できませんでした。再試行するか、都市を選んでください。","위치를 찾았지만 도시를 확인할 수 없어요. 다시 시도하거나 도시를 직접 선택하세요."],
   ["已手动切换城市","已手動切換城市","City set manually","Ciudad elegida manualmente","手動で設定","직접 선택한 도시"],
   ["未设置资料城市，可开启实时定位","未設定資料城市，可開啟即時定位","No profile city. Try live location.","Sin ciudad. Activa la ubicación en vivo.","都市未設定。現在地を利用できます。","도시 미설정. 현재 위치를 사용해 보세요."],
   ["来自个人资料城市","來自個人資料城市","From your profile","De tu perfil","プロフィールの都市","프로필 도시"],
@@ -7045,7 +7048,6 @@ const PATTERNS = [
   [/^(\d+) 小时前在线$/, {"zh-TW":"$1 小時前線上","en":"Active $1 h ago","es":"Hace $1 h","ja":"$1時間前","ko":"$1시간 전"}],
   [/^(\d+) 天前在线$/, {"zh-TW":"$1 天前線上","en":"Active $1 d ago","es":"Hace $1 d","ja":"$1日前","ko":"$1일 전"}],
   [/^已定位到 (.+)$/, {"zh-TW":"已定位到 $1","en":"Located in $1","es":"Ubicación: $1","ja":"現在地：$1","ko":"현재 위치: $1"}],
-  [/^已更新实时位置（(.+)）$/, {"zh-TW":"已更新即時位置（$1）","en":"Location updated ($1)","es":"Ubicación actualizada ($1)","ja":"現在地更新（$1）","ko":"위치 갱신 ($1)"}],
   [/^查看 (?:访客 )?(.+) 的(?:完整)?资料$/, {"zh-TW":"檢視 $1 的資料","en":"View $1’s profile","es":"Ver perfil de $1","ja":"$1のプロフィール","ko":"$1 프로필 보기"}],
   [/^(.+) 的推荐资料$/, {"zh-TW":"$1 的推薦資料","en":"Suggested profile: $1","es":"Perfil sugerido: $1","ja":"おすすめ：$1","ko":"추천 프로필: $1"}],
   [/^((?!特别喜欢 |喜欢 ).+) 的(肖像|照片)$/, {"zh-TW":"$1 的$2","en":"$1 · $2","es":"$1 · $2","ja":"$1の$2","ko":"$1의 $2"}],
@@ -7759,6 +7761,69 @@ function bindAlbumEditor(container, value) {
     }
   });
   return () => busy ? null : draft;
+}
+
+// Approximate offline hints only for the central area of each preset city.
+// Do not pick the nearest city beyond its radius or use a profile as a GPS fix.
+const cityCenters = [
+  // label, English name, latitude, longitude, radius in km
+  ['San Francisco', 'San Francisco', 37.775, -122.419, 4],
+  ['上海', 'Shanghai', 31.230, 121.474, 20],
+  ['北京', 'Beijing', 39.904, 116.407, 20],
+  ['深圳', 'Shenzhen', 22.544, 114.058, 3],
+  ['广州', 'Guangzhou', 23.129, 113.264, 10],
+  ['杭州', 'Hangzhou', 30.274, 120.155, 10],
+  ['成都', 'Chengdu', 30.573, 104.067, 15],
+  ['香港', 'Hong Kong', 22.320, 114.169, 8],
+  ['东京', 'Tokyo', 35.681, 139.767, 8]
+];
+const nearbyPresetCities = cityCenters.map(([name]) => name);
+
+function nearbyCityName(value) {
+  const name = typeof value === 'string' ? value.trim() : '';
+  if (!/\p{L}/u.test(name) || /^[+-]?\d+(?:\.\d+)?\s*°?\s*[NS]?[,，\s]+[+-]?\d+(?:\.\d+)?/i.test(name)) return '';
+  const preset = cityCenters.find(([label, en]) => name === label + '市' || name.toLowerCase() === en.toLowerCase());
+  return preset?.[0] || name;
+}
+
+function cityFromAddress(address) {
+  if (!address) return '';
+  // Municipalities may be returned as a state with a district instead of a city.
+  const region = nearbyCityName(address.state);
+  return nearbyCityName(address.city) || nearbyCityName(address.municipality) ||
+    (nearbyPresetCities.includes(region) ? region : '') ||
+    nearbyCityName(address.town) || nearbyCityName(address.village) ||
+    nearbyCityName(address.city_district) || nearbyCityName(address.district) ||
+    nearbyCityName(address.borough) || nearbyCityName(address.county) || nearbyCityName(address.suburb);
+}
+
+function distanceKm(a, b) {
+  const scale = Math.cos(a.lat * Math.PI / 180);
+  return 111.2 * Math.hypot(a.lat - b.lat, (a.lng - b.lng) * scale);
+}
+
+function gpsCity(fix) {
+  const known = nearbyCityName(fix?.city);
+  if (known) return known;
+  if (!Number.isFinite(fix?.lat) || !Number.isFinite(fix?.lng)) return '';
+  const uncertainty = Math.max(0, fix.accuracy || 0) / 1000;
+  return cityCenters.find(([, , lat, lng, radius]) =>
+    distanceKm(fix, {lat, lng}) + uncertainty <= radius
+  )?.[0] || '';
+}
+
+function nearbyGpsFix(fix, previous) {
+  if (fix.city) return fix;
+  // Retain the original time and point on a cache hit so repeated failures
+  // can't carry an old city across a long journey in a series of small steps.
+  if (previous?.mode === 'gps' && nearbyCityName(previous.city) &&
+      fix.updatedAt >= previous.updatedAt && fix.updatedAt - previous.updatedAt <= 86400000 &&
+      Number.isFinite(previous.lat) && Number.isFinite(previous.lng) &&
+      distanceKm(fix, previous) + ((fix.accuracy || 0) + (previous.accuracy || 0)) / 1000 <= 1) {
+    return {...previous, approximate:true};
+  }
+  const city = gpsCity(fix);
+  return city ? {...fix, city, approximate:true} : fix;
 }
 
 function onboardingAge(birthDate, today = new Date()) {
@@ -8605,6 +8670,7 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
 
  render();
 }
+
 
 
 
@@ -9492,8 +9558,8 @@ function renderDiscovery(main){
 }
 const nearbyDemoActivity=[0,12,60,0,180,0,1440,45,120,0];
 const nearbyDemoDistances=[350,800,1200,1800,2600,3400,4200,5100,6300,7800];
-const nearbyPresetCities=['San Francisco','上海','北京','深圳','广州','杭州','成都','香港','东京'];
-let nearbyFilter='all', nearbyLocating=false, nearbyGeoError='';
+let nearbyFilter='all', nearbyLocating=null, nearbyGeoError='';
+const nearbyCityMissing='已获取位置，暂时无法识别城市。请重试或手动选择城市。';
 function personOnline(id){
  const idx=Number(id)-1;
  if(!Number.isInteger(idx)||idx<0)return false;
@@ -9507,9 +9573,8 @@ function nearbyActivityLabel(minutes){
 }
 function nearbyDisplayCity(){
  const loc=state.nearbyLocation;
- if(loc?.city)return loc.city;
- if(loc?.mode==='gps'&&Number.isFinite(loc.lat)&&Number.isFinite(loc.lng))return `${loc.lat.toFixed(2)}, ${loc.lng.toFixed(2)}`;
- return state.profile.city?.trim()||'同城附近';
+ if(loc?.mode==='gps')return gpsCity(loc)||'当前位置';
+ return nearbyCityName(loc?.city)||nearbyCityName(state.profile.city)||'同城附近';
 }
 function nearbyData(){
  const city=nearbyDisplayCity();
@@ -9530,8 +9595,11 @@ function openNearbyLocationSheet(){
  const currentCity=nearbyDisplayCity();
  const visible=state.nearbyVisible!==false;
  const isGps=loc?.mode==='gps';
+ const missing=isGps&&!gpsCity(loc);
+ const notice=nearbyGeoError||(!nearbyLocating&&missing?nearbyCityMissing:'');
+ const estimated=isGps&&!missing&&(loc.approximate||!nearbyCityName(loc.city));
  const subText=isGps
-  ? `<span class="is-gps">● 实时定位</span> · ${loc.lat.toFixed(2)}, ${loc.lng.toFixed(2)}`
+  ? `<span class="is-gps">${estimated?'大致位置':'● 实时定位'}</span>`
   : loc?.mode==='manual'
    ? '已手动切换城市'
    : (currentCity==='同城附近'?'未设置资料城市，可开启实时定位':'来自个人资料城市');
@@ -9544,12 +9612,12 @@ function openNearbyLocationSheet(){
    </div>
    <button type="button" class="nearby-loc-gps-btn" data-action="request-geolocation" ${nearbyLocating?'disabled':''}>${nearbyLocating?'定位中…':(isGps?'重新定位':'实时定位')}</button>
   </div>
-  ${nearbyGeoError?`<p class="nearby-loc-error" role="alert">${escape(nearbyGeoError)}</p>`:''}
+  ${notice?`<p class="nearby-loc-error" role="alert">${escape(notice)}</p>`:''}
   <div class="nearby-loc-section">
    <p class="nearby-loc-label">切换城市</p>
    <form class="nearby-city-form" id="nearby-city-form">
     ${icon('search')}
-    <input type="text" name="city" maxlength="40" placeholder="输入其他城市名称" value="${escape(loc?.mode==='manual'?loc.city:'')}">
+    <input type="text" name="city" maxlength="40" placeholder="输入其他城市名称" value="${escape(loc?.mode==='manual'?nearbyCityName(loc.city):'')}">
     <button type="submit" class="nearby-city-submit">切换</button>
    </form>
    <div class="nearby-city-chips">${nearbyPresetCities.map(c=>`<button type="button" class="nearby-city-chip" data-action="set-nearby-city" data-id="${escape(c)}" aria-pressed="${currentCity.toLowerCase()===c.toLowerCase()}">${escape(c)}</button>`).join('')}</div>
@@ -9568,44 +9636,56 @@ function openNearbyLocationSheet(){
   actions['set-nearby-city'](val);
  };
 }
-async function reverseGeocodeCity(lat,lng){
- const ctrl=new AbortController();
+async function reverseGeocodeCity(lat,lng,ctrl){
  const timer=setTimeout(()=>ctrl.abort(),3500);
  try{
-  const res=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=zh-CN`,{signal:ctrl.signal});
+  const params=new URLSearchParams({format:'jsonv2',lat,lon:lng,zoom:10,'accept-language':langConfig().language});
+  const res=await fetch(`https://nominatim.openstreetmap.org/reverse?${params}`,{signal:ctrl.signal});
   if(!res.ok)return '';
   const data=await res.json();
-  const addr=data?.address||{};
-  return addr.city||addr.town||addr.municipality||addr.county||addr.state||'';
+  return cityFromAddress(data?.address);
  }catch{return ''}finally{clearTimeout(timer)}
 }
-function requestUserLocation(){
+function cancelNearbyLocation(){
+ nearbyLocating?.abort();
+ nearbyLocating=null;
+}
+async function requestUserLocation(){
  if(nearbyLocating)return;
- if(!('geolocation' in navigator)){
+ if(!navigator.geolocation){
   nearbyGeoError='当前浏览器不支持定位接口，请手动选择城市。';
   openNearbyLocationSheet();
   return;
  }
- nearbyLocating=true;nearbyGeoError='';
- updateNearbyHeader();
+ const request=new AbortController(), owner=state;
+ nearbyLocating=request;nearbyGeoError='';
+ render();
  if(sheet.open&&sheet.classList.contains('nearby-location-sheet'))openNearbyLocationSheet();
- navigator.geolocation.getCurrentPosition(async pos=>{
-  const lat=Number(pos.coords.latitude.toFixed(4));
-  const lng=Number(pos.coords.longitude.toFixed(4));
-  const resolvedCity=await reverseGeocodeCity(lat,lng);
-  nearbyLocating=false;nearbyGeoError='';
-  state.nearbyLocation={mode:'gps',lat,lng,city:resolvedCity||'',accuracy:Math.round(pos.coords.accuracy||0),updatedAt:Date.now()};
-  if(resolvedCity)state.profile.city=resolvedCity;
+ try{
+  const {coords}=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(
+   resolve,reject,{enableHighAccuracy:false,timeout:8000,maximumAge:0}
+  ));
+  if(nearbyLocating!==request||owner!==state)return;
+  // The demo only needs a city, not street-level coordinates.
+  const lat=Number(coords.latitude.toFixed(3)), lng=Number(coords.longitude.toFixed(3));
+  const city=await reverseGeocodeCity(lat,lng,request);
+  if(nearbyLocating!==request||owner!==state)return;
+  const fix={mode:'gps',lat,lng,city,accuracy:Math.round(coords.accuracy||0),updatedAt:Date.now()};
+  state.nearbyLocation=nearbyGpsFix(fix,state.nearbyLocation);
+  if(city)state.profile.city=city;
   save();
-  if(sheet.open&&sheet.classList.contains('nearby-location-sheet'))closeSheet();
-  render();
-  toast(resolvedCity?`已定位到 ${resolvedCity}`:`已更新实时位置（${lat.toFixed(2)}, ${lng.toFixed(2)}）`);
- },err=>{
-  nearbyLocating=false;
+ }catch(err){
+  if(nearbyLocating!==request||owner!==state)return;
   nearbyGeoError=err?.code===1?'未获得定位权限，请在浏览器允许定位或直接手动选择城市。':err?.code===3?'获取定位超时，请重试或手动选择城市。':'暂时无法获取设备位置，请手动选择城市。';
-  updateNearbyHeader();
-  openNearbyLocationSheet();
- },{enableHighAccuracy:false,timeout:8000,maximumAge:60000});
+ }finally{
+  if(nearbyLocating===request)nearbyLocating=null;
+ }
+ render();
+ if(sheet.open&&!sheet.classList.contains('nearby-location-sheet'))return;
+ const name=gpsCity(state.nearbyLocation);
+ if(nearbyGeoError||!name){openNearbyLocationSheet();return}
+ if(sheet.open)closeSheet();
+ toast(state.nearbyLocation.approximate?`大致位置 · ${name}`:`已定位到 ${name}`);
 }
 function nearby(){
  if(state.nearbyVisible===false){
@@ -9688,6 +9768,7 @@ function rail(){
 }
 function navigate(next,{visitors=false}={}){
  if(next!=='curated'&&!pages.some(([id])=>id===next))return;
+ if(next!=='nearby')cancelNearbyLocation();
  stopAudio();
  if(next==='likes')state.likesTab=visitors?'visitors':'likes';
  page=next;
@@ -11541,7 +11622,9 @@ syncRoute();
  'nearby-location'(){nearbyGeoError='';openNearbyLocationSheet()},
  'request-geolocation'(){requestUserLocation()},
  'set-nearby-city'(city){
-  const clean=String(city||'').trim();if(!clean)return;
+  const clean=nearbyCityName(city);
+  if(!clean){toast('请输入城市名称');return}
+  cancelNearbyLocation();
   nearbyGeoError='';
   state.nearbyLocation={mode:'manual',city:clean,updatedAt:Date.now()};
   state.profile.city=clean;
@@ -11551,6 +11634,7 @@ syncRoute();
   toast(`已切换位置到 ${clean}`);
  },
  'toggle-nearby-visible'(){
+  cancelNearbyLocation();
   state.nearbyVisible=state.nearbyVisible===false;
   save();
   if(sheet.open&&sheet.classList.contains('nearby-location-sheet'))openNearbyLocationSheet();
