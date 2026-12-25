@@ -8583,6 +8583,78 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
 }
 .onboarding-pwd-eye:hover { background: var(--signup-tint); color: var(--plum); }
 .onboarding-pwd-eye .icon { width: 18px; height: 18px; }
+.onboarding-remember-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: -2px;
+}
+.onboarding-remember-check {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin: 0;
+  padding: 2px 0;
+  color: var(--signup-ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+.onboarding-remember-check input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+.onboarding-remember-box {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid #c9bdd9;
+  background: #fff;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.onboarding-remember-box::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 5px;
+  height: 9px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(42deg) scale(0.5);
+  opacity: 0;
+  transition: transform 0.16s ease, opacity 0.14s ease;
+}
+.onboarding-remember-check input:checked + .onboarding-remember-box {
+  border-color: var(--plum);
+  background: var(--plum);
+}
+.onboarding-remember-check input:checked + .onboarding-remember-box::after {
+  transform: rotate(42deg) scale(1);
+  opacity: 1;
+}
+.onboarding-remember-check input:focus-visible + .onboarding-remember-box {
+  box-shadow: 0 0 0 3px rgba(121, 89, 139, 0.24);
+}
+.onboarding-remember-text {
+  color: var(--signup-muted);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+.onboarding-remember-check input:checked ~ .onboarding-remember-text {
+  color: var(--signup-ink);
+}
 .onboarding-login-links {
   display: flex;
   align-items: center;
@@ -9244,6 +9316,16 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
 }
 :root[data-theme="dark"] .onboarding-pwd-eye { color: #a69ab7; }
 :root[data-theme="dark"] .onboarding-pwd-eye:hover { background: #2b233a; color: #f2eef9; }
+:root[data-theme="dark"] .onboarding-remember-box {
+  background: #1c1726;
+  border-color: #4b3f63;
+}
+:root[data-theme="dark"] .onboarding-remember-check input:checked + .onboarding-remember-box {
+  background: #8a6bba;
+  border-color: #8a6bba;
+}
+:root[data-theme="dark"] .onboarding-remember-text { color: var(--signup-muted); }
+:root[data-theme="dark"] .onboarding-remember-check input:checked ~ .onboarding-remember-text { color: var(--signup-ink); }
 :root[data-theme="dark"] .onboarding-login-links { color: #544968; }
 :root[data-theme="dark"] .onboarding-text-link { color: var(--signup-muted); }
 :root[data-theme="dark"] .onboarding-text-link.is-accent { color: #d6c8ee; }
@@ -10583,6 +10665,7 @@ for (const [source, tw, en, es, ja, ko] of [
   ["验证并登录","驗證並登入","Verify and sign in","Verificar y entrar","認証してログイン","인증 후 로그인"],
   ["密码","密碼","Password","Contraseña","パスワード","비밀번호"],
   ["忘记密码？","忘記密碼？","Forgot password?","¿Olvidaste la contraseña?","パスワードをお忘れですか？","비밀번호 찾기"],
+  ["记住账号密码","記住帳號密碼","Remember me","Recordarme","ログイン情報を保存","로그인 정보 저장"],
   ["登录即同意","登入即同意","By signing in you agree to","Al entrar aceptas","ログインで同意します","로그인 시 다음에 동의합니다"],
   ["重置密码","重設密碼","Reset password","Restablecer contraseña","パスワード再設定","비밀번호 재설정"],
   ["验证已绑定的邮箱或手机号后即可设置新密码","驗證已綁定的電子郵件或手機號碼後即可設定新密碼","Verify your linked email or phone to set a new password.","Verifica tu correo o teléfono para cambiar la contraseña.","登録メールか電話番号を認証して再設定します。","등록 이메일이나 전화번호를 인증해 새 비밀번호를 설정하세요."],
@@ -12311,6 +12394,41 @@ function compareAvatarWithSelfie(avatarInfo, selfieInfo) {
  };
 }
 
+const REMEMBER_LOGIN_KEY = 'kin-remember-login-v1';
+
+function readRememberedLogin({ storage, secureOnly = false } = {}) {
+ try {
+  const raw = storage?.getItem?.(REMEMBER_LOGIN_KEY);
+  if (!raw) return null;
+  const parsed = JSON.parse(raw);
+  const acc = typeof parsed?.account === 'string' ? parsed.account.trim() : '';
+  if (!acc || acc.length > 120) return null;
+  if (secureOnly) return { account: acc, password: '' };
+  const pwd = typeof parsed?.password === 'string' ? parsed.password.slice(0, 128) : '';
+  return { account: acc, password: pwd };
+ } catch {
+  return null;
+ }
+}
+
+function writeRememberedLogin({ storage, secureOnly = false, remember = false, account = '', password = '' } = {}) {
+ try {
+  if (!storage) return false;
+  const acc = typeof account === 'string' ? account.trim() : '';
+  if (!remember || !acc) {
+   if (storage.getItem?.(REMEMBER_LOGIN_KEY) != null) storage.removeItem?.(REMEMBER_LOGIN_KEY);
+   return false;
+  }
+  const payload = secureOnly
+   ? { account: acc }
+   : { account: acc, password: typeof password === 'string' ? password.slice(0, 128) : '' };
+  storage.setItem?.(REMEMBER_LOGIN_KEY, JSON.stringify(payload));
+  return true;
+ } catch {
+  return false;
+ }
+}
+
 function mountOnboarding(container, {icon, escape, interests, intents, onComplete, onExit, onLogin, account, localAccountUrl, returning, savedAccountName, savedAccounts}) {
  let step = 0;
  let growth=null;
@@ -12340,8 +12458,15 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
  let activeSheet = null;
  let legalReturnSheet = null;
  let loginView = 'main';
- let loginTab = account?'password':'otp';
- let loginDraft = {dialCode:'+86', phone:'', otp:'', account:'', password:'', resetAccount:'', resetOtp:'', resetPassword:''};
+ const rememberedLogin = readRememberedLogin({ storage: globalThis.localStorage, secureOnly: Boolean(account) });
+ let loginTab = (account || rememberedLogin) ? 'password' : 'otp';
+ let rememberLogin = Boolean(rememberedLogin);
+ let loginDraft = {
+  dialCode:'+86', phone:'', otp:'',
+  account: rememberedLogin?.account || '',
+  password: (!account && rememberedLogin?.password) ? rememberedLogin.password : '',
+  resetAccount:'', resetOtp:'', resetPassword:''
+ };
  let showPassword = false;
  let showResetPassword = false;
  let otpSentTo = '';
@@ -12909,14 +13034,19 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
         <input type="${account?'email':'text'}" name="account" autocomplete="username" placeholder="${account?'请输入邮箱':'请输入邮箱或手机号'}" value="${escape(loginDraft.account)}" required>
        </label>
        <div class="onboarding-field">
-        <div class="onboarding-field-head">
-         <label class="onboarding-field-label" for="onboarding-password">密码</label>
-         <button type="button" class="onboarding-text-link" data-login-view="reset">忘记密码？</button>
-        </div>
+        <label class="onboarding-field-label" for="onboarding-password">密码</label>
         <div class="onboarding-pwd-wrap">
          <input id="onboarding-password" type="${showPassword ? 'text' : 'password'}" name="password" autocomplete="current-password" placeholder="${account?.panel?'请输入密码':'请输入至少 6 位密码'}" value="${account?'':escape(loginDraft.password)}" required>
          <button type="button" class="onboarding-pwd-eye" data-toggle-pwd-vis aria-label="${showPassword ? '隐藏密码' : '显示密码'}" aria-pressed="${showPassword}">${showPassword ? eyeOffSvg : eyeOpenSvg}</button>
         </div>
+       </div>
+       <div class="onboarding-remember-row">
+        <label class="onboarding-remember-check">
+         <input type="checkbox" name="remember" ${rememberLogin ? 'checked' : ''}>
+         <span class="onboarding-remember-box" aria-hidden="true"></span>
+         <span class="onboarding-remember-text">记住账号密码</span>
+        </label>
+        <button type="button" class="onboarding-text-link" data-login-view="reset">忘记密码？</button>
        </div>
        <p class="onboarding-error" id="onboarding-login-error" role="alert" hidden></p>
        <button type="submit" class="btn primary">登录</button>
@@ -13153,6 +13283,7 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
    if (pwdForm) {
     loginDraft.account = pwdForm.elements.account.value;
     loginDraft.password = pwdForm.elements.password.value;
+    if (pwdForm.elements.remember) rememberLogin = Boolean(pwdForm.elements.remember.checked);
    }
    const resetForm = view.querySelector('#onboarding-reset-form');
    if (resetForm) {
@@ -13296,6 +13427,26 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
   const pwdForm = view.querySelector('#onboarding-pwd-form');
   if (pwdForm) {
    if(service)pwdForm.elements.password.value=loginDraft.password;
+   const rememberInput = pwdForm.elements.remember;
+   if (rememberInput) {
+    rememberInput.onchange = () => {
+     rememberLogin = Boolean(rememberInput.checked);
+     if (!rememberLogin) writeRememberedLogin({ storage: globalThis.localStorage, secureOnly: Boolean(service), remember: false });
+    };
+   }
+   if (service && rememberLogin && !loginDraft.password && typeof navigator !== 'undefined' && navigator.credentials?.get) {
+    navigator.credentials.get({ password: true, mediation: 'optional' }).then(cred => {
+     if (!pwdForm.isConnected || !cred || cred.type !== 'password') return;
+     if (cred.id && !pwdForm.elements.account.value) {
+      pwdForm.elements.account.value = cred.id;
+      loginDraft.account = cred.id;
+     }
+     if (cred.password && !pwdForm.elements.password.value) {
+      pwdForm.elements.password.value = cred.password;
+      loginDraft.password = cred.password;
+     }
+    }).catch(() => {});
+   }
    pwdForm.onsubmit = async event => {
     event.preventDefault();
     captureDraft();
@@ -13307,6 +13458,21 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
     if (password.length < 6) { err.hidden = false; err.textContent = '请输入至少 6 位密码。'; pwdForm.elements.password.focus(); return; }
     err.hidden = true;
     const displayName = isEmail(account) ? account.split('@')[0].slice(0, 24) : `用户 ${account.replace(/\D/g, '').slice(-4) || 'Kin'}`;
+    const persistRemember = () => {
+     writeRememberedLogin({
+      storage: globalThis.localStorage,
+      secureOnly: Boolean(service),
+      remember: rememberLogin,
+      account,
+      password
+     });
+     if (rememberLogin && typeof window !== 'undefined' && window.PasswordCredential && navigator.credentials?.store) {
+      try {
+       const cred = new window.PasswordCredential({ id: account, password, name: displayName });
+       navigator.credentials.store(cred).catch(() => {});
+      } catch {}
+     }
+    };
     if(service){
      if(!isEmail(account)){err.hidden=false;err.textContent='当前仅支持邮箱密码登录。';return}
      if(submitting)return;
@@ -13315,11 +13481,15 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
      submit.disabled=true;
      pwdForm.elements.password.value='';
      loginDraft.password='';
-     try{await service.login({email:account,password})}
+     try{
+      await service.login({email:account,password});
+      persistRemember();
+     }
      catch(error){err.hidden=false;err.textContent=authError(error)}
      finally{submitting=false;submit.disabled=false}
      return;
     }
+    persistRemember();
     completeLogin({provider: 'password', identifier: account, displayName});
    };
   }
