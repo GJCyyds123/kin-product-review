@@ -1555,21 +1555,21 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 .account-identity {
   position: relative;
   display: grid; gap: 14px;
-  margin-block: 8px 8px; padding: 18px 16px 16px;
+  margin-block: 8px 8px; padding: 22px 16px 16px;
   border: 1px solid var(--brand-border); border-radius: 24px;
   background: var(--paper);
   box-shadow: var(--card-shadow);
   color: var(--ink);
 }
 .account-identity-top {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
 }
 .account-portrait {
-  --portrait-size: 74px;
+  --portrait-size: 88px;
   position: relative; display: grid; place-items: center;
   width: var(--portrait-size); height: var(--portrait-size); flex: none; padding: 3px;
   border: 2px solid var(--lilac); border-radius: 50%; background: var(--paper);
-  box-shadow: 0 6px 16px rgba(59, 48, 73, 0.1);
+  box-shadow: 0 10px 24px rgba(59, 48, 73, 0.13);
   cursor: pointer;
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
@@ -1577,16 +1577,17 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 .account-portrait:active { transform: scale(0.95); }
 .account-portrait .avatar { display: block; width: 100%; height: 100%; aspect-ratio: 1; border-radius: 50%; object-fit: cover; object-position: center 25%; }
 .account-portrait .account-verified-badge {
-  position: absolute; right: -1px; bottom: -1px;
-  width: 21px; height: 21px; border-radius: 50%;
+  position: absolute; right: 0; bottom: 0;
+  width: 26px; height: 26px; border-radius: 50%;
   background: var(--plum); color: #fff; border: 2px solid var(--paper);
   display: grid; place-items: center;
+  box-shadow: 0 2px 8px rgba(45, 34, 61, 0.22);
 }
-.account-verified-badge .icon { width: 11px; height: 11px; stroke-width: 2.8; }
-.account-identity-copy { display: grid; gap: 4px; min-width: 0; }
+.account-verified-badge .icon { width: 12.5px; height: 12.5px; stroke-width: 2.5; }
+.account-identity-copy { display: grid; justify-items: center; gap: 5px; width: 100%; min-width: 0; }
 .account-identity h2 {
-  display: flex; align-items: baseline; flex-wrap: nowrap; gap: 6px;
-  margin: 0; font-family: inherit; font-size: 24px; line-height: 1.12; font-weight: 750; letter-spacing: -.03em; color: var(--ink);
+  display: flex; align-items: baseline; justify-content: center; flex-wrap: nowrap; gap: 6px;
+  max-width: 100%; margin: 0; font-family: inherit; font-size: 23px; line-height: 1.16; font-weight: 750; letter-spacing: -.03em; color: var(--ink);
 }
 .account-identity h2 span { color: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; }
 .account-identity h2 small { flex: none; font-size: 16px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
@@ -1595,14 +1596,15 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
   background: var(--lilac); color: var(--plum); font-size: 11px; font-weight: 700; line-height: 1.25;
 }
 .account-location {
-  display: inline-flex; align-items: center; gap: 4px; min-width: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; min-width: 0;
   margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.35;
 }
 .account-location .icon { width: 13px; height: 13px; flex: none; color: var(--pink); }
 .account-location span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account-identity .account-bio {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  margin: 2px 0 0; color: var(--ink); opacity: 0.88; font-size: 13px; line-height: 1.5;
+  max-width: 28ch; margin: 2px auto 0; text-align: center;
+  color: var(--ink); opacity: 0.85; font-size: 13px; line-height: 1.5;
 }
 .account-completion-bar {
   display: grid; gap: 7px; width: 100%; padding: 10px 12px;
@@ -1741,6 +1743,62 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 [role=switch][aria-checked=true] .account-switch::before { transform: translateX(14px); }
 .account-wallet, .account-overview .rewards-strip { border-radius: 16px; padding: 13px 15px; border-color: #ebe6ee; }
 .account-panel-heading { margin: 19px 0 10px; font-size: 16px; }
+/* Native full-screen secondary page (e.g. Privacy & Settings #settings) */
+.secondary-page {
+  min-height: 100dvh;
+  max-width: 560px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  animation: kin-secondary-in 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes kin-secondary-in {
+  from { opacity: 0.72; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+body.reduce-motion .secondary-page { animation: none; }
+.secondary-page-head {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: center;
+  padding: calc(10px + var(--top-safe-area)) var(--page-inset) 10px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.secondary-page-head h1 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+.secondary-page-head h1:focus { outline: none; }
+.secondary-page-back {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink-plum);
+  display: grid;
+  place-items: center;
+}
+.secondary-page-back .icon { width: 18px; height: 18px; }
+.secondary-page-body {
+  flex: 1;
+  padding: 12px var(--page-inset) calc(28px + env(safe-area-inset-bottom));
+}
+:root[data-theme="dark"] .secondary-page { background: var(--canvas); }
+:root[data-theme="dark"] .secondary-page-head { background: var(--paper); border-bottom-color: var(--line); }
+:root[data-theme="dark"] .secondary-page-back { background: #2a2338; color: var(--ink-plum); }
+
 .profile-settings-sheet .sheet-head { padding: 14px var(--page-inset) 10px; }
 .profile-settings-sheet .sheet-head h2 { font-size: 20px; }
 .profile-settings-sheet .sheet-head button { width: 44px; height: 44px; }
@@ -2235,6 +2293,65 @@ dialog:is(.heart-shop, .wallet-dialog) {
   padding: 15px; box-shadow: 0 2px 10px rgba(45, 34, 61, 0.04);
 }
 .own-card-title { margin: 0; font-size: 15px; font-weight: 700; color: var(--plum); letter-spacing: 0; }
+.own-measure-stack { display: grid; gap: 10px; margin: 12px 0 4px; }
+.own-measure-card {
+  display: grid; gap: 10px; padding: 12px 14px; border-radius: 16px;
+  background: var(--canvas); border: 1px solid var(--brand-border);
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.own-measure-card.is-set { background: var(--soft); border-color: #d6c8eb; }
+.own-measure-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.own-measure-label { font-size: 13px; font-weight: 650; color: var(--muted); }
+.own-measure-right { display: inline-flex; align-items: center; gap: 8px; }
+.own-measure-value {
+  font-size: 16px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.own-measure-card.is-set .own-measure-value { color: var(--ink-plum); }
+.own-measure-clear {
+  padding: 2px 9px; min-height: 26px; border-radius: 999px;
+  border: 1px solid var(--brand-border); background: var(--paper);
+  color: var(--muted); font-size: 11px; font-weight: 600;
+}
+.own-measure-control { display: grid; grid-template-columns: 32px minmax(0,1fr) 32px; align-items: center; gap: 10px; }
+.own-measure-step {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--brand-border); background: var(--paper); color: var(--plum);
+  font-size: 17px; font-weight: 600; line-height: 1;
+}
+.own-measure-step:active { transform: scale(.93); background: var(--lilac); }
+.own-measure-slider { position: relative; height: 32px; display: flex; align-items: center; }
+.own-measure-track {
+  position: absolute; inset: 13px 0; border-radius: 999px;
+  background: linear-gradient(to right, var(--plum) var(--pct, 50%), #dcd4e6 var(--pct, 50%));
+  opacity: .35; transition: opacity .15s ease;
+}
+.own-measure-card.is-set .own-measure-track { opacity: 1; }
+.own-measure-slider input[type=range] {
+  position: relative; z-index: 1; width: 100%; height: 32px; margin: 0; padding: 0; border: 0;
+  background: transparent; appearance: none; cursor: grab;
+}
+.own-measure-slider input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  border: 2.5px solid #9b8fb0; background: #fff; box-shadow: 0 2px 6px rgba(45, 34, 61, 0.16);
+}
+.own-measure-card.is-set .own-measure-slider input[type=range]::-webkit-slider-thumb { border-color: var(--plum); }
+.own-measure-slider input[type=range]::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2.5px solid #9b8fb0; background: #fff; box-shadow: 0 2px 6px rgba(45, 34, 61, 0.16);
+}
+.own-measure-card.is-set .own-measure-slider input[type=range]::-moz-range-thumb { border-color: var(--plum); }
+.own-measure-scale {
+  display: flex; justify-content: space-between; margin-top: -4px; padding-inline: 42px;
+  font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] .own-measure-card { background: #1d1828; border-color: #342b47; }
+:root[data-theme="dark"] .own-measure-card.is-set { background: #262036; border-color: #4a3b68; }
+:root[data-theme="dark"] .own-measure-card.is-set .own-measure-value { color: #f3eefc; }
+:root[data-theme="dark"] .own-measure-clear,
+:root[data-theme="dark"] .own-measure-step { background: #2d253d; border-color: #413659; color: #dfd2f5; }
+:root[data-theme="dark"] .own-measure-track { background: linear-gradient(to right, #9d80cf var(--pct, 50%), #3c3350 var(--pct, 50%)); }
+:root[data-theme="dark"] .own-measure-slider input[type=range]::-webkit-slider-thumb { background: #1e1a28; border-color: #7c6b9c; }
+:root[data-theme="dark"] .own-measure-card.is-set .own-measure-slider input[type=range]::-webkit-slider-thumb { border-color: #b79ce0; }
 .own-card > label:first-of-type { margin-top: 12px; }
 .own-card label { font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
 .own-card textarea { resize: none; min-height: 88px; }
@@ -3628,24 +3745,20 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor, .p
 .detail-hero-slide img {
   display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 26%;
 }
+.detail-hero-caption.has-carousel-bars {
+  padding-bottom: 24px;
+}
 .detail-carousel-dots {
-  display: flex; align-items: center; justify-content: center; gap: 7px;
-  padding: 2px 0;
+  position: absolute; inset: auto 16px 10px; z-index: 3;
+  display: flex; gap: 6px;
 }
 .detail-carousel-dots button {
-  width: 7px; height: 7px; min-height: 7px; padding: 0; border: 0; border-radius: 999px;
-  background: color-mix(in srgb, var(--plum) 22%, transparent);
-  transition: width 0.22s ease, background-color 0.22s ease;
+  flex: 1; height: 3px; min-height: 3px; padding: 0; border: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.36);
+  transition: background-color 0.2s ease;
 }
 .detail-carousel-dots button[aria-pressed=true] {
-  width: 20px;
-  background: var(--plum);
-}
-:root[data-theme="dark"] .detail-carousel-dots button {
-  background: rgba(226, 212, 248, 0.28);
-}
-:root[data-theme="dark"] .detail-carousel-dots button[aria-pressed=true] {
-  background: #e2d4f8;
+  background: #fff;
 }
 .detail-hero-top {
   position: absolute; inset: 12px 12px auto; z-index: 2;
@@ -5965,6 +6078,11 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   justify-content: center;
   gap: 12px;
   padding: 16px 20px calc(28px + env(safe-area-inset-bottom));
+  transition: opacity 0.16s ease;
+}
+.qq-avatar-wrap.is-menu-open .qq-view-bar {
+  opacity: 0;
+  pointer-events: none;
 }
 .qq-pill {
   display: inline-flex;
@@ -5991,7 +6109,7 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   font-weight: 700;
 }
 
-/* QQ-Style Grouped ActionSheet */
+/* Grouped ActionSheet for Avatar Picker */
 .qq-as-backdrop {
   position: absolute;
   inset: 0;
@@ -6000,7 +6118,7 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   align-items: flex-end;
   justify-content: center;
   padding: 12px 12px calc(16px + env(safe-area-inset-bottom));
-  background: rgba(0, 0, 0, 0.56);
+  background: rgba(0, 0, 0, 0.62);
 }
 .qq-as-sheet {
   display: grid;
@@ -6011,9 +6129,8 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   display: grid;
   overflow: hidden;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
 }
 .qq-as-item,
 .qq-as-cancel {
@@ -6022,7 +6139,8 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 54px;
+  min-height: 52px;
+  margin: 0;
   padding: 0 18px;
   border: 0;
   background: transparent;
@@ -6031,9 +6149,9 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   font-weight: 600;
   cursor: pointer;
 }
-.qq-as-item + .qq-as-item { border-top: 1px solid rgba(59, 48, 73, 0.09); }
+.qq-as-item + .qq-as-item { border-top: 1px solid rgba(59, 48, 73, 0.08); }
 .qq-as-item:active,
-.qq-as-cancel:active { background: rgba(59, 48, 73, 0.07); }
+.qq-as-cancel:active { background: rgba(59, 48, 73, 0.06); }
 .qq-as-item.is-danger { color: #dc2626; }
 .qq-as-item input,
 .qq-crop-text input {
@@ -6044,13 +6162,14 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
 }
 .qq-as-cancel {
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.96);
+  background: #ffffff;
   color: #5b5169;
   font-weight: 650;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 :root[data-theme="dark"] .qq-as-group,
 :root[data-theme="dark"] .qq-as-cancel {
-  background: rgba(34, 28, 46, 0.96);
+  background: #241e31;
 }
 :root[data-theme="dark"] .qq-as-item { color: #f2eef9; }
 :root[data-theme="dark"] .qq-as-item + .qq-as-item { border-top-color: rgba(255, 255, 255, 0.08); }
@@ -6166,6 +6285,7 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   justify-content: center;
   min-width: 56px;
   min-height: 40px;
+  margin: 0;
   padding: 0 8px;
   background: transparent;
   color: rgba(255, 255, 255, 0.88);
@@ -6435,24 +6555,39 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
 .album-copy input,.album-copy textarea { width:100%; min-width:0; padding:12px; border-radius:14px; border:1px solid #9980ce55; font:inherit; font-size:16px; color:inherit; background:transparent; }
 
 /* Unified photo + caption cards in profile editor */
+#own-album-editor legend { line-height: 22px; }
+#own-album-editor .album-summary {
+  float: right;
+  margin: 0 0 12px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
 .album-cards { clear: both; display: grid; gap: 10px; }
 .album-card {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 11px;
-  padding: 10px;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px;
   border-radius: 16px;
-  border: 1px solid var(--brand-border);
-  background: var(--soft);
-  align-items: start;
+  border: 1px solid rgba(122, 99, 152, 0.14);
+  background: #f8f5fc;
+  align-items: stretch;
 }
 .album-card-thumb {
   position: relative;
-  width: 84px;
-  aspect-ratio: 4 / 5;
+  width: 92px;
+  min-height: 120px;
+  height: 100%;
   border-radius: 12px;
   overflow: hidden;
   background: var(--paper);
+  box-shadow: inset 0 0 0 1px rgba(45, 34, 61, 0.08);
 }
 .album-card-thumb img {
   position: absolute;
@@ -6460,19 +6595,22 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 25%;
 }
 .album-card-num {
   position: absolute;
-  top: 5px;
-  left: 5px;
+  top: 6px;
+  left: 6px;
   min-width: 20px;
   height: 20px;
-  padding: 0 5px;
+  padding: 0 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: rgba(24, 17, 32, 0.62);
+  background: rgba(24, 17, 32, 0.56);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -6491,8 +6629,9 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   text-align: center;
 }
 .album-card-fields {
-  display: grid;
-  gap: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   min-width: 0;
 }
 .album-card-bar {
@@ -6500,11 +6639,13 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  min-height: 24px;
 }
 .album-card-tag {
   font-size: 12px;
   font-weight: 650;
-  color: var(--muted);
+  color: var(--plum);
+  opacity: 0.76;
 }
 .album-card-tools {
   display: inline-flex;
@@ -6515,55 +6656,104 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  border-radius: 8px;
-  border: 1px solid var(--brand-border);
-  background: var(--paper);
+  border-radius: 7px;
+  border: 1px solid rgba(122, 99, 152, 0.16);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--plum);
-  font-size: 12px;
-  font-weight: 650;
+  transition: background-color .15s ease, border-color .15s ease, transform .12s ease;
 }
+.album-tool-btn:active { transform: scale(0.92); }
 .album-tool-btn.is-remove {
-  color: #8b3b4e;
+  color: #a34157;
 }
-.own-card .album-card-title,
-.own-card .album-card-note {
+.album-card-copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 11px;
+  border: 1px solid rgba(122, 99, 152, 0.16);
+  background: var(--paper);
+  overflow: hidden;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.album-card-copy:focus-within {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(100, 85, 121, 0.12);
+}
+#own-album-editor .album-card-copy .album-card-title,
+#own-album-editor .album-card-copy .album-card-note {
   width: 100%;
   min-width: 0;
   margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  outline: none;
+}
+#own-album-editor .album-card-copy .album-card-title {
+  padding: 7px 10px 6px;
+  border-bottom: 1px solid rgba(122, 99, 152, 0.11);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+#own-album-editor .album-card-copy .album-card-note {
+  flex: 1;
+  min-height: 48px;
+  padding: 6px 10px 7px;
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  resize: none;
+}
+#own-album-editor .album-card-copy .album-card-title::placeholder {
+  color: #9f93b0;
+  font-weight: 400;
+  font-size: 13px;
+}
+#own-album-editor .album-card-copy .album-card-note::placeholder {
+  color: #a79cb7;
+  font-weight: 400;
+  font-size: 12.5px;
+}
+.album-card-remote-note {
+  margin: auto 0 0;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid var(--brand-border);
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 14px;
-  line-height: 1.4;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  color: var(--muted);
 }
-.own-card .album-card-title { font-weight: 600; }
-.own-card .album-card-note { min-height: 54px; resize: none; }
-.album-card-remote-note { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
 .album-add-bar {
   position: relative;
   clear: both;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 10px;
   margin: 10px 0 0 !important;
-  padding: 13px 14px;
-  border: 1.5px dashed #c8bcdc;
-  border-radius: 16px;
-  background: #f6f2fb;
+  padding: 10px 13px;
+  border: 1.5px dashed rgba(122, 99, 152, 0.34);
+  border-radius: 14px;
+  background: rgba(246, 242, 251, 0.72);
   color: var(--plum);
   cursor: pointer;
   transition: background-color .15s ease, border-color .15s ease;
 }
+.album-add-bar:hover {
+  background: #f2ebfa;
+  border-color: rgba(122, 99, 152, 0.5);
+}
 .album-add-bar.is-empty {
   flex-direction: column;
+  justify-content: center;
   padding: 22px 14px;
-  gap: 8px;
+  gap: 7px;
   text-align: center;
 }
 .album-add-bar input[type="file"] {
@@ -6574,27 +6764,264 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   opacity: 0;
   cursor: pointer;
 }
-.album-add-copy {
-  display: grid;
-  gap: 2px;
+.album-add-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
 }
-.album-add-copy strong {
+.album-add-bar.is-empty .album-add-main {
+  flex-direction: column;
+  gap: 7px;
+}
+.album-add-bar .album-add-plus {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lilac);
+  color: var(--plum);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.album-add-bar.is-empty .album-add-plus {
+  width: 34px;
+  height: 34px;
+}
+.album-add-main strong {
   font-size: 13.5px;
   font-weight: 650;
   color: var(--plum);
 }
-.album-add-copy small {
-  font-size: 11.5px;
+.album-add-remain {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] #own-album-editor .album-summary { background: #292237; color: var(--muted); }
+:root[data-theme="dark"] .album-card { background: #211c2d; border-color: rgba(183, 156, 224, 0.16); }
+:root[data-theme="dark"] .album-card-thumb { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+:root[data-theme="dark"] .album-card-tag { color: #d8cbed; }
+:root[data-theme="dark"] .album-tool-btn { background: #2c253b; border-color: rgba(183, 156, 224, 0.2); color: #dfd2f5; }
+:root[data-theme="dark"] .album-tool-btn.is-remove { color: #f8a4b4; }
+:root[data-theme="dark"] .album-card-copy { background: #171321; border-color: rgba(183, 156, 224, 0.18); }
+:root[data-theme="dark"] #own-album-editor .album-card-copy .album-card-title { border-bottom-color: rgba(183, 156, 224, 0.14); color: #f3effa; }
+:root[data-theme="dark"] #own-album-editor .album-card-copy .album-card-note { color: #e8e1f5; }
+:root[data-theme="dark"] #own-album-editor .album-card-copy .album-card-title::placeholder,
+:root[data-theme="dark"] #own-album-editor .album-card-copy .album-card-note::placeholder { color: #7e7396; }
+:root[data-theme="dark"] .album-card-remote-note { background: rgba(255, 255, 255, 0.05); }
+:root[data-theme="dark"] .album-add-bar { background: rgba(35, 29, 49, 0.8); border-color: rgba(183, 156, 224, 0.3); color: #e2d6f7; }
+:root[data-theme="dark"] .album-add-bar:hover { background: #2b233d; }
+:root[data-theme="dark"] .album-add-main strong { color: #ede5fb; }
+.photo-caption { overflow-wrap:anywhere; white-space:pre-wrap; }
+
+/* Scheme 1: 3-Column Photo Wall & Tap-to-Caption Drawer */
+.album-photo-wall {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.album-tile {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--soft);
+  border: 1px solid var(--brand-border);
+  transition: transform .14s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.album-tile.is-selected {
+  border-color: var(--plum);
+  box-shadow: 0 0 0 2px var(--plum);
+}
+.album-tile[data-album-select] {
+  touch-action: none;
+  user-select: none;
+}
+.album-tile.is-dragging {
+  opacity: .55;
+  transform: scale(.95);
+}
+.album-tile.is-drop-target {
+  border-color: var(--plum);
+  box-shadow: 0 0 0 2.5px var(--plum);
+  transform: scale(1.03);
+}
+.album-tile-add.is-ghost {
+  opacity: .68;
+  background: var(--canvas);
+  border-style: dashed;
+}
+.album-tile-add.is-ghost .album-tile-add-plus {
+  width: 26px;
+  height: 26px;
+  opacity: .75;
+}
+:root[data-theme="dark"] .album-tile.is-drop-target {
+  border-color: #c5ace8;
+  box-shadow: 0 0 0 2.5px #c5ace8;
+}
+:root[data-theme="dark"] .album-tile-add.is-ghost {
+  background: #1b1626;
+}
+.album-tile-hit {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.album-tile-hit img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+.album-tile-num {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(24, 18, 34, 0.58);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.album-tile-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(24, 18, 34, 0.62);
+  color: #fff;
+}
+.album-tile-remove:active { transform: scale(.9); background: #b83764; }
+.album-tile-cap {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 18px 8px 6px;
+  background: linear-gradient(to top, rgba(20, 14, 30, 0.82) 0%, rgba(20, 14, 30, 0.35) 62%, transparent 100%);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.album-tile-cap.has-title { color: #fff; font-weight: 680; }
+.album-tile-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0 !important;
+  border: 1.5px dashed #c8bcdc;
+  background: #f6f2fb;
+  color: var(--plum);
+  cursor: pointer;
+}
+.album-tile-add input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.album-tile-add-plus {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--plum);
+  box-shadow: 0 2px 8px rgba(45, 34, 61, 0.08);
+}
+.album-tile-add strong { font-size: 12px; font-weight: 680; color: var(--plum); }
+.album-tile-add small { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.album-wall-hint {
+  margin: 10px 2px 0;
+  font-size: 12px;
+  line-height: 1.45;
   color: var(--muted);
 }
-:root[data-theme="dark"] .album-card { background: #211c2d; border-color: #352c47; }
-:root[data-theme="dark"] .album-tool-btn { background: #2c253b; border-color: #3f3554; color: #dfd2f5; }
-:root[data-theme="dark"] .album-tool-btn.is-remove { color: #f8a4b4; }
-:root[data-theme="dark"] .own-card .album-card-title,
-:root[data-theme="dark"] .own-card .album-card-note { background: #191523; border-color: #352c47; color: #f3effa; }
-:root[data-theme="dark"] .album-add-bar { background: #231d31; border-color: #463a5e; color: #e2d6f7; }
-:root[data-theme="dark"] .album-add-copy strong { color: #ede5fb; }
-.photo-caption { overflow-wrap:anywhere; white-space:pre-wrap; }
+.album-caption-drawer {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--soft);
+  border: 1px solid var(--brand-border);
+}
+.album-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.album-drawer-head strong { font-size: 12.5px; font-weight: 700; color: var(--plum); }
+.album-drawer-tools { display: inline-flex; align-items: center; gap: 6px; }
+.album-drawer-btn {
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--brand-border);
+  background: var(--paper);
+  color: var(--plum);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.album-drawer-done {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--plum);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.album-prompt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.album-prompt-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-border);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+.album-prompt-chip:active { background: var(--lilac); color: var(--plum); }
+:root[data-theme="dark"] .album-tile { background: #211c2d; border-color: #352c47; }
+:root[data-theme="dark"] .album-tile.is-selected { border-color: #b79ce0; box-shadow: 0 0 0 2px #b79ce0; }
+:root[data-theme="dark"] .album-tile-add { background: #231d31; border-color: #463a5e; }
+:root[data-theme="dark"] .album-tile-add-plus { background: #2f2642; color: #e6dbf8; }
+:root[data-theme="dark"] .album-tile-add strong { color: #ede5fb; }
+:root[data-theme="dark"] .album-caption-drawer { background: #211b2e; border-color: #362d49; }
+:root[data-theme="dark"] .album-drawer-head strong { color: #e5d8f8; }
+:root[data-theme="dark"] .album-drawer-btn,
+:root[data-theme="dark"] .album-prompt-chip { background: #2c243d; border-color: #413659; color: #d9ccf0; }
+:root[data-theme="dark"] .album-drawer-done { background: #7b61a6; color: #fff; }
 
 .onboarding {
   --signup-paper: #faf8fd;
@@ -9191,6 +9618,7 @@ const DICT = {
   '语音': { 'zh-TW': '語音', en: 'Voice', es: 'Voz', ja: 'ボイス', ko: '음성' },
   '选填': { 'zh-TW': '選填', en: 'Optional', es: 'Opcional', ja: '任意', ko: '선택' },
   '不公开': { 'zh-TW': '不公開', en: 'Hidden', es: 'Oculto', ja: '非公開', ko: '비공개' },
+  '设为不公开': { 'zh-TW': '設為不公開', en: 'Hide', es: 'Ocultar', ja: '非公開にする', ko: '비공개' },
   '已完善': { 'zh-TW': '已完善', en: 'Complete', es: 'Completo', ja: '完了', ko: '완료' },
   '城市已隐藏': { 'zh-TW': '城市已隱藏', en: 'City hidden', es: 'Ciudad oculta', ja: '都市非公開', ko: '도시 비공개' },
   '补充城市与约会意向': { 'zh-TW': '補充城市與約會意向', en: 'Add city & dating goals', es: 'Añade ciudad e intención', ja: '都市と目的を追加', ko: '도시 및 만남 목적 추가' },
@@ -11297,90 +11725,239 @@ async function prepareLocalPhoto(file) {
 function bindAlbumEditor(container, value, verifiedMain = '') {
   const draft = albumDraft(value);
   const remote=draft.remote;
+  const promptChips = ['树荫底下', '周末发呆', '最近最爱的一张', '胶片随手拍'];
   let busy = false;
-  function paint(message = '') {
-    const items = remote
+  let selectedIdx = null;
+  function currentItems() {
+    return remote
       ? (remote.extras || []).map((photo, i) => ({ kind: 'remote', index: i, src: photo.src, label: `生活照 ${i + 1}`, status: photo.status === 'approved' ? '' : '审核中' }))
       : [
           ...draft.secondary.map((key, i) => ({ kind: 'secondary', index: i, key, src: albumSamples[key].src, label: albumSamples[key].label, copy: draft.captions[key] })),
           ...draft.pendingExtras.map((src, i) => ({ kind: 'pending', index: i, src, label: `生活照 ${draft.secondary.length + i + 1}`, copy: draft.pendingCopy[i] }))
         ];
+  }
+  function paint(message = '') {
+    const items = currentItems();
     const total = items.length;
-    const cardsHtml = items.map((item, i) => {
-      const canMove = !remote && ((item.kind === 'secondary' && draft.secondary.length > 1) || (item.kind === 'pending' && draft.pendingExtras.length > 1));
-      const listLen = item.kind === 'secondary' ? draft.secondary.length : draft.pendingExtras.length;
+    if (selectedIdx != null && (selectedIdx < 0 || selectedIdx >= total || remote)) selectedIdx = null;
+    const closeIcon = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5"/></svg>`;
+    const plusIcon = `<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3.25v9.5M3.25 8h9.5"/></svg>`;
+    const tilesHtml = items.map((item, i) => {
       const removeAct = item.kind === 'remote' ? `remote-${item.index}` : item.kind === 'secondary' ? `remove-${item.index}` : `withdraw-${item.index}`;
-      const upAct = item.kind === 'secondary' ? `up-${item.index}` : `pup-${item.index}`;
-      const downAct = item.kind === 'secondary' ? `down-${item.index}` : `pdown-${item.index}`;
-      return `<div class="album-card" data-item-index="${i}">
-        <div class="album-card-thumb">
-          <img src="${item.src}" alt="${item.label}">
-          <span class="album-card-num">${i + 1}</span>
-          ${item.status ? `<span class="album-card-status">${item.status}</span>` : ''}
+      const capText = remote ? (item.status || '已上传') : (item.copy?.title?.trim() || '+ 配文');
+      const hasCap = !remote && Boolean(item.copy?.title?.trim());
+      return `<div class="album-tile${selectedIdx === i ? ' is-selected' : ''}" data-album-select="${i}" data-album-kind="${item.kind}" data-album-sub="${item.index}">
+        <div class="album-tile-hit">
+          <img src="${item.src}" alt="${item.label}" draggable="false">
+          <span class="album-tile-num">${i + 1}</span>
+          ${remote ? `<span class="album-tile-cap">${capText}</span>` : `<button type="button" class="album-tile-cap${hasCap ? ' has-title' : ''}" data-album-act="select-${i}" aria-label="编辑生活照 ${i + 1} 配文" aria-pressed="${selectedIdx === i}">${capText.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</button>`}
         </div>
-        <div class="album-card-fields">
-          <div class="album-card-bar">
-            <span class="album-card-tag">生活照 ${i + 1}</span>
-            <div class="album-card-tools">
-              ${canMove && item.index > 0 ? `<button type="button" class="album-tool-btn" data-album-act="${upAct}" aria-label="上移生活照 ${i + 1}">↑</button>` : ''}
-              ${canMove && item.index < listLen - 1 ? `<button type="button" class="album-tool-btn" data-album-act="${downAct}" aria-label="下移生活照 ${i + 1}">↓</button>` : ''}
-              <button type="button" class="album-tool-btn is-remove" data-album-act="${removeAct}" aria-label="删除生活照 ${i + 1}">✕</button>
-            </div>
-          </div>
-          ${!remote ? `
-            <input type="text" class="album-card-title" maxlength="24" placeholder="标题（如：树荫底下）" aria-label="生活照 ${i + 1} 标题">
-            <textarea class="album-card-note" maxlength="160" rows="2" placeholder="写一句照片背后的故事（选填）" aria-label="生活照 ${i + 1} 说明"></textarea>
-          ` : `<p class="album-card-remote-note">已上传，保存后同步展示</p>`}
-        </div>
+        <button type="button" class="album-tile-remove" data-album-act="${removeAct}" aria-label="删除生活照 ${i + 1}">${closeIcon}</button>
       </div>`;
     }).join('');
+    const emptySlotsCount = Math.max(0, maxExtras - total);
+    const addTilesHtml = Array.from({ length: emptySlotsCount }, (_, idx) => {
+      const primary = idx === 0;
+      return `<label class="album-tile album-tile-add${primary ? '' : ' is-ghost'}">
+        <input type="file" aria-label="添加生活照（${total}/${maxExtras}）" accept="image/jpeg,image/png,image/webp" data-upload="extra">
+        <span class="album-tile-add-plus" aria-hidden="true">${plusIcon}</span>
+        ${primary ? `<strong>添加照片</strong><small>${total}/${maxExtras}</small>` : `<small>空位 ${total + idx + 1}</small>`}
+      </label>`;
+    }).join('');
+
+    let drawerHtml = '';
+    if (!remote && selectedIdx != null && items[selectedIdx]) {
+      const active = items[selectedIdx];
+      const listLen = active.kind === 'secondary' ? draft.secondary.length : draft.pendingExtras.length;
+      const canMoveLeft = active.index > 0;
+      const canMoveRight = active.index < listLen - 1;
+      const upAct = active.kind === 'secondary' ? `up-${active.index}` : `pup-${active.index}`;
+      const downAct = active.kind === 'secondary' ? `down-${active.index}` : `pdown-${active.index}`;
+      drawerHtml = `<div class="album-caption-drawer" data-editing-index="${selectedIdx}">
+        <div class="album-drawer-head">
+          <strong>编辑生活照 ${selectedIdx + 1} 配文</strong>
+          <div class="album-drawer-tools">
+            ${canMoveLeft ? `<button type="button" class="album-drawer-btn" data-album-act="${upAct}" aria-label="前移生活照 ${selectedIdx + 1}">← 前移</button>` : ''}
+            ${canMoveRight ? `<button type="button" class="album-drawer-btn" data-album-act="${downAct}" aria-label="后移生活照 ${selectedIdx + 1}">后移 →</button>` : ''}
+            <button type="button" class="album-drawer-done" data-album-act="done-0">完成</button>
+          </div>
+        </div>
+        <input type="text" class="album-card-title" maxlength="24" placeholder="标题（如：树荫底下）" aria-label="生活照 ${selectedIdx + 1} 标题">
+        <textarea class="album-card-note" maxlength="160" rows="2" placeholder="写一句照片背后的故事（选填）" aria-label="生活照 ${selectedIdx + 1} 说明"></textarea>
+        <div class="album-prompt-chips" role="group" aria-label="快捷标题灵感">${promptChips.map((chip, idx) => `<button type="button" class="album-prompt-chip" data-album-act="chip-${idx}">${chip}</button>`).join('')}</div>
+      </div>`;
+    }
+
     container.innerHTML = inlineMarkup`<legend>个人相册</legend>
       <p class="album-summary">${total}/${maxExtras} 张</p>
-      ${total ? `<div class="album-cards">${cardsHtml}</div>` : ''}
-      ${total < maxExtras ? `<label class="album-add-bar${total ? '' : ' is-empty'}">
-        <input type="file" aria-label="添加生活照（${total}/${maxExtras}）" accept="image/jpeg,image/png,image/webp" data-upload="extra">
-        <span class="album-add-plus" aria-hidden="true">+</span>
-        <span class="album-add-copy"><strong>添加生活照</strong><small>${total ? `还可添加 ${maxExtras - total} 张` : `最多 ${maxExtras} 张，可配标题和故事`}</small></span>
-      </label>` : ''}
+      <div class="album-photo-wall">${tilesHtml}${addTilesHtml}</div>
+      ${drawerHtml || (!remote && total ? `<p class="album-wall-hint">点击照片底部「+ 配文」可编辑文案，按住照片拖拽可调整顺序。</p>` : '')}
       <p role="status" class="album-status"></p>`;
-    if (!remote) {
-      container.querySelectorAll('.album-card').forEach((card, i) => {
-        const copy = items[i].copy;
-        const title = card.querySelector('.album-card-title');
-        const note = card.querySelector('.album-card-note');
-        if (!title || !note || !copy) return;
+
+    if (!remote && selectedIdx != null && items[selectedIdx]?.copy) {
+      const copy = items[selectedIdx].copy;
+      const drawer = container.querySelector('.album-caption-drawer');
+      const title = drawer?.querySelector('.album-card-title');
+      const note = drawer?.querySelector('.album-card-note');
+      if (title && note) {
         title.value = copy.title;
         note.value = copy.text;
-        card.addEventListener('input', () => {
+        drawer.addEventListener('input', () => {
           copy.title = title.value;
           copy.text = note.value;
+          const cap = container.querySelector(`.album-tile[data-album-select="${selectedIdx}"] .album-tile-cap`);
+          if (cap) {
+            const trimmed = title.value.trim();
+            cap.textContent = trimmed || '+ 配文';
+            cap.classList.toggle('has-title', Boolean(trimmed));
+          }
         });
-      });
+      }
     }
     container.querySelector('[role="status"]').textContent = message;
   }
   paint();
+  let dragState = null, suppressClick = false;
+  function clearDragVisuals() {
+    container.querySelectorAll('.album-tile.is-dragging,.album-tile.is-drop-target').forEach(el => {
+      el.classList.remove('is-dragging', 'is-drop-target');
+    });
+  }
+  function reorderSameKind(kind, fromSub, toSub) {
+    if (fromSub === toSub) return false;
+    if (kind === 'secondary') {
+      const [moved] = draft.secondary.splice(fromSub, 1);
+      draft.secondary.splice(toSub, 0, moved);
+      if (selectedIdx === fromSub) selectedIdx = toSub;
+      else if (selectedIdx != null && selectedIdx < draft.secondary.length) {
+        if (fromSub < selectedIdx && toSub >= selectedIdx) selectedIdx--;
+        else if (fromSub > selectedIdx && toSub <= selectedIdx) selectedIdx++;
+      }
+      return true;
+    }
+    if (kind === 'pending') {
+      const [movedImg] = draft.pendingExtras.splice(fromSub, 1);
+      const [movedCopy] = draft.pendingCopy.splice(fromSub, 1);
+      draft.pendingExtras.splice(toSub, 0, movedImg);
+      draft.pendingCopy.splice(toSub, 0, movedCopy);
+      const base = draft.secondary.length;
+      const gFrom = base + fromSub, gTo = base + toSub;
+      if (selectedIdx === gFrom) selectedIdx = gTo;
+      else if (selectedIdx != null && selectedIdx >= base) {
+        if (gFrom < selectedIdx && gTo >= selectedIdx) selectedIdx--;
+        else if (gFrom > selectedIdx && gTo <= selectedIdx) selectedIdx++;
+      }
+      return true;
+    }
+    return false;
+  }
+  container.addEventListener('pointerdown', event => {
+    if (busy || remote || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (event.target.closest('.album-tile-remove')) return;
+    const tile = event.target.closest('.album-tile[data-album-select]');
+    if (!tile) return;
+    dragState = {
+      pointerId: event.pointerId,
+      tile,
+      kind: tile.dataset.albumKind,
+      fromSub: Number(tile.dataset.albumSub),
+      startX: event.clientX,
+      startY: event.clientY,
+      active: false,
+      targetTile: null
+    };
+  });
+  container.addEventListener('pointermove', event => {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    const dx = event.clientX - dragState.startX, dy = event.clientY - dragState.startY;
+    if (!dragState.active) {
+      if (Math.hypot(dx, dy) < 8) return;
+      dragState.active = true;
+      suppressClick = true;
+      dragState.tile.classList.add('is-dragging');
+      try { container.setPointerCapture(event.pointerId); } catch {}
+    }
+    event.preventDefault();
+    const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('.album-tile[data-album-select]');
+    const valid = hit && hit !== dragState.tile && hit.dataset.albumKind === dragState.kind ? hit : null;
+    if (dragState.targetTile && dragState.targetTile !== valid) {
+      dragState.targetTile.classList.remove('is-drop-target');
+    }
+    dragState.targetTile = valid;
+    if (valid) valid.classList.add('is-drop-target');
+  });
+  function finishDrag(event) {
+    if (!dragState || (event && event.pointerId !== dragState.pointerId)) return;
+    const { active, kind, fromSub, targetTile, pointerId } = dragState;
+    dragState = null;
+    clearDragVisuals();
+    try { container.releasePointerCapture(pointerId); } catch {}
+    if (active) {
+      setTimeout(() => { suppressClick = false; }, 180);
+      if (targetTile) {
+        const toSub = Number(targetTile.dataset.albumSub);
+        if (reorderSameKind(kind, fromSub, toSub)) paint('已调整照片顺序');
+      }
+    }
+  }
+  container.addEventListener('pointerup', finishDrag);
+  container.addEventListener('pointercancel', finishDrag);
   container.addEventListener('click', event => {
+    if (suppressClick) { event.preventDefault(); event.stopPropagation(); return; }
     const button = event.target.closest('button[data-album-act]');
     if (!button || busy) return;
     const [action,key] = button.dataset.albumAct.split('-');
     const index = Number(key);
+    if (action === 'select') {
+      if (remote) return;
+      selectedIdx = selectedIdx === index ? null : index;
+      paint();
+      return;
+    }
+    if (action === 'done') {
+      selectedIdx = null;
+      paint();
+      return;
+    }
+    if (action === 'chip') {
+      const items = currentItems();
+      const active = selectedIdx != null ? items[selectedIdx] : null;
+      if (active?.copy && promptChips[index]) {
+        active.copy.title = promptChips[index];
+        paint();
+      }
+      return;
+    }
     if (action === 'cancel'){
       if(draft.pendingMain)draft.pendingMain='';
       else if(remote)remote.pending=null;
     }
     if(action==='remote'&&remote)remote.extras.splice(index,1);
-    if (action === 'withdraw') { draft.pendingExtras.splice(index,1); draft.pendingCopy.splice(index,1); }
-    if (action === 'remove') draft.secondary.splice(index,1);
+    if (action === 'withdraw') {
+      const globalIdx = draft.secondary.length + index;
+      draft.pendingExtras.splice(index,1); draft.pendingCopy.splice(index,1);
+      if (selectedIdx === globalIdx) selectedIdx = null;
+      else if (selectedIdx != null && selectedIdx > globalIdx) selectedIdx--;
+    }
+    if (action === 'remove') {
+      draft.secondary.splice(index,1);
+      if (selectedIdx === index) selectedIdx = null;
+      else if (selectedIdx != null && selectedIdx > index) selectedIdx--;
+    }
     if (action === 'restore') { draft.secondary.push(key); draft.captions[key]??=photoCopy(); }
     if (action === 'up' || action === 'down') {
       const other = index + (action === 'up' ? -1 : 1);
       [draft.secondary[index],draft.secondary[other]] = [draft.secondary[other],draft.secondary[index]];
+      if (selectedIdx === index) selectedIdx = other;
+      else if (selectedIdx === other) selectedIdx = index;
     }
     if (action === 'pup' || action === 'pdown') {
       const other = index + (action === 'pup' ? -1 : 1);
       [draft.pendingExtras[index],draft.pendingExtras[other]] = [draft.pendingExtras[other],draft.pendingExtras[index]];
       [draft.pendingCopy[index],draft.pendingCopy[other]] = [draft.pendingCopy[other],draft.pendingCopy[index]];
+      const gCur = draft.secondary.length + index, gOther = draft.secondary.length + other;
+      if (selectedIdx === gCur) selectedIdx = gOther;
+      else if (selectedIdx === gOther) selectedIdx = gCur;
     }
     paint();
   });
@@ -11393,7 +11970,9 @@ function bindAlbumEditor(container, value, verifiedMain = '') {
     try {
       const src = await prepareLocalPhoto(input.files[0]);
       if (input.dataset.upload === 'main') draft.pendingMain = src;
-      else if (draft.secondary.length + draft.pendingExtras.length+(remote?.extras.length||0) < maxExtras) { draft.pendingExtras.push(src); draft.pendingCopy.push(photoCopy()); }
+      else if (draft.secondary.length + draft.pendingExtras.length+(remote?.extras.length||0) < maxExtras) {
+        draft.pendingExtras.push(src); draft.pendingCopy.push(photoCopy());
+      }
       paint('');
     } catch (error) {
       paint(error instanceof DOMException ? '图片读取失败，请重新选择照片。' : error.message);
@@ -13437,18 +14016,71 @@ const imperialHeightOptions=Array.from({length:27},(_,i)=>{
  const cm=Math.round(totalInches*2.54);
  return {cm,totalInches,label:`${Math.floor(totalInches/12)}'${totalInches%12}"`};
 });
-function measurementInput(id,label,unit,value,placeholder,key=''){
+const ownMeasureSpec={
+ height:{min:145,max:210,fallback:175},
+ weight:{min:40,max:130,fallback:68}
+};
+function ownMeasurementCard(key,label,value){
+ const spec=ownMeasureSpec[key];
  const lang=langConfig().language;
- if(lang==='en'&&key==='height'){
-  const selectedInches=Number.isFinite(Number(value))&&Number(value)>0?Math.round(Number(value)/2.54):null;
-  const options=imperialHeightOptions.map(o=>`<option value="${o.cm}" ${selectedInches===o.totalInches?'selected':''}>${o.label}</option>`).join('');
-  return `<div><label for="${id}">${label}（ft / in）</label><select id="${id}" data-measure-unit="cm"><option value="">${placeholder}</option>${options}</select></div>`;
+ const hasVal=Number.isFinite(Number(value))&&Number(value)>0;
+ const num=hasVal?Math.max(spec.min,Math.min(spec.max,Math.round(Number(value)))):spec.fallback;
+ const pct=((num-spec.min)/(spec.max-spec.min)*100).toFixed(2)+'%';
+ const display=hasVal?formatMeasurement(key,num,lang):translateText('不公开',lang);
+ return `<div class="own-measure-card${hasVal?' is-set':''}" data-measure-key="${key}">
+  <input type="hidden" id="profile-${key}" data-measure-unit="cm" value="${hasVal?num:''}">
+  <div class="own-measure-head">
+   <span class="own-measure-label">${label}</span>
+   <div class="own-measure-right">
+    <output class="own-measure-value" data-no-i18n>${escape(display)}</output>
+    <button type="button" class="own-measure-clear" ${hasVal?'':'hidden'}>设为不公开</button>
+   </div>
+  </div>
+  <div class="own-measure-control">
+   <button type="button" class="own-measure-step" data-step="-1" aria-label="减少${label}">−</button>
+   <div class="own-measure-slider" style="--pct:${pct}">
+    <div class="own-measure-track"></div>
+    <input type="range" min="${spec.min}" max="${spec.max}" step="1" value="${num}" aria-label="${label}">
+   </div>
+   <button type="button" class="own-measure-step" data-step="1" aria-label="增加${label}">+</button>
+  </div>
+  <div class="own-measure-scale" data-no-i18n>
+   <span>${escape(formatMeasurement(key,spec.min,lang))}</span>
+   <span>${escape(formatMeasurement(key,spec.max,lang))}</span>
+  </div>
+ </div>`;
+}
+function bindOwnMeasurementCards(root,onUpdate){
+ const lang=langConfig().language;
+ for(const card of root.querySelectorAll('.own-measure-card')){
+  const key=card.dataset.measureKey, spec=ownMeasureSpec[key];
+  const hidden=card.querySelector(`#profile-${key}`);
+  const range=card.querySelector('input[type="range"]');
+  const slider=card.querySelector('.own-measure-slider');
+  const out=card.querySelector('.own-measure-value');
+  const clearBtn=card.querySelector('.own-measure-clear');
+  const setVal=(next)=>{
+   const hasVal=next!=null&&Number.isFinite(next);
+   const clamped=hasVal?Math.max(spec.min,Math.min(spec.max,Math.round(next))):spec.fallback;
+   hidden.value=hasVal?String(clamped):'';
+   range.value=String(clamped);
+   slider.style.setProperty('--pct',((clamped-spec.min)/(spec.max-spec.min)*100).toFixed(2)+'%');
+   card.classList.toggle('is-set',hasVal);
+   out.textContent=hasVal?formatMeasurement(key,clamped,lang):translateText('不公开',lang);
+   clearBtn.hidden=!hasVal;
+   onUpdate?.();
+  };
+  range.addEventListener('input',()=>setVal(Number(range.value)));
+  range.addEventListener('pointerdown',()=>{if(!hidden.value)setVal(Number(range.value))});
+  clearBtn.addEventListener('click',()=>setVal(null));
+  for(const btn of card.querySelectorAll('.own-measure-step')){
+   btn.addEventListener('click',()=>{
+    const delta=Number(btn.dataset.step)||0;
+    const base=hidden.value?Number(hidden.value):spec.fallback;
+    setVal(base+delta);
+   });
+  }
  }
- if(lang==='en'&&key==='weight'){
-  const lbs=Number.isFinite(Number(value))&&Number(value)>0?Math.round(Number(value)*2.20462262):'';
-  return `<div><label for="${id}">${label}（lbs）</label><input id="${id}" type="number" inputmode="numeric" min="1" step="1" data-measure-unit="lbs" value="${escape(lbs)}" placeholder="${placeholder}"></div>`;
- }
- return `<div><label for="${id}">${label}（${unit}）</label><input id="${id}" type="number" inputmode="decimal" min="0.1" step="0.1" data-measure-unit="${unit}" value="${escape(value)}" placeholder="${placeholder}"></div>`;
 }
 function readMeasurementValue(el){
  if(!el?.value)return null;
@@ -14038,12 +14670,31 @@ function finishPageLoad() {
  app.setAttribute('aria-busy', 'true');
  Promise.all(pending).then(finish);
 }
+function isSettingsPage(){
+ return location.hash.slice(1)==='settings';
+}
 function render(){
  readerMedia?.dispose();
  if(relationList&&relationList.tab!=='blocks')stopRelationList();
  swipeBusy=false;
  applyTheme();
  document.body.classList.toggle('solid',state.solid);document.body.classList.toggle('reduce-motion',state.reduceMotion);
+ if(isSettingsPage()){
+  document.body.classList.remove('chat-open');
+  app.innerHTML=inlineMarkup`<main class="secondary-page settings-page" id="main" tabindex="-1" aria-labelledby="settings-title">
+   <header class="secondary-page-head">
+    <button type="button" class="secondary-page-back" data-action="settings-back" aria-label="返回我的">${icon('arrow')}</button>
+    <h1 id="settings-title" tabindex="-1">隐私与设置</h1>
+    <span aria-hidden="true"></span>
+   </header>
+   <div class="secondary-page-body">${renderSecondary('profile-settings',{icon,state,escape,member:!!kinService?.panel})}</div>
+  </main>`;
+  if(kinService?.panel)bindPrivacySwitches();
+  if(audioControl&&!audioControl.isConnected)stopAudio();
+  applyLanguage(app);
+  syncNumberFlows(app);
+  return;
+ }
  const tab=connectionTab();
  if(tab){
   document.body.classList.remove('chat-open');
@@ -15539,6 +16190,16 @@ function syncRoute(){
  if(kinService?.guest||(!kinService?.member&&route==='onboarding')||(!route&&needsOnboarding)){beginOnboarding();return}
  if(kinService?.member&&route==='onboarding'){navigate('profile');return}
  if(kinService?.member&&route==='discover'&&!state.profile.avatar&&state.profile.album?.remote?.pending){navigate('profile');return}
+ if(isSettingsPage()){
+  stopAudio();
+  if(sheet.open)closeSheet();
+  page='profile';
+  render();
+  finishPageLoad();
+  window.scrollTo({top:0,behavior:'instant'});
+  app.querySelector('#settings-title')?.focus({preventScroll:true});
+  return;
+ }
  if(connectionTab()){
   stopAudio();
   if(sheet.open)closeSheet();
@@ -15772,7 +16433,7 @@ function openSheet(title,body,cls='',{leading='',trailing}={}){
  const replacing=sheet.open;
  sheet.querySelector('.profile-voice-player')?.pause();
  if(!replacing)modalFocus=document.activeElement;
- const hasSettingsParent=replacing&&cls!=='profile-settings-sheet'&&(sheet.classList.contains('profile-settings-sheet')||sheet.hasAttribute('data-profile-child'));
+ const hasSettingsParent=(isSettingsPage()&&cls!=='profile-settings-sheet')||(replacing&&cls!=='profile-settings-sheet'&&(sheet.classList.contains('profile-settings-sheet')||sheet.hasAttribute('data-profile-child')));
  sheet.toggleAttribute('data-profile-child',hasSettingsParent);
  if(hasSettingsParent&&!leading)leading=`<button data-action="profile-settings" aria-label="返回隐私与设置">${icon('arrow')}</button>`;
  resetDetailDismiss();
@@ -15891,7 +16552,7 @@ function editOwnProfile(draft = state.profile) {
   <section id="own-discovery-fields" class="own-card" aria-labelledby="own-discovery-title">
    <div class="own-card-head"><h3 id="own-discovery-title" class="own-card-title">发现资料</h3><span class="own-card-badge">展示在发现页</span></div>
    <p class="muted">选填。填写后的内容会完整展示在你的发现页名片中。</p>
-   <div class="measurement-fields">${Object.entries(measurements).map(([key,{label,unit}])=>measurementInput('profile-'+key,label,unit,draft[key],'不公开',key)).join('')}</div>
+   <div class="own-measure-stack">${Object.entries(measurements).map(([key,{label}])=>ownMeasurementCard(key,label,draft[key])).join('')}</div>
    ${discoveryProfileFields.map(choiceGroup).join('')}
    <div class="own-field-head"><label for="profile-weekend">我的理想周末</label><span class="own-char-count" id="weekend-char-count">${(draft.weekend||'').length}/160</span></div>
    <textarea id="profile-weekend" maxlength="160" placeholder="例如：找家咖啡店坐一会儿，再去看电影。">${escape(draft.weekend)}</textarea>
@@ -15984,6 +16645,7 @@ function editOwnProfile(draft = state.profile) {
  };
  editor.addEventListener('input', syncEditorMeta);
  editor.addEventListener('change', syncEditorMeta);
+ bindOwnMeasurementCards(editor, syncEditorMeta);
  editor.querySelector('#own-album-editor').addEventListener('click', () => setTimeout(syncEditorMeta, 0));
  const sectionNav = editor.querySelector('.own-section-nav');
  let navDragged = false;
@@ -16118,14 +16780,13 @@ async function exportCroppedAvatar(img,{sx,sy,sSize}){
 }
 
 function openQuickAvatarSheet(pick){
- const hasCustom=isVerifiedAvatar(state.profile?.avatar);
  const currentSrc=ownAvatarSrc();
  let cropImg=null, cropUrl='', busy=false;
  let cropSize=272, baseScale=1, zoom=1, offsetX=0, offsetY=0;
  const cleanupUrl=()=>{if(cropUrl){URL.revokeObjectURL(cropUrl);cropUrl='';cropImg=null}};
 
- openSheet('头像',`<div class="qq-avatar-wrap" data-mode="view">
-  <div class="qq-view-stage" id="qa-view-stage">
+ openSheet('头像',`<div class="qq-avatar-wrap${pick?' is-pick-only':''}" data-mode="view">
+  ${pick?'':`<div class="qq-view-stage" id="qa-view-stage">
    <div class="qq-avatar-canvas">
     <img id="qa-hero-img" src="${currentSrc}" alt="头像预览">
    </div>
@@ -16133,7 +16794,7 @@ function openQuickAvatarSheet(pick){
     <button type="button" class="qq-pill is-primary" id="qa-open-menu">更换头像</button>
     <button type="button" class="qq-pill" id="qa-save-local">保存图片</button>
    </div>
-  </div>
+  </div>`}
   <div class="qq-crop-stage" id="qa-crop-stage" hidden>
    <p class="qq-crop-tip">移动和缩放</p>
    <div class="qq-crop-viewport" id="qa-crop-viewport">
@@ -16166,15 +16827,13 @@ function openQuickAvatarSheet(pick){
       <span>拍一张照片</span>
       <input type="file" accept="image/*" capture="user" data-qa-camera>
      </label>
-     <button type="button" class="qq-as-item" data-qa-download>保存图片</button>
-     ${hasCustom?'<button type="button" class="qq-as-item is-danger" data-qa-reset>恢复默认头像</button>':''}
     </div>
     <button type="button" class="qq-as-cancel" data-qa-as-close>取消</button>
    </div>
   </div>
  </div>`,'qq-avatar-sheet',{
   leading:`<button type="button" data-action="close" aria-label="返回我的">${icon('arrow')}</button>`,
-  trailing:`<button type="button" id="qa-more-btn" aria-label="更多操作">${icon('more')}</button>`
+  trailing:'<span aria-hidden="true"></span>'
  });
 
  const wrap=sheet.querySelector('.qq-avatar-wrap');
@@ -16187,16 +16846,21 @@ function openQuickAvatarSheet(pick){
  const zoomRange=sheet.querySelector('#qa-zoom-range');
  const errorEl=sheet.querySelector('#qa-error');
  const doneBtn=sheet.querySelector('#qa-crop-done');
- const moreBtn=sheet.querySelector('#qa-more-btn');
  const t=s=>translateText(s,langConfig().language);
 
- const setMenuOpen=open=>{asBackdrop.hidden=!open};
+ const setMenuOpen=open=>{
+  asBackdrop.hidden=!open;
+  wrap.classList.toggle('is-menu-open',open);
+ };
+ const closeMenu=()=>{
+  if(pick&&wrap.dataset.mode!=='crop'){closeSheet();return}
+  setMenuOpen(false);
+ };
  if(pick)setMenuOpen(true);
  const setMode=mode=>{
   wrap.dataset.mode=mode;
-  viewStage.hidden=mode!=='view';
+  if(viewStage)viewStage.hidden=mode!=='view';
   cropStage.hidden=mode!=='crop';
-  if(moreBtn)moreBtn.hidden=mode!=='view';
   errorEl.hidden=true;
  };
  const clampAndPaint=()=>{
@@ -16246,30 +16910,21 @@ function openQuickAvatarSheet(pick){
  };
 
  sheet.addEventListener('close',cleanupUrl,{once:true});
- sheet.querySelector('#qa-open-menu').onclick=()=>setMenuOpen(true);
- if(moreBtn)moreBtn.onclick=()=>setMenuOpen(true);
- sheet.querySelector('#qa-save-local').onclick=downloadAvatar;
- sheet.querySelector('[data-qa-download]').onclick=downloadAvatar;
- sheet.querySelector('[data-qa-as-close]').onclick=()=>setMenuOpen(false);
- asBackdrop.onclick=e=>{if(e.target===asBackdrop)setMenuOpen(false)};
- sheet.querySelector('[data-qa-reset]')?.addEventListener('click',()=>{
-  setMenuOpen(false);
-  const previous=state.profile;
-  const nextAlbum=previous.album?{...previous.album,pendingMain:''}:previous.album;
-  state.profile={...previous,avatar:'',album:nextAlbum};
-  save();
-  upsertSavedAccount(ensureAccountId(),state);
-  closeSheet();
-  render();
-  toast('已恢复默认头像');
- });
+ sheet.querySelector('#qa-open-menu')?.addEventListener('click',()=>setMenuOpen(true));
+ sheet.querySelector('#qa-save-local')?.addEventListener('click',downloadAvatar);
+ sheet.querySelector('[data-qa-as-close]').onclick=closeMenu;
+ asBackdrop.onclick=e=>{if(e.target===asBackdrop)closeMenu()};
  sheet.querySelectorAll('[data-qa-file],[data-qa-camera]').forEach(input=>{
   input.onchange=()=>{
    const file=input.files?.[0];
    if(file)void enterCrop(file).finally(()=>{input.value=''})
   };
  });
- sheet.querySelector('#qa-crop-cancel').onclick=()=>{cleanupUrl();setMode('view')};
+ sheet.querySelector('#qa-crop-cancel').onclick=()=>{
+  cleanupUrl();
+  if(pick){closeSheet();return}
+  setMode('view');
+ };
 
  let drag=null;
  cropViewport.addEventListener('pointerdown',e=>{
@@ -16977,8 +17632,9 @@ function bindVisitorTab(initial){
  void read();
 }
 function bindPrivacySwitches(){
- const switches=[...sheet.querySelectorAll('button[role=switch]')];
- const active=()=>sheet.open&&switches[0]?.isConnected;
+ const root=app.querySelector('.settings-page')||sheet;
+ const switches=[...root.querySelectorAll('button[role=switch]')];
+ const active=()=>Boolean(switches[0]?.isConnected);
  let settings;
  function busy(value){
   for(const el of switches){
@@ -17019,13 +17675,22 @@ function bindPrivacySwitches(){
  void load();
 }
 function openProfileSettings(){
- openSheet('隐私与设置',renderSecondary('profile-settings',{icon,state,escape,member:!!kinService?.panel}),'profile-settings-sheet',{
-  leading:`<button type="button" data-action="close" aria-label="返回我的">${icon('arrow')}</button>`,
-  trailing:''
- });
- if(kinService?.panel)bindPrivacySwitches();
+ if(sheet.open)closeSheet();
+ if(isSettingsPage()){render();return}
+ stopAudio();
+ history.pushState({fromKinPage:true},'','#settings');
+ syncRoute();
 }
 function refreshProfileSettings(){
+ if(isSettingsPage()){
+  const body=app.querySelector('.settings-page .secondary-page-body');
+  if(body){
+   body.innerHTML=renderSecondary('profile-settings',{icon,state,escape,member:!!kinService?.panel});
+   if(kinService?.panel)bindPrivacySwitches();
+   applyLanguage(body);
+  }
+  return;
+ }
  render();
  modalFocus=app.querySelector('.topbar [data-action="profile-settings"]');
 }
@@ -18725,15 +19390,15 @@ const actions={
   openSheet('个人资料',`<article class="person-detail-flow">
    <figure class="detail-hero album-cover">
     <div class="detail-hero-carousel" role="region" aria-label="${escape(p.name)} 的相册">${album.map(item=>`<div class="detail-hero-slide"><img src="${escape(item.photo)}" alt="${escape(item.title)}" draggable="false"></div>`).join('')}</div>
-    <figcaption class="detail-hero-caption">
+    <figcaption class="detail-hero-caption${album.length>1?' has-carousel-bars':''}">
      <div class="detail-hero-name">
       <h2>${escape(p.name)}<span>, ${p.age}</span></h2>
       ${positions.includes(p.position)?`<span class="detail-hero-pos">${escape(positionLabel(p.position,langConfig().language))}</span>`:''}
      </div>
      <p class="detail-hero-meta">${escape([p.city,p.intent].filter(Boolean).join(' · '))}</p>
     </figcaption>
+    ${album.length>1?`<div class="detail-carousel-dots" role="tablist" aria-label="切换照片">${album.map((item,i)=>`<button type="button" data-action="album-photo" data-id="${i}" aria-pressed="${i===0}" aria-label="查看第 ${i+1} 张：${escape(item.title)}"></button>`).join('')}</div>`:''}
    </figure>
-   ${album.length>1?`<div class="detail-carousel-dots" role="tablist" aria-label="切换照片">${album.map((item,i)=>`<button type="button" data-action="album-photo" data-id="${i}" aria-pressed="${i===0}" aria-label="查看第 ${i+1} 张：${escape(item.title)}"></button>`).join('')}</div>`:''}
    <section class="detail-card">
     <h3>关于我</h3>
     <p class="detail-bio">${escape(p.bio)}</p>
@@ -18784,7 +19449,17 @@ const actions={
  'follow-list'(id){
   if(id===connectionTab()&&relationList?.noticeId){bindRelationList(id);return}
   if(!Object.hasOwn(connectionTabs,id)||id===connectionTab())return;
-  if(connectionTab()){
+  if(isSettingsPage()){
+  stopAudio();
+  if(sheet.open)closeSheet();
+  page='profile';
+  render();
+  finishPageLoad();
+  window.scrollTo({top:0,behavior:'instant'});
+  app.querySelector('#settings-title')?.focus({preventScroll:true});
+  return;
+ }
+ if(connectionTab()){
    history.replaceState(history.state,'',`#connections/${id}`);
    render();
    app.querySelector('[data-action="follow-list"][aria-pressed="true"]').focus({preventScroll:true});
@@ -18956,7 +19631,7 @@ syncRoute();
  },
  'toggle-visitors'(id,control){
   state.visitorEnabled=!state.visitorEnabled;save();
-  if(control.closest('.profile-settings-sheet')){
+  if(control.closest('.profile-settings-sheet,.settings-page')){
    control.setAttribute('aria-checked',String(state.visitorEnabled));refreshProfileSettings();
   }else{
    render();app.querySelector('.visitor-consents [data-action="toggle-visitors"]')?.focus({preventScroll:true});
@@ -19371,6 +20046,10 @@ syncRoute();
   toast('已删除该消息');
  },
  'profile-settings':openProfileSettings,
+ 'settings-back'(){
+  if(history.state?.fromKinPage)history.back();
+  else navigate('profile');
+ },
  'blocklist-settings':openBlocklistSettings,
  async 'unblock-person'(id){
   const pid=Number(id),p=person(pid)||extraPersonById(pid);
