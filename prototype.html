@@ -2632,29 +2632,44 @@ dialog:is(.heart-shop, .wallet-dialog) {
 /* NumberFlow digit roller */
 .kin-nf {
   display: inline-flex;
-  align-items: baseline;
-  overflow: hidden;
-  line-height: 1.08;
+  align-items: center;
+  gap: 0;
+  line-height: 1.25;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
 }
 .kin-nf-col {
   position: relative;
   display: inline-block;
-  height: 1.08em;
+  flex: none;
+  height: 1.25em;
   overflow: hidden;
+  vertical-align: middle;
 }
 .kin-nf-track {
   display: flex;
   flex-direction: column;
-  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  height: 1000%;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 .kin-nf-digit {
-  height: 1.08em;
-  display: grid;
-  place-items: center;
+  flex: 0 0 10%;
+  height: 10%;
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.kin-nf-lit { display: inline-block; }
+.kin-nf-lit {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 1.25em;
+  line-height: 1.25;
+  white-space: pre;
+}
 
 /* Sonner stacked push notifications */
 .kin-sonner-host {
@@ -2717,19 +2732,19 @@ dialog:is(.heart-shop, .wallet-dialog) {
   color: var(--ink); box-shadow: 0 4px 16px rgba(45, 30, 68, 0.05);
 }
 .account-starter-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px;
   padding-bottom: 9px; border-bottom: 1px solid rgba(59, 48, 73, 0.07);
 }
 .account-starter-kicker {
-  display: inline-flex; align-items: center; gap: 5px;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
   font-size: 12px; font-weight: 700; color: var(--plum);
 }
 .account-starter-kicker .icon { width: 14px; height: 14px; }
 .account-starter-timer {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 2px 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 0; flex-shrink: 0; white-space: nowrap;
+  padding: 3px 9px; border-radius: 999px;
   background: #fdf3e4; color: #8c5a12;
-  font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+  font-size: 11px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums;
 }
 .account-starter-main {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -15444,7 +15459,7 @@ function renderNumberFlowEl(el,nextText,{animateFromPrevious=true}={}){
  const alreadyFlow=el.classList.contains('kin-nf')&&existing.length===chars.length&&chars.every((ch,i)=>/\d/.test(ch)?existing[i]?.classList.contains('kin-nf-col'):existing[i]?.classList.contains('kin-nf-lit'));
  if(alreadyFlow){
   chars.forEach((ch,i)=>{
-   if(/\d/.test(ch))existing[i].firstElementChild.style.transform=`translateY(-${Number(ch)*1.08}em)`;
+   if(/\d/.test(ch))existing[i].firstElementChild.style.transform=`translateY(-${Number(ch)*10}%)`;
    else if(existing[i].textContent!==ch)existing[i].textContent=ch;
   });
   if(flowKey)lastFlowValues.set(flowKey,text);
@@ -15470,7 +15485,7 @@ function renderNumberFlowEl(el,nextText,{animateFromPrevious=true}={}){
     track.appendChild(cell);
    }
    const startDigit=prevDigits&&/\d/.test(prevDigits[i])?Number(prevDigits[i]):Number(ch);
-   track.style.transform=`translateY(-${startDigit*1.08}em)`;
+   track.style.transform=`translateY(-${startDigit*10}%)`;
    col.appendChild(track);
    el.appendChild(col);
    if(startDigit!==Number(ch))tracks.push([track,Number(ch)]);
@@ -15484,7 +15499,7 @@ function renderNumberFlowEl(el,nextText,{animateFromPrevious=true}={}){
  });
  if(tracks.length){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   for(const [track,target] of tracks)track.style.transform=`translateY(-${target*1.08}em)`;
+   for(const [track,target] of tracks)track.style.transform=`translateY(-${target*10}%)`;
   }));
  }
  if(flowKey)lastFlowValues.set(flowKey,text);
