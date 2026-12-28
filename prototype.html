@@ -802,13 +802,28 @@ body.reduce-motion .discover-modes::before { transition: none; }
 .nearby-example-note { margin: 0 2px 12px; color: var(--muted); font-size: 12px; }
 .nearby-list {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px; margin: 0; padding: 0; list-style: none;
+  gap: 12px; margin: 0; padding: 0 0 24px; list-style: none;
 }
 .nearby-card {
   position: relative; aspect-ratio: 3 / 4; border-radius: 20px; overflow: hidden;
   background: #2b2333; box-shadow: 0 6px 18px rgba(45, 34, 61, 0.1);
   transition: transform .16s cubic-bezier(.22, 1, .36, 1);
 }
+/* Anonymous artwork only. Never load a locked member's portrait. */
+.nearby-masked::before {
+  content: ""; position: absolute; inset: -12%; filter: blur(12px);
+  background: radial-gradient(ellipse 20% 23% at 50% 39%, #b99c9c 90%, transparent),
+    radial-gradient(ellipse 43% 36% at 50% 90%, #584963 90%, transparent),
+    linear-gradient(140deg, #d9cdd8, #968aa4);
+}
+.nearby-masked:nth-child(3n)::before { filter: blur(12px) hue-rotate(25deg); }
+.nearby-masked:nth-child(3n+1)::before { filter: blur(12px) hue-rotate(-36deg); }
+.nearby-masked button {
+  position: absolute; inset: 0; width: 100%; color: white; background: rgb(28 18 47 / 33%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; font-size: 14px; font-weight: 700;
+}
+.nearby-masked svg { width: 22px; height: 22px; }
 .nearby-card:has(.nearby-person:active) { transform: scale(.975); }
 .nearby-person {
   position: absolute; inset: 0; display: block; width: 100%; height: 100%;
@@ -839,23 +854,24 @@ body.reduce-motion .discover-modes::before { transition: none; }
   content: ""; width: 6px; height: 6px; border-radius: 50%; background: #6ff0a8;
 }
 .nearby-info {
-  position: absolute; inset: auto 0 0; z-index: 1; display: grid; gap: 4px;
-  padding: 44px 48px 12px 12px; pointer-events: none;
-  background: linear-gradient(to top, rgba(24, 17, 32, 0.92) 0%, rgba(24, 17, 32, 0.56) 58%, transparent 100%);
+  position: absolute; inset: auto 0 0; z-index: 1; display: grid; gap: 3px;
+  padding: 50px 46px 11px 11px; pointer-events: none;
+  background: linear-gradient(to top, rgba(16, 11, 24, 0.94) 0%, rgba(16, 11, 24, 0.66) 54%, rgba(16, 11, 24, 0.16) 82%, transparent 100%);
 }
-.nearby-name { display: flex; align-items: baseline; gap: 5px; min-width: 0; }
+.nearby-name { display: flex; align-items: baseline; gap: 5px; min-width: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
 .nearby-name b { font-size: 16px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nearby-name small { flex: none; font-size: 12px; color: rgba(255, 255, 255, 0.86); font-variant-numeric: tabular-nums; }
-.nearby-meta { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.nearby-name small { flex: none; font-size: 12px; color: rgba(255, 255, 255, 0.9); font-variant-numeric: tabular-nums; }
+.nearby-meta { display: flex; align-items: center; gap: 3.5px; min-width: 0; }
 .nearby-position {
-  flex: none; padding: 1.5px 5px; border-radius: 6px; white-space: nowrap;
-  background: rgba(255, 255, 255, 0.22); color: #fff;
+  flex: none; padding: 1.5px 4.5px; border-radius: 6px; white-space: nowrap;
+  background: rgba(255, 255, 255, 0.24); color: #fff;
   font-size: 10.5px; font-weight: 700; line-height: 1.25;
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .nearby-intent {
   min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 10.5px; color: rgba(255, 255, 255, 0.86); line-height: 1.3;
+  font-size: 10.5px; color: rgba(255, 255, 255, 0.92); line-height: 1.3;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 .nearby-chat {
   position: absolute; right: 10px; bottom: 10px; z-index: 2;
@@ -1335,6 +1351,7 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
 .online-friends > button { flex: none; }
 .online-friends > button:focus-visible { outline-offset: -2px; border-radius: 10px; }
 .secondary .online-friends, .secondary .new-likes { padding-bottom: 4px; }
+.visitor-preview .new-likes { align-items: flex-start; }
 .feed-post, .conversation-row, .account-tools, .account-wallet { border-color: var(--rule-neutral); }
 .portal-icon.rose, .portal-icon.ice, .portal-icon.sand { background: #f5f3f1; color: #514b51; }
 .new-like-placeholder, .incoming-placeholder { background: #eae7e8; }
@@ -1345,7 +1362,7 @@ body.reduce-motion .portrait-reader { transform: translate3d(var(--swipe-offset)
     linear-gradient(145deg, var(--soft), var(--lilac));
   display: grid;
   gap: 16px;
-  padding-bottom: 16px;
+  padding-bottom: 34px;
 }
 .visitor-preview .section-title {
   margin: 4px 0 -6px;
@@ -1818,31 +1835,31 @@ body.reduce-motion .secondary-page { animation: none; }
 .points-summary strong { display: block; margin-top: 2px; line-height: 1.05; font-size: 39px; font-weight: 650; letter-spacing: -.045em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; max-width: 65%; }
 .points-recharge { display: flex; align-items: center; gap: 7px; min-height: 44px; margin-top: 12px; padding: 0 12px; border-radius: 12px; background: var(--plum); color: var(--paper); font-size: 13px; font-weight: 700; }
 .points-recharge .icon { width: 14px; height: 14px; }
-.points-benefits { position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 15px -16px 0; padding: 12px 14px; list-style: none; }
-.points-benefits li { min-width: 0; display: grid; align-content: start; gap: 2px; padding: 0 7px; }
-.points-benefits li:first-child { padding-left: 0; }
-.points-benefits li:last-child { padding-right: 0; }
-.points-benefits li + li { border-left: 1px solid var(--brand-border); }
-.points-benefits .icon { width: 17px; height: 17px; margin-bottom: 4px; color: var(--pink); }
-.points-benefits b { font-size: 12.5px; font-weight: 650; white-space: nowrap; }
-.points-benefits small { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
-@media (max-width: 350px) {
-  .points-benefits { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 0; }
-  .points-benefits li { padding: 0 10px; }
-  .points-benefits li:nth-child(odd) { padding-left: 0; border-left: 0; }
-  .points-benefits li:nth-child(even) { padding-right: 0; border-left: 1px solid var(--brand-border); }
-  .points-benefits b { font-size: 13px; }
-  .points-benefits small { font-size: 11px; }
+.points-benefits {
+  position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px; margin: 14px 0 0; padding: 12px 0 0;
+  border-top: 1px solid var(--brand-border); list-style: none;
 }
+.points-benefits li {
+  min-width: 0; display: grid; align-content: start; gap: 3px;
+  padding: 9px 11px; border: 1px solid var(--brand-border); border-radius: 13px;
+  background: rgba(255, 255, 255, 0.86);
+}
+.points-benefit-head { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.points-benefits .icon { width: 14px; height: 14px; margin: 0; flex: none; color: var(--pink); }
+.points-benefits b { font-size: 12.5px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.points-benefits small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-theme="dark"] .points-benefits li { background: rgba(28, 23, 39, 0.82); border-color: var(--brand-border); }
 .account-tasks { margin-top: 12px; padding: 8px 10px; border: 1px solid #ebe6ee; border-radius: 16px; }
 .account-overview .rewards-strip { padding: 0; border: 0; border-radius: 0; }
 .account-overview .reward-entry { display: flex; align-items: center; gap: 9px; font-size: 14px; }
 .account-overview .reward-entry small { color: #665e6c; font-size: 12px; margin-top: 2px; }
 .account-overview .reward-entry > .icon { width: 14px; height: 14px; color: #665e6c; }
-.account-overview .rewards-strip [data-action=claim-all] { padding: 0 11px; font-size: 13px; }
+.account-overview .rewards-strip [data-action=claim-all] { padding: 0 12px; font-size: 13px; }
+.account-overview .rewards-strip [data-action=claim-all]:disabled { opacity: 0.72; background: var(--soft); color: var(--muted); border: 1px solid var(--brand-border); }
 .account-task-list { margin: 6px 4px 0; padding: 0; list-style: none; font-size: 13px; }
-.account-task-list li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px; min-height: 36px; padding-block: 4px; border-top: 1px solid #f0eaf1; }
-.account-task-list small { text-align: right; color: #665e6c; font-size: 11px; }
+.account-task-list li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px; min-height: 36px; padding-block: 5px; border-top: 1px solid #f0eaf1; }
+.account-task-list small { text-align: right; color: #665e6c; font-size: 11px; line-height: 1.35; text-wrap: balance; }
 .account-task-list b { color: var(--ink-plum); font-variant-numeric: tabular-nums; }
 .account-gift {
   width: 100%; min-height: 62px; margin-top: 12px; display: flex; align-items: center; gap: 10px;
@@ -2315,42 +2332,55 @@ dialog:is(.heart-shop, .wallet-dialog) {
 .own-measure-control { display: grid; grid-template-columns: 32px minmax(0,1fr) 32px; align-items: center; gap: 10px; }
 .own-measure-step {
   display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 50%;
-  border: 1px solid var(--brand-border); background: var(--paper); color: var(--plum);
-  font-size: 17px; font-weight: 600; line-height: 1;
+  border: 1px solid var(--brand-border); background: var(--paper); color: var(--muted);
+  font-size: 17px; font-weight: 600; line-height: 1; opacity: .55;
+  transition: opacity .15s ease, color .15s ease, transform .12s ease;
 }
+.own-measure-card.is-set .own-measure-step { opacity: 1; color: var(--plum); }
 .own-measure-step:active { transform: scale(.93); background: var(--lilac); }
 .own-measure-slider { position: relative; height: 32px; display: flex; align-items: center; }
 .own-measure-track {
   position: absolute; inset: 13px 0; border-radius: 999px;
-  background: linear-gradient(to right, var(--plum) var(--pct, 50%), #dcd4e6 var(--pct, 50%));
-  opacity: .35; transition: opacity .15s ease;
+  background: #e3ddea;
+  opacity: 1; transition: background .15s ease;
 }
-.own-measure-card.is-set .own-measure-track { opacity: 1; }
+.own-measure-card.is-set .own-measure-track {
+  background: linear-gradient(to right, var(--plum) var(--pct, 50%), #dcd4e6 var(--pct, 50%));
+}
 .own-measure-slider input[type=range] {
   position: relative; z-index: 1; width: 100%; height: 32px; margin: 0; padding: 0; border: 0;
   background: transparent; appearance: none; cursor: grab;
 }
 .own-measure-slider input[type=range]::-webkit-slider-thumb {
   appearance: none; width: 22px; height: 22px; border-radius: 50%;
-  border: 2.5px solid #9b8fb0; background: #fff; box-shadow: 0 2px 6px rgba(45, 34, 61, 0.16);
+  border: 2.5px solid #bfb5cd; background: #fff; box-shadow: 0 1px 4px rgba(45, 34, 61, 0.12);
 }
-.own-measure-card.is-set .own-measure-slider input[type=range]::-webkit-slider-thumb { border-color: var(--plum); }
+.own-measure-card.is-set .own-measure-slider input[type=range]::-webkit-slider-thumb {
+  border-color: var(--plum); box-shadow: 0 2px 6px rgba(45, 34, 61, 0.18);
+}
 .own-measure-slider input[type=range]::-moz-range-thumb {
   width: 20px; height: 20px; border-radius: 50%;
-  border: 2.5px solid #9b8fb0; background: #fff; box-shadow: 0 2px 6px rgba(45, 34, 61, 0.16);
+  border: 2.5px solid #bfb5cd; background: #fff; box-shadow: 0 1px 4px rgba(45, 34, 61, 0.12);
 }
-.own-measure-card.is-set .own-measure-slider input[type=range]::-moz-range-thumb { border-color: var(--plum); }
+.own-measure-card.is-set .own-measure-slider input[type=range]::-moz-range-thumb {
+  border-color: var(--plum); box-shadow: 0 2px 6px rgba(45, 34, 61, 0.18);
+}
 .own-measure-scale {
   display: flex; justify-content: space-between; margin-top: -4px; padding-inline: 42px;
   font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.own-measure-hint {
+  margin: -2px 0 0; font-size: 11px; color: var(--muted); text-align: center; line-height: 1.35;
 }
 :root[data-theme="dark"] .own-measure-card { background: #1d1828; border-color: #342b47; }
 :root[data-theme="dark"] .own-measure-card.is-set { background: #262036; border-color: #4a3b68; }
 :root[data-theme="dark"] .own-measure-card.is-set .own-measure-value { color: #f3eefc; }
 :root[data-theme="dark"] .own-measure-clear,
-:root[data-theme="dark"] .own-measure-step { background: #2d253d; border-color: #413659; color: #dfd2f5; }
-:root[data-theme="dark"] .own-measure-track { background: linear-gradient(to right, #9d80cf var(--pct, 50%), #3c3350 var(--pct, 50%)); }
-:root[data-theme="dark"] .own-measure-slider input[type=range]::-webkit-slider-thumb { background: #1e1a28; border-color: #7c6b9c; }
+:root[data-theme="dark"] .own-measure-step { background: #2d253d; border-color: #413659; color: #a79abf; }
+:root[data-theme="dark"] .own-measure-card.is-set .own-measure-step { color: #dfd2f5; }
+:root[data-theme="dark"] .own-measure-track { background: #342c44; }
+:root[data-theme="dark"] .own-measure-card.is-set .own-measure-track { background: linear-gradient(to right, #9d80cf var(--pct, 50%), #3c3350 var(--pct, 50%)); }
+:root[data-theme="dark"] .own-measure-slider input[type=range]::-webkit-slider-thumb { background: #1e1a28; border-color: #6b5e84; }
 :root[data-theme="dark"] .own-measure-card.is-set .own-measure-slider input[type=range]::-webkit-slider-thumb { border-color: #b79ce0; }
 .own-card > label:first-of-type { margin-top: 12px; }
 .own-card label { font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
@@ -2431,11 +2461,11 @@ dialog:is(.heart-shop, .wallet-dialog) {
 .own-kink-picker .kink-options input:focus-visible + span { outline: 2px solid #8071a2; outline-offset: 2px; }
 .own-progress-card {
   position: sticky; top: 0; z-index: 6;
-  display: grid; gap: 8px; padding: 13px 14px;
-  background: var(--paper); border: 1px solid var(--brand-border); border-radius: 18px;
-  box-shadow: 0 2px 10px rgba(45, 34, 61, 0.04);
+  display: grid; gap: 8px; margin: 0 -16px; padding: 11px 16px 10px;
+  background: var(--paper); border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  box-shadow: 0 4px 12px rgba(45, 34, 61, 0.04);
 }
-#own-profile-form .own-card { scroll-margin-top: 108px; }
+#own-profile-form .own-card { scroll-margin-top: 102px; }
 .own-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .own-progress-head strong { font-size: 13.5px; font-weight: 700; color: var(--plum); font-variant-numeric: tabular-nums; }
 .own-progress-head small { font-size: 11.5px; color: var(--muted); text-align: right; }
@@ -2524,6 +2554,7 @@ dialog:is(.heart-shop, .wallet-dialog) {
 .wallet-pack-row.is-selected .wallet-pack-row-price { background: var(--plum); color: #fff; }
 .wallet-submit-btn { width: 100%; }
 .wallet-footnote { margin: 10px 0 0; text-align: center; font-size: 11.5px; color: var(--muted); }
+.wallet-dialog.wallet-ledger-sheet .sheet-body { grid-auto-rows: max-content; }
 .wallet-ledger-filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; }
 .wallet-filter-chip {
   flex: none; padding: 5px 12px; border-radius: 999px; border: 0;
@@ -2670,6 +2701,7 @@ dialog:is(.heart-shop, .wallet-dialog) {
   line-height: 1.25;
   white-space: pre;
 }
+.kin-nf-lit.is-space { min-width: 0.28em; }
 
 /* Sonner stacked push notifications */
 .kin-sonner-host {
@@ -2726,14 +2758,14 @@ dialog:is(.heart-shop, .wallet-dialog) {
 
 .account-starter-card { margin: 2px 0 4px; }
 .account-starter-btn {
-  display: grid; gap: 11px; width: 100%; padding: 14px 16px; text-align: left;
+  display: grid; gap: 8px; width: 100%; padding: 13px 15px; text-align: left;
   border-radius: 22px; border: 1px solid #e6dcf3;
   background: linear-gradient(135deg, #ffffff 0%, #f8f3ff 100%);
   color: var(--ink); box-shadow: 0 4px 16px rgba(45, 30, 68, 0.05);
 }
 .account-starter-top {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px;
-  padding-bottom: 9px; border-bottom: 1px solid rgba(59, 48, 73, 0.07);
+  padding-bottom: 8px; border-bottom: 1px solid rgba(59, 48, 73, 0.07);
 }
 .account-starter-kicker {
   display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
@@ -2862,6 +2894,7 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor, .p
 }
 #sheet .sheet-body:focus { outline: none; }
 #sheet:is(.own-profile-editor, .person-detail-sheet) .sheet-body { padding-bottom: 0; }
+#sheet.own-profile-editor .sheet-body { padding-top: 0; }
 #own-voice-card { margin-bottom: 10px; }
 .visitor-view-label {
   padding: 5px 9px; border-radius: 16px; background: #efe7f6;
@@ -3958,8 +3991,8 @@ body #sheet:is(.own-profile-preview, .chat-profile-page, .own-profile-editor, .p
   color: var(--plum); font-size: 11.5px; font-weight: 650; line-height: 1.45;
 }
 .messages-view .conversation-more {
-  width: 30px; height: 40px; border-radius: 8px;
-  color: var(--muted); opacity: 0.55;
+  width: 32px; height: 32px; border-radius: 50%;
+  color: var(--ink); opacity: 0.62; align-self: center;
 }
 .messages-view .conversation-more:hover,
 .messages-view .conversation-more:active { opacity: 1; background: var(--soft); }
@@ -4357,12 +4390,14 @@ body.reduce-motion .portrait-cover-photo img { transform: none !important; trans
 }
 .secondary .quiet-empty .empty-cta,
 .connections-page .quiet-empty .empty-cta,
+.likes-empty-card .btn.primary.likes-empty-cta,
 .picks-empty .btn.primary,
 .nearby-empty .btn.primary {
   margin-top: 8px;
   min-height: 42px;
   padding: 0 22px;
   border-radius: 999px;
+  border-color: transparent;
   background: var(--plum);
   color: #fff;
   font-size: 13.5px;
@@ -4370,6 +4405,7 @@ body.reduce-motion .portrait-cover-photo img { transform: none !important; trans
 }
 :root[data-theme="dark"] .secondary .quiet-empty .empty-cta,
 :root[data-theme="dark"] .connections-page .quiet-empty .empty-cta,
+:root[data-theme="dark"] .likes-empty-card .btn.primary.likes-empty-cta,
 :root[data-theme="dark"] .picks-empty .btn.primary,
 :root[data-theme="dark"] .nearby-empty .btn.primary {
   background: #7c5fa8;
@@ -6929,12 +6965,34 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   color: #fff;
 }
 .album-tile-remove:active { transform: scale(.9); background: #b83764; }
+.album-tile-main-hit { margin: 0 !important; }
+.album-tile-main-hit input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.album-tile-main-empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, var(--soft), var(--lilac));
+}
+.album-tile-main-badge {
+  padding: 0 7px;
+  background: rgba(45, 33, 64, 0.84);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
 .album-tile-cap {
   position: absolute;
   inset: auto 0 0;
-  padding: 18px 8px 6px;
-  background: linear-gradient(to top, rgba(20, 14, 30, 0.82) 0%, rgba(20, 14, 30, 0.35) 62%, transparent 100%);
-  color: rgba(255, 255, 255, 0.92);
+  padding: 22px 8px 6px;
+  background: linear-gradient(to top, rgba(16, 11, 24, 0.90) 0%, rgba(16, 11, 24, 0.48) 62%, transparent 100%);
+  color: rgba(255, 255, 255, 0.95);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.25;
@@ -6942,8 +7000,10 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
-.album-tile-cap.has-title { color: #fff; font-weight: 680; }
+.album-tile-cap.has-title,
+.album-tile-cap.is-main { color: #fff; font-weight: 680; }
 .album-tile-add {
   display: flex;
   flex-direction: column;
@@ -9507,6 +9567,7 @@ function inlineMarkup(parts, ...values) {
 }
 /** Client-side UI localization for Kin (zh-CN source -> zh-TW, en, es, ja, ko). */
 const DICT = {
+  '退款正在核对，新增付费消费暂缓。': {en:'Spending is paused during the refund review.','zh-TW':'退款正在核對，新增付費消費暫緩。'},
   '长按气泡翻译': { 'zh-TW': '長按氣泡翻譯', en: 'Long-press to translate', es: 'Mantén pulsado para traducir', ja: '長押し翻訳', ko: '길게 눌러 번역' },
   '已过期': {en:"Expired",'zh-TW':"已過期"},
   '退款待核实': {en:"Refund pending verification",'zh-TW':"退款待核實"},
@@ -9563,6 +9624,19 @@ const DICT = {
   "AI 建议暂未开放": { en:"AI suggestions unavailable" },
   "下一组": { en:"Next group" },
   "邮箱登录": { en:"Sign in with email" },
+  "内测期间请使用虚构资料与测试密码。": { en:"Use a fictional profile and a test password." },
+  "内测隐私与安全": { en:"Test privacy and safety" },
+  "私聊正文由服务器保存，暂未启用端到端加密": { en:"Messages are stored on the server. End-to-end encryption is off." },
+  "账号权限保护": { en:"Account protection" },
+  "本机照片比对": { en:"On-device photo check" },
+  "隐私保护": { en:"Privacy" },
+  "人脸头像核验": { en:"Photo match" },
+  "使用测试照片进行本机比对，主照片审核结果以后台为准。": { en:"Use a test photo for the on-device check. Your main photo still needs review." },
+  "可在本机比对自拍，结果仅供测试。": { en:"Check your selfie on this device for testing only." },
+  "本机比对通过": { en:"On-device check passed" },
+  "自拍仅在本机比对，不上传。": { en:"Your selfie stays on this device." },
+  "正在本机比对照片…": { en:"Checking photos on this device…" },
+  "邮箱": { "zh-TW":"電子郵件", en:"Email", es:"Correo electrónico", ja:"メールアドレス", ko:"이메일" },
   "请输入邮箱": { en:"Enter your email" },
   "通过注册邮箱重设密码": { en:"Reset your password with your email" },
   "我发出的喜欢": { en:"Sent likes" },
@@ -9982,7 +10056,7 @@ const DICT = {
   '搜索匹配对象或聊天内容': { 'zh-TW': '搜尋配對對象或聊天內容', en: 'Search matches or messages', es: 'Buscar chats o mensajes', ja: 'マッチやメッセージを検索', ko: '매치 또는 메시지 검색' },
   '全部': { 'zh-TW': '全部', en: 'All', es: 'Todos', ja: 'すべて', ko: '전체' },
   '打招呼': { 'zh-TW': '打招呼', en: 'Say hi', es: 'Saludar', ja: 'あいさつ', ko: '인사하기' },
-  '新匹配 · 快来打个招呼吧': { 'zh-TW': '新配對 · 快來打個招呼吧', en: 'New match · Say hello', es: 'Nuevo match · Di hola', ja: '新しいマッチ・話しかけてみよう', ko: '새 매치 · 먼저 인사해 보세요' },
+  '新匹配 · 快来打个招呼吧': { 'zh-TW': '新配對 · 快來打個招呼吧', en: 'New match · Chat now', es: 'Nuevo match · Escribe ahora', ja: '新しいマッチ・話しかけてみよう', ko: '새 매치 · 먼저 인사해 보세요' },
   '没有找到相关会话': { 'zh-TW': '沒有找到相關會話', en: 'No matching chats', es: 'Sin resultados', ja: '一致するチャットがありません', ko: '검색 결과가 없습니다' },
   '换个关键词试试吧。': { 'zh-TW': '換個關鍵字試試吧。', en: 'Try another keyword.', es: 'Prueba con otra palabra.', ja: '別のキーワードで試してください。', ko: '다른 검색어로 시도해 보세요.' },
   '没有未读消息': { 'zh-TW': '沒有未讀訊息', en: 'No unread messages', es: 'Sin mensajes no leídos', ja: '未読メッセージはありません', ko: '읽지 않은 메시지가 없습니다' },
@@ -10027,7 +10101,22 @@ const DICT = {
   '新用户体验权益': { 'zh-TW': '新用戶體驗權益', en: 'New Member Perks', es: 'Beneficios de bienvenida', ja: '新規体験特典', ko: '신규 체험 혜택' },
   '特别喜欢体验券': { 'zh-TW': '特別喜歡體驗券', en: 'Free Super Like', es: 'Super Like gratis', ja: '特別いいね体験券', ko: '슈퍼 좋아요 체험권' },
   '来赞解锁体验券': { 'zh-TW': '來讚解鎖體驗券', en: 'Free Like Unlock', es: 'Desbloqueo gratis', ja: 'いいね確認体験券', ko: '좋아요 확인 체험권' },
-  '每日签到打卡': { 'zh-TW': '每日簽到打卡', en: 'Daily Check-in Progress', es: 'Progreso diario', ja: '毎日チェックイン', ko: '매일 출석 체크' },
+  '选填 · 达标得 50 积分': { 'zh-TW': '選填 · 達標得 50 積分', en: 'Optional · Earn 50 pts if eligible', es: 'Opcional · 50 pts si cumples los requisitos', ja: '任意・条件達成で50pt', ko: '선택 · 조건 충족 시 50점' },
+  '新用户完成邮箱验证、合格资料与主图审核，并在两个不同日期正常活跃后，邀请人得 100 分，受邀人得 50 分。每名邀请人每月最多奖励 2 位，受邀人个人奖励独立发放一次。': {
+    'zh-TW': '新用戶驗證信箱、資料與主照片通過審核並於兩天內分別活躍後，邀請人得 100 分，好友得 50 分。邀請人每月最多獲獎 2 次，好友獎勵獨立發放一次。',
+    en: 'After your friend verifies their email, qualifies with an approved profile and main photo, and is active on two different days, you get 100 points and they get 50. You can earn rewards for two friends per month. Each friend qualifies once, independently of your limit.',
+    es: 'Tras verificar el correo, aprobar el perfil y la foto principal y tener actividad en dos días distintos, recibes 100 puntos y tu amigo 50. Hasta 2 amigos al mes. Cada amigo recibe su bono una sola vez, independientemente de tu límite.',
+    ja: 'メール確認、プロフィールとメイン写真の審査後、異なる2日に利用すると紹介者に100pt、友達に50pt。紹介者は月2人まで。友達はこの上限に関わらず1回のみ。',
+    ko: '이메일 인증, 프로필과 대표 사진 승인 후 서로 다른 이틀간 활동하면 초대자는 100점, 친구는 50점을 받아요. 초대 보상은 월 2명까지이며 친구는 이 한도와 별개로 한 번 받아요.'
+  },
+  '新匹配': { 'zh-TW': '新配對', en: 'New matches', es: 'Nuevos matches', ja: '新しいマッチ', ko: '새 매치' },
+  '每日领取一次，每周签满 4 天另奖 30 积分': { 'zh-TW': '每天領取一次，每週簽滿 4 天另獎 30 積分', en: 'Once daily. Check in 4 days this week for 30 extra points.', es: 'Una vez al día. Suma 4 días esta semana y gana 30 puntos extra.', ja: '1日1回。週4日でさらに30ポイント', ko: '매일 한 번, 주 4일 출석 시 30포인트 추가' },
+  '今日仅打卡，明起可领 5 积分': { 'zh-TW': '今日僅簽到，明起可領 5 積分', en: 'Today counted toward the week. Earn 5 points starting tomorrow.', es: 'Hoy solo cuenta para la semana. Desde mañana, 5 puntos.', ja: '今日は記録のみ。明日から5ポイント', ko: '오늘은 출석만 기록돼요. 내일부터 5점' },
+  '今日已打卡，计入本周回访进度': { 'zh-TW': '今天已簽到，計入本週進度', en: 'Checked in today. Counts toward this week.', es: 'Hoy ya cuenta para esta semana.', ja: '今日のチェックインを今週分に加算しました', ko: '오늘 출석이 이번 주에 반영됐어요' },
+  '好友验证、通过审核并活跃 2 天，你得 100 分、好友得 50 分（每月最多 2 位）': { 'zh-TW': '好友驗證、通過審核並活躍 2 天，你得 100 分、好友得 50 分（每月最多 2 位）', en: 'After verification, approval and 2 active days, you get 100 points and your friend gets 50. Up to 2 friends a month.', es: 'Tras verificación, aprobación y 2 días activos, recibes 100 puntos y tu amigo 50. Máx. 2 al mes.', ja: '認証・審査後、2日利用であなたに100pt、友達に50pt（月2人まで）', ko: '인증 및 심사 후 이틀 활동하면 나에게 100점, 친구에게 50점 (월 2명까지)' },
+  '附近最多查看 60 位，跨城预览不改定位与在线状态': { 'zh-TW': '附近最多查看 60 位，跨城預覽不改定位與線上狀態', en: 'See up to 60 people nearby. Preview other cities without changing your location or online status.', es: 'Hasta 60 personas cerca. Explora otras ciudades sin cambiar ubicación ni estado.', ja: '近くの60人まで表示。位置・オンライン状態を変えずに別の街を確認', ko: '주변 최대 60명, 위치와 접속 상태를 바꾸지 않고 다른 도시 미리 보기' },
+  '开通 Plus，附近最多查看 60 位': { 'zh-TW': '開通 Plus，附近最多查看 60 位', en: 'See up to 60 people nearby with Plus', es: 'Ve hasta 60 personas cerca con Plus', ja: 'Plusで近くの60人まで表示', ko: 'Plus로 주변 최대 60명 보기' },
+  '每日签到打卡': { 'zh-TW': '每日簽到打卡', en: 'Daily check-in', es: 'Registro diario', ja: '毎日チェックイン', ko: '매일 출석 체크' },
   '收到的比心': { 'zh-TW': '收到的比心', en: 'Heart Gifts Received', es: 'Corazones recibidos', ja: '届いたハート', ko: '받은 하트 선물' },
   'TA 用积分送出了比心，表达特别喜欢': { 'zh-TW': 'TA 用積分送出了比心，表達特別喜歡', en: 'Sent you a Heart Gift with points', es: 'Te envió un corazón con puntos', ja: 'ポイントでハートを送ってくれました', ko: '포인트로 하트를 보내며 특별한 호감을 표현했어요' },
   '暂时匿名访问他人主页': { 'zh-TW': '暫時匿名造訪他人主頁', en: 'Browse Privately (24h)', es: 'Modo privado (24 h)', ja: '24時間匿名閲覧', ko: '24시간 익명 방문' },
@@ -10754,6 +10843,7 @@ for (const [source, tw, en, es, ja, ko] of [
   ["完整度达 80% 即可领取","完整度達 80% 即可領取","Reach 80% profile completion to claim","Llega al 80% de perfil para reclamar","プロフィール達成率80%で受取可能","프로필 80% 달성 시 수령 가능"],
   ["我的专属邀请码","我的專屬邀請碼","Your invite code","Tu código de invitación","招待コード","내 초대 코드"],
   ["复制邀请码","複製邀請碼","Copy code","Copiar código","コードをコピー","코드 복사"],
+  ["复制失败，请手动复制","複製失敗，請手動複製","Copy failed. Please copy manually.","No se pudo copiar. Copia manualmente.","コピーできません。手動でコピーしてください。","복사하지 못했어요. 직접 복사해 주세요."],
   ["已复制邀请码","已複製邀請碼","Invite code copied","Código copiado","招待コードをコピーしました","초대 코드가 복사되었어요"],
   ["当前积分余额","當前積分餘額","Points balance","Saldo de puntos","現在のポイント","보유 포인트"],
   ["当前积分","當前積分","Points","Puntos","現在のポイント","보유 포인트"],
@@ -10927,7 +11017,87 @@ for (const [source, tw, en, es, ja, ko] of [
   ["原手机号已停用或换号","原手機號碼已停用或換號","Lost access to old phone number","Cambié o perdí mi teléfono anterior","以前の電話番号が使えない","기존 휴대폰 번호를 사용할 수 없어요"],
   ["请改用绑定的邮箱、Apple 或 Google 快捷登录；登录后可在设置中更新联系方式。","請改用綁定的電子郵件、Apple 或 Google 快捷登入；登入後可在設定中更新聯絡方式。","Sign in with your linked email, Apple, or Google instead. You can update your contact info in Settings afterward.","Usa tu correo vinculado, Apple o Google para entrar; luego podrás actualizar tu contacto en Ajustes.","登録メール、Apple、またはGoogleでログインし、設定から連絡先を更新してください。","등록한 이메일, Apple 또는 Google로 로그인한 뒤 설정에서 연락처를 변경해 주세요."],
   ["收不到验证码或账号受限","收不到驗證碼或帳號受限","Missing code or restricted account","Sin código o cuenta restringida","コードが届かない・アカウント制限","인증번호 미수신 또는 계정 제한"],
-  ["请检查短信拦截或发邮件至 support@kin.app，我们将于 24 小时内协助核实。","請檢查簡訊封鎖或寄信至 support@kin.app，我們將於 24 小時內協助查核。","Check your SMS spam filter or email support@kin.app — we’ll get back to you within 24 hours.","Revisa los mensajes bloqueados o escribe a support@kin.app; te responderemos en 24 horas.","SMSの迷惑フィルターを確認するか、support@kin.appまでご連絡ください（24時間以内に対応）。","문자 차단함을 확인하거나 support@kin.app으로 문의해 주세요. 24시간 내에 도와드릴게요."]
+  ["请检查短信拦截或发邮件至 support@kin.app，我们将于 24 小时内协助核实。","請檢查簡訊封鎖或寄信至 support@kin.app，我們將於 24 小時內協助查核。","Check your SMS spam filter or email support@kin.app — we’ll get back to you within 24 hours.","Revisa los mensajes bloqueados o escribe a support@kin.app; te responderemos en 24 horas.","SMSの迷惑フィルターを確認するか、support@kin.appまでご連絡ください（24時間以内に対応）。","문자 차단함을 확인하거나 support@kin.app으로 문의해 주세요. 24시간 내에 도와드릴게요."],
+  // Profile, Billing V2, Visitors, Likes & Album full localization
+  ["新人首充礼包","新人首儲禮包","Welcome Pack","Paquete inicial","初回限定パック","신규 첫 충전 패키지"],
+  ["新人首充礼包 · 限 1 次","新人首儲禮包 · 限 1 次","Welcome Pack · 1× Only","Paquete inicial · 1 vez","初回限定パック・1回限り","신규 첫 충전 · 1회 한정"],
+  ["500 积分 + 30 天 Plus","500 積分 + 30 天 Plus","500 pts + 30d Plus","500 pts + 30d Plus","500pt + Plus 30日","500pt + Plus 30일"],
+  ["一次性到账 · 无自动续费","一次性入帳 · 無自動續費","Instant delivery · No auto-renew","Entrega inmediata · Sin renovación","即時反映・自動更新なし","즉시 지급 · 자동 갱신 없음"],
+  ["Kin Plus 已生效","Kin Plus 已生效","Kin Plus Active","Kin Plus activo","Kin Plus 有効中","Kin Plus 이용 중"],
+  ["Kin Plus 会员","Kin Plus 會員","Kin Plus Membership","Membresía Kin Plus","Kin Plus メンバーシップ","Kin Plus 멤버십"],
+  ["一次性购买，不自动续费；到期后账户积分仍可继续使用。","單次購買，不自動續費；到期後帳戶積分仍可繼續使用。","One-time purchase. No automatic renewal. Your points remain available after expiry.","Compra única sin renovación automática. Tus puntos siguen disponibles al vencer.","買い切り・自動更新なし。期限後もポイントはそのまま利用できます。","1회 결제, 자동 갱신 없음. 만료 후에도 포인트는 계속 사용할 수 있어요."],
+  ["一次性购买，不自动续费。","單次購買，不自動續費。","One-time purchase. No automatic renewal.","Compra única sin renovación automática.","買い切り・自動更新なし。","1회 결제, 자동 갱신 없음."],
+  ["有效来赞全览 · 跨城预览","有效來讚全覽 · 跨城預覽","All Active Likes · City Preview","Todos los likes · Cambio de ciudad","いいね全一覧・他都市プレビュー","받은 좋아요 전체 · 타 도시 미리보기"],
+  ["已享来赞 0 分全览与跨城预览 · 手动续期","已享來讚 0 分全覽與跨城預覽 · 手動續期","All likes free & city preview · Manual renew","Likes gratis y cambio de ciudad · Renovación manual","いいね無料＆他都市プレビュー利用中・手動更新","좋아요 0pt 전체 보기 · 타 도시 미리보기 이용 중"],
+  ["$4.99 / 30 天 · 一次性购买，无自动续费","$4.99 / 30 天 · 單次購買，無自動續費","$4.99 / 30d · One-time, no auto-renew","$4.99 / 30 días · Pago único sin renovación","$4.99 / 30日・買い切り・自動更新なし","$4.99 / 30일 · 1회 결제, 자동 갱신 없음"],
+  ["管理","管理","Manage","Gestionar","管理","관리"],
+  ["20 分 / Plus 免费","20 分 / Plus 免費","20 pts / Plus free","20 pts / Plus gratis","20pt / Plus 無料","20pt / Plus 무료"],
+  ["10 分 / 个","10 分 / 個","10 pts each","10 pts c/u","10pt / 個","10pt / 개"],
+  ["查看访客","查看訪客","View visitors","Ver visitas","足あとを見る","방문자 보기"],
+  ["10 分 / 匿名 20","10 分 / 匿名 20","10 pts / 20 anon","10 pts / 20 priv.","10pt / 匿名20","10pt / 익명 20"],
+  ["20 分 · 可退","20 分 · 可退","20 pts · refundable","20 pts · reembolsable","20pt・返還可","20pt · 환불 가능"],
+  ["接受后扣 20 分","接受後扣 20 分","20 pts on accept","20 pts al aceptar","承諾で20pt","수락 시 20pt"],
+  ["积分任务与体验券","積分任務與體驗券","Tasks & Perks","Tareas y beneficios","タスクと体験特典","미션 및 체험권"],
+  ["签到进度 · 体验券","簽到進度 · 體驗券","Check-ins · Trial perks","Registros · Beneficios","チェックイン・体験券","출석 현황 · 체험권"],
+  ["可打卡","可打卡","Check in","Registrar","チェックイン","출석 가능"],
+  ["已打卡","已打卡","Checked in","Registrado","チェックイン済","출석 완료"],
+  ["今日已打卡","今日已打卡","Checked in","Registrado","チェックイン済","오늘 출석 완료"],
+  ["进度","進度","Progress","Progreso","進捗","진행률"],
+  ["今日已打卡，计入本周回访进度","今日已打卡，計入本週回訪進度","Checked in today · counts toward weekly bonus","Registrado hoy · cuenta para el bono semanal","本日チェックイン済・週間進捗に反映","오늘 출석 완료 · 주간 보너스 반영"],
+  ["每天打卡累计天数，每周满 4 天领 5 积分","每天打卡累計天數，每週滿 4 天領 5 積分","Check in 4 days a week for +5 bonus pts","Regístrate 4 días por semana para +5 pts","週4日チェックインで+5pt獲得","주 4일 출석 시 +5포인트 지급"],
+  ["完整度达 80% 即可一次性领取","完整度達 80% 即可單次領取","Reach 80% completion to claim once","Llega al 80% para reclamar una vez","達成率80%で1回限り受取可能","프로필 80% 달성 시 1회 지급"],
+  ["好友验证并通过审核后，你得 20 分、好友得 10 分（每月最多 2 位）","好友驗證並通過審核後，你得 20 分、好友得 10 分（每月最多 2 位）","Earn 20 pts (friend gets 10) after verification · up to 2/mo","Gana 20 pts (y tu amigo 10) tras verificarse · máx. 2/mes","認証・承認後、あなたに20pt・友達に10pt（月2人まで）","친구 인증 승인 시 나 20pt · 친구 10pt (월 최대 2명)"],
+  ["完善个人资料","完善個人資料","Complete profile","Completar perfil","プロフィールを充実","프로필 완성하기"],
+  ["免费看资料","免費看資料","View free","Ver gratis","無料で見る","무료로 보기"],
+  ["TA 给你送了比心，表达特别喜欢","TA 給你送了比心，表達特別喜歡","Sent you a Heart Gift to stand out","Te envió un corazón para destacar","特別な好意としてハートを贈りました","특별한 호감으로 하트 선물을 보냈어요"],
+  ["匿名访问生效中","匿名造訪生效中","Private browsing active","Modo privado activo","匿名閲覧が有効中","익명 방문 적용 중"],
+  ["限时匿名访问 · 20 积分 / 24h","限時匿名造訪 · 20 積分 / 24h","Private browsing · 20 pts / 24h","Modo privado · 20 pts / 24 h","24時間匿名閲覧・20pt","24시간 익명 방문 · 20pt"],
+  ["期间访问不留可付费解锁身份，到期自动关闭访客记录","期間造訪不留可付費解鎖身分，到期自動關閉訪客紀錄","Visits stay private; visitor log turns off automatically on expiry","Tus visitas son privadas; el registro se desactiva al vencer","訪問履歴は残らず、期限後に足あと記録は自動オフ","방문 기록이 남지 않으며 만료 시 자동으로 꺼져요"],
+  ["24 小时内访问不生成可被对方解锁的身份，到期自动切为免费关闭","24 小時內造訪不產生可被對方解鎖的身分，到期自動切為免費關閉","Browse without leaving an unlockable visit for 24h; turns off automatically","Navega 24 h sin dejar rastro desbloqueable; se desactiva al terminar","24時間、相手に開示されない状態で閲覧・期限後に自動オフ","24시간 동안 상대가 열람할 수 없는 익명으로 방문 후 자동 종료"],
+  ["查看匿名访问状态","查看匿名造訪狀態","Check private browsing status","Ver estado privado","匿名閲覧の状態を見る","익명 방문 상태 보기"],
+  ["花费 20 积分开启 24 小时匿名访问","花費 20 積分開啟 24 小時匿名造訪","Spend 20 pts for 24h private browsing","Gasta 20 pts para 24 h en privado","20ptで24時間匿名閲覧をオン","20pt로 24시간 익명 방문 켜기"],
+  ["今天 · 10 分/人解锁","今天 · 10 分/人解鎖","Today · 10 pts each","Hoy · 10 pts c/u","今日・10pt / 人","오늘 · 각 10pt"],
+  ["互惠访问记录（免费开关）","互惠訪問紀錄（免費開關）","Mutual visitor log (free toggle)","Registro mutuo de visitas (gratis)","相互足あと記録（無料設定）","상호 방문 기록 (무료 설정)"],
+  ["仅记录双方开启后的真实到访","僅記錄雙方開啟後的真實到訪","Records real visits only when both opt in","Solo registra visitas reales si ambos lo activan","双方がオンにした後の訪問のみ記録","양쪽 모두 켠 뒤의 실제 방문만 기록"],
+  ["Kin Plus · 有效来赞全览","Kin Plus · 有效來讚全覽","Kin Plus · See All Active Likes","Kin Plus · Ver todos los likes","Kin Plus・いいねをすべて表示","Kin Plus · 받은 좋아요 전체 보기"],
+  ["开通后全部有效来赞 0 分直看，附带跨城预览","開通後全部有效來讚 0 分直看，附帶跨城預覽","Unlock every active like for 0 pts plus city preview","Ve todos los likes por 0 pts y cambia de ciudad","有効ないいねをすべて0ptで閲覧＆他都市プレビュー","모든 유효 좋아요 0pt 열람 + 타 도시 미리보기"],
+  ["查看 Plus","查看 Plus","View Plus","Ver Plus","Plus を見る","Plus 보기"],
+  ["查看 Kin Plus 权益","查看 Kin Plus 權益","View Kin Plus perks","Ver beneficios de Kin Plus","Kin Plus 特典を見る","Kin Plus 혜택 보기"],
+  ["可用新人体验券免费看","可用新人體驗券免費看","Free with welcome perk","Gratis con cupón inicial","新規体験券で無料閲覧","신규 체험권으로 무료 보기"],
+  ["体验券免费看","體驗券免費看","Free with perk","Gratis con cupón","体験券で無料","체험권 무료"],
+  ["· 0 分","· 0 分","· 0 pts","· 0 pts","· 0pt","· 0pt"],
+  ["使用体验券免费查看","使用體驗券免費查看","Use welcome perk to view free","Usar cupón para ver gratis","体験券を使って無料で見る","체험권으로 무료 열람"],
+  ["每位单独解锁，解锁后可免费回看；开通 Kin Plus 可 0 分全览。","每位單獨解鎖，解鎖後可免費回看；開通 Kin Plus 可 0 分全覽。","Unlock individually and revisit free, or get Kin Plus to see all for 0 pts.","Desbloquea uno a uno y vuelve gratis, o activa Kin Plus para verlos todos por 0 pts.","1人ずつ解除でき再閲覧無料。Kin Plus ならすべて0ptで見られます。","개별 해제 후 무료 재열람 가능 · Kin Plus로 0pt 전체 보기."],
+  ["位访客反复查看了你的主页","位訪客反覆瀏覽了你的主頁","visitor viewed your profile more than once","visita repetida a tu perfil","人が複数回訪問しました","명이 프로필을 여러 번 봤어요"],
+  ["新匹配","新配對","New Matches","Nuevos matches","新しいマッチ","새 매치"],
+  ["附近建联邀请","附近邀請","Nearby invite","Invitación cercana","近くの招待","주변 초대"],
+  ["待回应","待回應","Pending","Pendiente","返答待ち","응답 대기"],
+  ["更多比心记录","更多比心紀錄","More heart gifts","Más corazones","ハート履歴をもっと見る","하트 기록 더 보기"],
+  ["更多建联邀请","更多邀請","More invites","Más invitaciones","招待をもっと見る","초대 더 보기"],
+  ["主照片","主照片","Main","Principal","メイン","대표 사진"],
+  ["点击更换","點擊更換","Tap to replace","Toca para cambiar","タップで変更","탭하여 변경"],
+  ["待保存 · 点击更换","待儲存 · 點擊更換","Pending · Replace","Pendiente · Cambiar","保存待ち・変更","저장 대기 · 변경"],
+  ["更换主照片","更換主照片","Replace main photo","Cambiar foto principal","メイン写真を変更","대표 사진 변경"],
+  ["撤回主照片更换","撤回主照片更換","Cancel main photo change","Cancelar cambio de foto","メイン写真変更を取消","대표 사진 변경 취소"],
+  ["+ 配文","+ 配文","+ Caption","+ Texto","+ キャプション","+ 설명"],
+  ["添加照片","新增照片","Add photo","Añadir foto","写真を追加","사진 추가"],
+  ["完成","完成","Done","Listo","完了","완료"],
+  ["← 前移","← 前移","← Earlier","← Antes","← 前へ","← 앞으로"],
+  ["后移 →","後移 →","Later →","Después →","後ろへ →","뒤로 →"],
+  ["标题（如：树荫底下）","標題（如：樹蔭底下）","Title (e.g. Under the trees)","Título (ej. Bajo los árboles)","タイトル（例：木陰の下で）","제목 (예: 나무 그늘 아래)"],
+  ["写一句照片背后的故事（选填）","寫一句照片背後的故事（選填）","Add a short story behind this photo (optional)","Cuenta la historia de esta foto (opcional)","写真のエピソードを一言（任意）","사진 속 이야기를 한 줄 적어 보세요 (선택)"],
+  ["快捷标题灵感","快捷標題靈感","Caption ideas","Ideas de título","タイトル候補","추천 제목"],
+  ["树荫底下","樹蔭底下","Under the trees","Bajo los árboles","木陰の下で","나무 그늘 아래"],
+  ["周末发呆","週末發呆","Slow weekend","Fin de semana tranquilo","のんびり週末","여유로운 주말"],
+  ["最近最爱的一张","最近最愛的一張","Current favorite","Mi favorita reciente","最近のお気に入り","요즘 가장 좋아하는 사진"],
+  ["胶片随手拍","膠片隨手拍","Film snapshot","Foto analógica","フィルムスナップ","필름 스냅"],
+  ["已调整照片顺序","已調整照片順序","Photo order updated","Orden actualizado","写真の並び順を変更しました","사진 순서를 변경했어요"],
+  ["已上传","已上傳","Uploaded","Subida","アップロード済","업로드됨"],
+  ["待提交","待提交","Unsaved","Sin guardar","未保存","저장 전"],
+  ["审核中","審核中","In review","En revisión","審査中","검토 중"],
+  ["点击照片底部「+ 配文」可编辑文案，按住照片拖拽可调整顺序。","點擊照片底部「+ 配文」可編輯文案，按住照片拖曳可調整順序。","Tap \"+ Caption\" on a photo to add a story, or drag to reorder.","Toca \"+ Texto\" para añadir una historia o arrastra para reordenar.","写真下部の「+ キャプション」で文を編集、長押しドラッグで並べ替え。","사진 하단 '+ 설명'으로 글을 적고, 길게 눌러 드래그해 순서를 바꾸세요."],
+  ["拖动滑块或点 + / − 即可启用并公开","拖動滑塊或點 + / − 即可啟用並公開","Drag or tap + / − to show on profile","Arrastra o toca + / − para mostrarlo","スライダーか + / − で公開設定","슬라이더나 + / − 를 눌러 공개하세요"],
+  ["资料已完善，快去预览发现页效果吧","資料已完善，快去預覽發現頁效果吧","Profile looks great — preview your card anytime","Tu perfil está completo — previsualízalo cuando quieras","プロフィール完成！プレビューを確認しましょう","프로필 완성! 미리보기로 확인해 보세요"]
 ]) DICT[source] = { 'zh-TW': tw, en, es, ja, ko };
 
 const POSITION_EN = { '1': 'Top', '0': 'Bottom', '0.5': 'Vers', Side: 'Side' };
@@ -10976,6 +11146,8 @@ function formatMeasurement(key, value, lang) {
 }
 
 const PATTERNS = [
+  [/^已填入邀请码 (KIN-[A-Z0-9]{6})，验证、审核通过并活跃 2 天后可得 50 积分$/, { 'zh-TW': '已填入邀請碼 $1，驗證、審核通過並活躍 2 天後可得 50 積分', en: '$1 entered. Earn 50 points after verification, approval and 2 active days.', es: '$1 introducido. 50 puntos tras verificación, aprobación y 2 días activos.', ja: '$1 入力済み。認証・承認後、2日利用で50pt', ko: '$1 입력 완료. 인증과 심사 후 이틀 활동 시 50점' }],
+  [/^本周已签到 (\d)\/4 天（每周额外奖励一次）$/, { 'zh-TW': '本週已簽到 $1/4 天（每週一次）', en: '$1/4 days this week. One bonus per week.', es: '$1/4 días. Un bono semanal.', ja: '今週 $1/4日（週1回）', ko: '이번 주 $1/4일 (주 1회)' }],
   [/^已有 (\d+) 个比心$/, { 'zh-TW': '已有 $1 個比心', en: '$1 Hearts owned', es: 'Tienes $1 corazones', ja: '所持ハート $1個', ko: '보유 하트 $1개' }],
   [/^今日已得 \+(\d+)$/, { 'zh-TW': '今日已得 +$1', en: 'Today +$1', es: 'Hoy +$1', ja: '本日 +$1', ko: '오늘 +$1' }],
   [/^签到 \+(\d+)$/, { 'zh-TW': '簽到 +$1', en: 'Check in +$1', es: 'Registrar +$1', ja: 'チェックイン +$1', ko: '출석 +$1' }],
@@ -11135,6 +11307,19 @@ const PATTERNS = [
   [/^第 (\d+) 步，共 (\d+) 步$/, { 'zh-TW': '第 $1 步，共 $2 步', en: 'Step $1 of $2', es: 'Paso $1 de $2', ja: 'ステップ $1 / $2', ko: '$1 / $2 단계' }],
   [/^用户 (.+)$/, { 'zh-TW': '使用者 $1', en: 'Member $1', es: 'Usuario $1', ja: 'ユーザー $1', ko: '회원 $1' }],
   [/^(\d+) 张$/, { 'zh-TW': '$1 張', en: m => `${m[1]} ${Number(m[1]) === 1 ? 'photo' : 'photos'}`, es: m => `${m[1]} ${Number(m[1]) === 1 ? 'foto' : 'fotos'}`, ja: '$1枚', ko: '$1장' }],
+  [/^主图 \+ (\d+)\/(\d+) 张$/, { 'zh-TW': '主圖 + $1/$2 張', en: 'Main + $1/$2', es: 'Principal + $1/$2', ja: 'メイン + $1/$2', ko: '대표 + $1/$2' }],
+  [/^(\d+)\/(\d+) 张$/, { 'zh-TW': '$1/$2 張', en: '$1/$2 photos', es: '$1/$2 fotos', ja: '$1/$2枚', ko: '$1/$2장' }],
+  [/^空位 (\d+)$/, { 'zh-TW': '空位 $1', en: 'Slot $1', es: 'Espacio $1', ja: '空き枠 $1', ko: '빈 칸 $1' }],
+  [/^编辑生活照 (\d+) 配文$/, { 'zh-TW': '編輯生活照 $1 配文', en: 'Edit photo $1 caption', es: 'Editar texto de foto $1', ja: '日常写真 $1 のキャプション編集', ko: '일상 사진 $1 설명 편집' }],
+  [/^删除生活照 (\d+)$/, { 'zh-TW': '刪除生活照 $1', en: 'Delete photo $1', es: 'Eliminar foto $1', ja: '日常写真 $1 を削除', ko: '일상 사진 $1 삭제' }],
+  [/^生活照 (\d+) 标题$/, { 'zh-TW': '生活照 $1 標題', en: 'Photo $1 title', es: 'Título foto $1', ja: '日常写真 $1 タイトル', ko: '일상 사진 $1 제목' }],
+  [/^生活照 (\d+) 说明$/, { 'zh-TW': '生活照 $1 說明', en: 'Photo $1 story', es: 'Historia foto $1', ja: '日常写真 $1 説明', ko: '일상 사진 $1 설명' }],
+  [/^(减少|增加)(身高|体重)$/, { 'zh-TW': '$1$2', en: m => `${m[1] === '减少' ? 'Decrease' : 'Increase'} ${m[2] === '身高' ? 'height' : 'weight'}`, es: m => `${m[1] === '减少' ? 'Reducir' : 'Aumentar'} ${m[2] === '身高' ? 'altura' : 'peso'}`, ja: m => `${m[2] === '身高' ? '身長' : '体重'}を${m[1] === '减少' ? '減らす' : '増やす'}`, ko: m => `${m[2] === '身高' ? '키' : '몸무게'} ${m[1] === '减少' ? '줄이기' : '늘리기'}` }],
+  [/^待领取 (\d+) 活动积分$/, { 'zh-TW': '待領取 $1 活動積分', en: '$1 bonus pts to claim', es: '$1 pts extra disponibles', ja: '$1pt の特典が受取可能', ko: '받을 활동 포인트 $1pt' }],
+  [/^本周已签到 (\d+)\/4 天（4 个达标周共 20 积分）$/, { 'zh-TW': '本週已簽到 $1/4 天（4 個達標週共 20 積分）', en: 'Checked in $1/4 days this week (+20 pts over 4 wks)', es: '$1/4 días esta semana (+20 pts en 4 sem.)', ja: '今週 $1/4日（4週達成で計20pt）', ko: '이번 주 $1/4일 출석 (4주 달성 시 20pt)' }],
+  [/^免费查看 · (\d+) 位$/, { 'zh-TW': '免費查看 · $1 位', en: 'Free to view · $1', es: 'Ver gratis · $1', ja: '無料閲覧 · $1人', ko: '무료 보기 · $1명' }],
+  [/^有效期至 (.+)$/, { 'zh-TW': '有效期至 $1', en: 'Valid until $1', es: 'Válido hasta $1', ja: '有効期限：$1', ko: '유효기간: $1' }],
+  [/^可用积分 · 预留 (\d+)$/, { 'zh-TW': '可用積分 · 預留 $1', en: 'Available · $1 reserved', es: 'Disponibles · $1 reserv.', ja: '利用可能・予約 $1', ko: '사용 가능 · $1 예약됨' }],
   [/^恢复(.+)$/, { 'zh-TW': '還原$1', en: 'Restore $1', es: 'Restaurar $1', ja: '$1を復元', ko: '$1 복원' }]
 ];
 
@@ -11328,7 +11513,7 @@ function renderSecondary(page, ctx, panelOnly=false) {
   const latest=all.filter(v=>v.count),history=all.filter(v=>!v.count);
   const repeatCount=latest.filter(v=>v.count>=2).length;
   function repeatNotice() {
-    return repeatCount ? `<div class="repeat-notice"><span class="repeat-icon">${I('sparkles')}</span><span>今天有 <strong>${repeatCount}</strong> 位访客多次查看了你的主页</span></div>` : '';
+    return repeatCount ? `<div class="repeat-notice"><span class="repeat-icon">${I('sparkles')}</span><span>今天有 <strong>${repeatCount}</strong> ${repeatCount === 1 ? '位访客反复查看了你的主页' : '位访客多次查看了你的主页'}</span></div>` : '';
   }
   function visitorPreview() {
     const unlockedVisitors = Array.isArray(s.unlockedVisitors) ? s.unlockedVisitors : [];
@@ -11355,11 +11540,12 @@ function renderSecondary(page, ctx, panelOnly=false) {
     const heartGifts = (Array.isArray(s.receivedHeartGifts) ? s.receivedHeartGifts : []).map(g => ({ ...g, p: person(g.id) })).filter(g => g.p && !has(s.blocked, g.p.id));
     const heartGiftSection = heartGifts.length ? `<section class="visitor-heart-gifts" aria-label="收到的比心">
       <div class="section-title"><h3>收到的比心</h3><span class="muted">免费查看 · ${heartGifts.length} 位</span></div>
-      ${heartGifts.map(({ p, source }) => `<button type="button" class="heart-gift-receipt" data-action="profile-detail" data-id="${p.id}">
+      ${heartGifts.map(({ p, source, receipt }) => `<button type="button" class="heart-gift-receipt" data-action="profile-detail" data-id="${p.id}"${ctx.member&&receipt?` data-heart-receipt="${e(receipt)}"`:''}>
         <span class="heart-gift-avatar">${avatar(p)}<i aria-hidden="true">${I('paired')}</i></span>
         <span class="heart-gift-copy"><strong>${e(p.name)} <span>${p.age}</span></strong><small>${source === 'points' ? 'TA 用积分送出了比心，表达特别喜欢' : 'TA 给你送了比心，表达特别喜欢'}</small></span>
         <span class="heart-gift-cta">免费看资料 ${I('chevron')}</span>
       </button>`).join('')}
+      ${ctx.member&&s.giftCursor?action('more-hearts',undefined,'更多比心记录','更多比心记录','text-button'):''}
     </section>` : '';
     return `<section class="visitor-preview" aria-label="匿名访客">
       ${heartGiftSection}
@@ -11387,7 +11573,7 @@ function renderSecondary(page, ctx, panelOnly=false) {
     const tab = s.likesTab || 'likes';
     const hasPlus = Boolean(ctx.hasPlus);
     const hasTrialUnlock = Number(ctx.trialPerks?.likeUnlock || 0) > 0;
-    const visible = incoming.filter(p => hasPlus||p.id===3||has(s.unlocked,p.id)).sort((a,b)=>Number(b.id===3)-Number(a.id===3));
+    const visible = incoming.filter(p => !p.sealed&&(hasPlus||p.id===3||has(s.unlocked,p.id))).sort((a,b)=>Number(b.id===3)-Number(a.id===3));
     const locked = incoming.filter(p=>!visible.includes(p));
     const envelopeArt = showLock => `<div class="locked-like-art" aria-hidden="true">
       <div class="locked-like-envelope"><span class="locked-like-seal">${I('heart')}</span></div>
@@ -11404,7 +11590,7 @@ function renderSecondary(page, ctx, panelOnly=false) {
         <div class="ready-like-copy">
          <p class="ready-like-kind">${I(p.id===3||p.special||p.message?'sparkles':'heart')} ${p.id===3||p.special||p.message?'特别喜欢':'已解锁'}</p>
          <h3>${e(p.name)} <span>${p.age}</span></h3>
-         <p>${p.message?e(p.message):p.id===3?'“你的周末，刚好也是我喜欢的样子。”':e(p.city)}</p>
+         <p${p.likeId&&p.message?' data-no-i18n':''}>${p.message?e(p.message):p.id===3?'“你的周末，刚好也是我喜欢的样子。”':e(p.city)}</p>
          ${action('like-back',p.id,`回应 ${p.name} 的喜欢`,`${I('heart')} 我也喜欢`,'btn ready-like-accept')}
         </div>
        </article>`).join('')}</section>`:''}
@@ -11445,9 +11631,10 @@ function renderSecondary(page, ctx, panelOnly=false) {
     const query = String(ctx.messagesQuery || '').trim();
     const q = query.toLowerCase();
     const friends = people.filter(p=>(has(s.matched,p.id)||(has(s.nearbyChats,p.id)&&s.messages[p.id]?.length))&&!has(s.blocked,p.id)&&!has(s.unmatched,p.id)).map(p=>({p,...ctx.chatPreview(p.id),pinned:has(s.pinnedChats,p.id),online:isOnline(p.id)})).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||Number(b.hasHistory)-Number(a.hasHistory)||b.activity-a.activity);
-    const matchedFriends = friends.filter(({p})=>has(s.matched,p.id));
+    const matchedFriends = friends.filter(({p,hasHistory})=>!hasHistory&&has(s.matched,p.id)&&!has(s.hiddenChats,p.id))
+      .sort((a,b)=>b.activity-a.activity);
     const onlineMatched = matchedFriends.filter(f=>f.online).length;
-    const baseVisible = friends.filter(({p})=>!has(s.hiddenChats,p.id));
+    const baseVisible = friends.filter(({p,hasHistory})=>!has(s.hiddenChats,p.id)&&(hasHistory||q));
     const unreadTotal = baseVisible.filter(f=>f.unread).length;
     const onlineTotal = baseVisible.filter(f=>f.online).length;
     const visible = baseVisible.filter(({p,text,unread,online})=>{
@@ -11459,6 +11646,15 @@ function renderSecondary(page, ctx, panelOnly=false) {
     const hidden = friends.filter(({p})=>has(s.hiddenChats,p.id));
     const emptyTitle = q ? '没有找到相关会话' : filter === 'unread' ? '没有未读消息' : filter === 'online' ? '暂时没有在线好友' : '暂无最近聊天';
     const emptyCopy = q ? '换个关键词试试吧。' : filter !== 'all' ? '切换到「全部」查看所有对话。' : '聊过的人会出现在这里。';
+    const contacts=ctx.member&&!ctx.hiddenFolder&&filter==='all'&&!q
+      ?(s.receivedContacts||[]).filter(r=>Date.parse(r.expiresAt)>Date.now()&&!has(s.blocked,r.profile.id)):[];
+    const requests=contacts.map(({profile:p})=>`<div class="conversation-item is-fresh"><div class="conversation-face">
+      ${action('profile-detail',p.id,`查看 ${p.name} 的资料`,avatar(p),'conversation-avatar')}
+      <button type="button" class="conversation-row" data-action="nearby-chat" data-id="${p.id}">
+        <span class="conversation-main"><span class="conversation-name"><b>${e(p.name)}</b></span>
+        <span class="conversation-preview-row"><span class="conversation-preview is-prompt">附近建联邀请</span>
+        <span class="conversation-wave-chip">待回应</span></span></span>
+      </button></div></div>`).join('');
     return `<div class="secondary messages-view"><header class="section-bar destination-head"><h1>信息</h1></header>
     <div class="messages-search-bar">
       ${I('search')}
@@ -11466,7 +11662,7 @@ function renderSecondary(page, ctx, panelOnly=false) {
       ${query?`<button type="button" class="messages-search-clear" data-action="messages-search-clear" aria-label="清空搜索">${I('close')}</button>`:''}
     </div>
     ${ctx.member&&query?action('member-search',undefined,'搜索聊天记录','搜索聊天记录 '+I('chevron'),'text-button'):''}
-    ${matchedFriends.length&&!q?`<section class="messages-matched-section" aria-labelledby="friends-heading"><div class="group-heading"><h2 id="friends-heading">已匹配</h2><span class="bar-count">${matchedFriends.length} 位${onlineMatched?` · ${onlineMatched} 位在线`:''}</span></div><div class="online-friends">${matchedFriends.map(({p,online,hasHistory}) => `<button type="button" class="${hasHistory?'':'is-new-match'}" data-action="chat" data-id="${p.id}" aria-label="和 ${e(p.name)} 聊天${online?'，此刻在线':''}"><span class="online-avatar">${avatar(p)}${online?'<i class="presence-dot" aria-hidden="true"></i>':''}</span><span>${e(p.name)}</span></button>`).join('')}</div></section>`:''}
+    ${matchedFriends.length&&!q&&!ctx.hiddenFolder?`<section class="messages-matched-section" aria-labelledby="friends-heading"><div class="group-heading"><h2 id="friends-heading">新匹配</h2><span class="bar-count">${matchedFriends.length} 位${onlineMatched?` · ${onlineMatched} 位在线`:''}</span></div><div class="online-friends">${matchedFriends.map(({p,online,hasHistory}) => `<button type="button" class="${hasHistory?'':'is-new-match'}" data-action="chat" data-id="${p.id}" aria-label="和 ${e(p.name)} 聊天${online?'，此刻在线':''}"><span class="online-avatar">${avatar(p)}${online?'<i class="presence-dot" aria-hidden="true"></i>':''}</span><span>${e(p.name)}</span></button>`).join('')}</div></section>`:''}
     <div class="messages-list-head">
       <h2 class="group-heading">${ctx.hiddenFolder?'已隐藏的会话':'最近聊天'}</h2>
       <div class="messages-filter-pills" role="group" aria-label="消息筛选">
@@ -11475,7 +11671,7 @@ function renderSecondary(page, ctx, panelOnly=false) {
         <button type="button" data-action="messages-filter" data-id="unread" aria-pressed="${filter==='unread'}">未读${unreadTotal?` ${unreadTotal}`:''}</button>
       </div>
     </div>
-    <div class="conversation-list">${visible.length ? visible.map(({p,text,time,unread,pinned,online,hasHistory,isRecalled}) => {
+    <div class="conversation-list">${requests}${contacts.length&&s.contactCursor?action('more-contacts',undefined,'更多建联邀请','更多建联邀请','text-button'):''}${visible.length ? visible.map(({p,text,time,unread,pinned,online,hasHistory,isRecalled}) => {
       return `<div class="conversation-item${unread?' is-unread':''}${pinned?' is-pinned':''}${hasHistory?'':' is-fresh'}">
         <div class="conversation-actions" id="conversation-actions-${p.id}" inert>
           ${action('chat-pin',p.id,pinned?'取消置顶':'置顶')}
@@ -11486,7 +11682,7 @@ function renderSecondary(page, ctx, panelOnly=false) {
           ${action('profile-detail',p.id,`查看 ${p.name} 的资料`,avatar(p)+(online?'<i class="presence-dot" aria-hidden="true"></i>':''),'conversation-avatar')}
           <button type="button" class="conversation-row" data-action="chat" data-id="${p.id}">
             <span class="conversation-main">
-              <span class="conversation-name"><b>${e(p.name)}</b>${online?'<span class="conversation-online">在线</span>':''}${pinned?`<span class="conversation-pinned">${I('pin')}<span class="chat-sr">已置顶</span></span>`:''}${time?`<time>${e(time)}</time>`:''}</span>
+              <span class="conversation-name"><b>${e(p.name)}</b>${pinned?`<span class="conversation-pinned">${I('pin')}<span class="chat-sr">已置顶</span></span>`:''}${time?`<time>${e(time)}</time>`:''}</span>
               <span class="conversation-preview-row">
                 <span ${hasHistory&&!isRecalled?'data-no-i18n':''} class="conversation-preview${hasHistory?'':' is-prompt'}">${e(text)}</span>
                 ${unread?'<span class="unread-badge">未读</span>':!hasHistory?'<span class="conversation-wave-chip">打招呼</span>':''}
@@ -11496,7 +11692,7 @@ function renderSecondary(page, ctx, panelOnly=false) {
           <button type="button" class="conversation-more" aria-label="${e(p.name)} 的会话操作" aria-expanded="false" aria-controls="conversation-actions-${p.id}">${I('more')}</button>
         </div>
       </div>`;
-    }).join('') : empty('chat', emptyTitle, emptyCopy, q ? '<button type="button" class="btn primary empty-cta" data-action="messages-search-clear">清空搜索</button>' : filter !== 'all' ? '<button type="button" class="btn primary empty-cta" data-action="messages-filter" data-id="all">查看全部对话</button>' : '')}</div>
+    }).join('') : requests?'':empty('chat', emptyTitle, emptyCopy, q ? '<button type="button" class="btn primary empty-cta" data-action="messages-search-clear">清空搜索</button>' : filter !== 'all' ? '<button type="button" class="btn primary empty-cta" data-action="messages-filter" data-id="all">查看全部对话</button>' : '')}</div>
     ${ctx.member&&(ctx.hiddenFolder||s.hasHiddenConversations)?`<div class="hidden-conversations">${action('member-folder',undefined,'切换会话列表',ctx.hiddenFolder?'返回最近聊天':'已隐藏的会话','text-button')}</div>`:''}
     ${hidden.length?`<details class="hidden-conversations"><summary>已隐藏的会话（${hidden.length}）</summary>${hidden.map(({p})=>action('chat',p.id,`重新打开与 ${p.name} 的聊天`,e(p.name),'btn')).join('')}</details>`:''}</div>`;
   }
@@ -11536,14 +11732,14 @@ function renderSecondary(page, ctx, panelOnly=false) {
         <img class="points-photo" src="assets/points-couple-lavender.jpg" alt="">
         <div class="points-summary"><p>可用积分${reserved?` · 预留 ${reserved}`:''}</p><strong data-number-flow="balance" data-flow-value="${s.balance.toLocaleString()}">${s.balance.toLocaleString()}</strong>
           ${action('wallet',undefined,'充值积分',`充值积分 ${I('chevron')}`,'points-recharge')}</div>
-        <ul class="points-benefits" aria-label="积分可用于"><li>${I('heart')}<b>解锁喜欢</b><small>20 分 / Plus 免费</small></li>
-          <li>${I('paired')}<b>兑换比心</b><small>10 分 / 个</small></li>
-          <li>${I('eye')}<b>查看访客</b><small>10 分 / 匿名 20</small></li>
-          <li>${I('chat')}<b>附近建联</b><small>接受后扣 20 分</small></li></ul>
+        <ul class="points-benefits" aria-label="积分可用于"><li><span class="points-benefit-head">${I('heart')}<b>解锁喜欢</b></span><small>20 分 / Plus 免费</small></li>
+          <li><span class="points-benefit-head">${I('paired')}<b>兑换比心</b></span><small>10 分 / 个</small></li>
+          <li><span class="points-benefit-head">${I('eye')}<b>查看访客</b></span><small>10 分 / 匿名 20</small></li>
+          <li><span class="points-benefit-head">${I('chat')}<b>附近建联</b></span><small>20 分 · 可退</small></li></ul>
       </section>
       <section class="account-tasks" aria-label="积分任务">
         <div class="rewards-strip"><button class="reward-entry" data-action="task-center" aria-label="查看全部积分任务"><span class="account-tool-icon">${I('calendar')}</span><span><b>积分任务与体验券</b><small>${total?`待领取 ${total} 活动积分`:'签到进度 · 体验券'}</small></span>${I('chevron')}</button><button data-action="claim-all" ${total?'':'disabled'}>一键领取</button></div>
-        <ul class="account-task-list">${tasks.map(([key,title,amount,description,ready])=>`<li><span>${title}</span><small>${book.claims[key]!=null?(amount?'已领取':'今日已打卡'):ready?(amount?'可领取':'可打卡'):description}</small><b>${amount?`+${amount}`:'进度'}</b></li>`).join('')}</ul>
+        <ul class="account-task-list">${tasks.map(([key,title,amount,description,ready])=>`<li><span>${title}</span><small>${book.claims[key]===0?description:book.claims[key]!=null?'已领取':ready?'可领取':description}</small><b>${book.claims[key]===0?'已打卡':`+${book.claims[key]??amount}`}</b></li>`).join('')}</ul>
       </section>
       ${action('gift-shop',undefined,'礼物商城',accountEntry('gift','礼物商城','为喜欢的人挑选一份礼物')+I('chevron'),'account-gift')}`;
     const comp = ctx.profileCompletion || { pct: 100 };
@@ -11715,14 +11911,29 @@ const availableExtras = ['coffee', 'hike'];
 const maxExtras = 5;
 const isLocalPhoto = src => typeof src === 'string' && src.length <= 230000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(src);
 
-// Only session-created object URLs can represent reviewed photos. Never render
-// remote values supplied by a legacy demo snapshot.
+// The authenticated adapter owns the live URLs and the exact photo records.
+// A URL prefix cannot prove ownership, especially on opaque WebView origins.
+const currentMemberAlbum=Symbol.for('kin.member.album.owner');
 function ownRemote(value) {
-  const safe=src=>typeof src==='string'&&/^blob:https?:\/\/[a-zA-Z0-9.:[\]-]+\/[a-f0-9-]{36}$/i.test(src);
-  if(!Array.isArray(value?.extras)||value.extras.length>maxExtras)return null;
-  if(value.main&&!safe(value.main)||value.pending&&!safe(value.pending.src))return null;
-  if(!value.extras.every(p=>safe(p?.src)))return null;
+  if(value==null)return null;
+  // An expired, forged or restored member album must never become demo data.
+  const empty={extras:[]};
+  if(typeof value[currentMemberAlbum]!=='function'||!value[currentMemberAlbum](value))return empty;
+  // An approved image and its pending replacement can both exist in a slot.
+  // Keep both receipts so a withdrawal deletes only the selected photo.
+  if(!Array.isArray(value.extras)||value.extras.length>maxExtras*2)return empty;
+  const seen=new Set();
+  for(const photo of value.extras){
+    if(!Number.isInteger(photo?.slot)||photo.slot<1||photo.slot>maxExtras||
+       !['pending','approved'].includes(photo.status))return empty;
+    const key=photo.slot+':'+photo.status;
+    if(seen.has(key))return empty;
+    seen.add(key);
+  }
   return {...value,extras:[...value.extras]};
+}
+function occupiedSlots(remote,secondary) {
+  return remote ? new Set(remote.extras.map(p=>p.slot)).size : secondary.length;
 }
 function photoCopy(value){
   const clean=(v,n)=>typeof v==='string'?v.slice(0,n):'';
@@ -11730,11 +11941,13 @@ function photoCopy(value){
 }
 function albumDraft(value) {
   const remote=ownRemote(value?.remote);
-  const secondary = Array.isArray(value?.secondary)
+  if(remote&&!remote[currentMemberAlbum])
+    return {remote,secondary:[],pendingExtras:[],pendingMain:'',captions:{},pendingCopy:[]};
+  const secondary = remote ? [] : Array.isArray(value?.secondary)
     ? [...new Set(value.secondary.filter(key => availableExtras.includes(key)))]
     : [...availableExtras];
   const pendingExtras = Array.isArray(value?.pendingExtras)
-    ? value.pendingExtras.filter(isLocalPhoto).slice(0, maxExtras - secondary.length) : [];
+    ? value.pendingExtras.filter(isLocalPhoto).slice(0, Math.max(0,maxExtras - occupiedSlots(remote,secondary))) : [];
   const captions=Object.fromEntries(secondary.map(key=>[key,photoCopy(value?.captions?.[key])]));
   const pendingCopy=pendingExtras.map((_,i)=>photoCopy(value?.pendingCopy?.[i]));
   return { captions,pendingCopy,...(remote?{remote}:{}),secondary, pendingExtras, pendingMain:isLocalPhoto(value?.pendingMain) ? value.pendingMain : '' };
@@ -11748,12 +11961,12 @@ function publicAlbum(draft) {
 }
 
 function previewAlbum(draft) {
-  const remote=ownRemote(draft?.remote);
-  if(remote)return [{src:remote.main||'assets/kin-ink-180.png',label:'主照片'},...remote.extras.map((p,i)=>({src:p.src,label:`生活照 ${i+1}`}))];
-  const {secondary,captions,pendingExtras,pendingCopy}=albumDraft(draft);
-  const builtIn=secondary.map(key=>({...albumSamples[key],...captions[key]}));
+  const {remote,secondary,captions,pendingExtras,pendingCopy}=albumDraft(draft);
+  const main=remote?{src:remote.main||'assets/kin-ink-180.png',label:'主照片'}:albumSamples.main;
+  const builtIn=remote?remote.extras.map((p,i)=>({src:p.src,label:'生活照 '+(i+1)})):
+    secondary.map(key=>({...albumSamples[key],...captions[key]}));
   const uploaded=pendingExtras.map((src,i)=>({src,label:`生活照 ${builtIn.length+i+1}`,...pendingCopy[i]}));
-  return [albumSamples.main,...builtIn,...uploaded];
+  return [main,...builtIn,...uploaded];
 }
 
 function publicAlbumMarkup(draft) {
@@ -11820,29 +12033,43 @@ async function prepareLocalPhoto(file) {
   } finally { if(url)URL.revokeObjectURL(url);else image.close(); }
 }
 
-function bindAlbumEditor(container, value, verifiedMain = '') {
+function bindAlbumEditor(container, value, verifiedMain = '', onPaint = null) {
   const draft = albumDraft(value);
   const remote=draft.remote;
   const promptChips = ['树荫底下', '周末发呆', '最近最爱的一张', '胶片随手拍'];
   let busy = false;
   let selectedIdx = null;
   function currentItems() {
-    return remote
-      ? (remote.extras || []).map((photo, i) => ({ kind: 'remote', index: i, src: photo.src, label: `生活照 ${i + 1}`, status: photo.status === 'approved' ? '' : '审核中' }))
-      : [
-          ...draft.secondary.map((key, i) => ({ kind: 'secondary', index: i, key, src: albumSamples[key].src, label: albumSamples[key].label, copy: draft.captions[key] })),
-          ...draft.pendingExtras.map((src, i) => ({ kind: 'pending', index: i, src, label: `生活照 ${draft.secondary.length + i + 1}`, copy: draft.pendingCopy[i] }))
-        ];
+    const saved = remote
+      ? remote.extras.map((photo, i) => ({ kind: 'remote', index: i, src: photo.src, label: '生活照 '+(i + 1), status: photo.status === 'approved' ? '已上传' : '审核中' }))
+      : draft.secondary.map((key, i) => ({ kind: 'secondary', index: i, key, src: albumSamples[key].src, label: albumSamples[key].label, copy: draft.captions[key] }));
+    // Use separate indices for the two lists. Withdrawing a local selection must never remove a server photo.
+    const pending = draft.pendingExtras.map((src, i) => ({ kind: 'pending', index: i, src,
+      label: '生活照 '+(saved.length + i + 1), status:'待提交', copy: draft.pendingCopy[i] }));
+    return [...saved, ...pending];
   }
   function paint(message = '') {
     const items = currentItems();
-    const total = items.length;
+    const total = occupiedSlots(remote,draft.secondary) + draft.pendingExtras.length;
     if (selectedIdx != null && (selectedIdx < 0 || selectedIdx >= total || remote)) selectedIdx = null;
     const closeIcon = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5"/></svg>`;
     const plusIcon = `<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3.25v9.5M3.25 8h9.5"/></svg>`;
+    const mainSrc = remote
+      ? (draft.pendingMain || remote.pending?.src || remote.main || verifiedMain || '')
+      : (draft.pendingMain || verifiedMain || albumSamples.main.src);
+    const hasPendingMain = remote ? Boolean(draft.pendingMain || remote.pending?.src) : Boolean(draft.pendingMain);
+    const mainTileHtml = `<div class="album-tile album-tile-main${hasPendingMain ? ' is-pending' : ''}">
+      <label class="album-tile-hit album-tile-main-hit">
+        <input type="file" aria-label="更换主照片" accept="image/jpeg,image/png,image/webp" data-upload="main">
+        ${mainSrc ? `<img src="${mainSrc}" alt="主照片" draggable="false">` : '<span class="album-tile-main-empty" aria-hidden="true"></span>'}
+        <span class="album-tile-num album-tile-main-badge">主照片</span>
+        <span class="album-tile-cap is-main">${hasPendingMain ? '待保存 · 点击更换' : '点击更换'}</span>
+      </label>
+      ${hasPendingMain ? `<button type="button" class="album-tile-remove" data-album-act="cancel-0" aria-label="撤回主照片更换">${closeIcon}</button>` : ''}
+    </div>`;
     const tilesHtml = items.map((item, i) => {
       const removeAct = item.kind === 'remote' ? `remote-${item.index}` : item.kind === 'secondary' ? `remove-${item.index}` : `withdraw-${item.index}`;
-      const capText = remote ? (item.status || '已上传') : (item.copy?.title?.trim() || '+ 配文');
+      const capText = remote ? item.status : (item.copy?.title?.trim() || '+ 配文');
       const hasCap = !remote && Boolean(item.copy?.title?.trim());
       return `<div class="album-tile${selectedIdx === i ? ' is-selected' : ''}" data-album-select="${i}" data-album-kind="${item.kind}" data-album-sub="${item.index}">
         <div class="album-tile-hit">
@@ -11887,8 +12114,8 @@ function bindAlbumEditor(container, value, verifiedMain = '') {
     }
 
     container.innerHTML = inlineMarkup`<legend>个人相册</legend>
-      <p class="album-summary">${total}/${maxExtras} 张</p>
-      <div class="album-photo-wall">${tilesHtml}${addTilesHtml}</div>
+      <p class="album-summary">主图 + ${total}/${maxExtras} 张</p>
+      <div class="album-photo-wall">${mainTileHtml}${tilesHtml}${addTilesHtml}</div>
       ${drawerHtml || (!remote && total ? `<p class="album-wall-hint">点击照片底部「+ 配文」可编辑文案，按住照片拖拽可调整顺序。</p>` : '')}
       <p role="status" class="album-status"></p>`;
 
@@ -11908,11 +12135,13 @@ function bindAlbumEditor(container, value, verifiedMain = '') {
             const trimmed = title.value.trim();
             cap.textContent = trimmed || '+ 配文';
             cap.classList.toggle('has-title', Boolean(trimmed));
+            if (!trimmed && typeof onPaint === 'function') onPaint(cap);
           }
         });
       }
     }
     container.querySelector('[role="status"]').textContent = message;
+    if (typeof onPaint === 'function') onPaint(container);
   }
   paint();
   let dragState = null, suppressClick = false;
@@ -12068,7 +12297,7 @@ function bindAlbumEditor(container, value, verifiedMain = '') {
     try {
       const src = await prepareLocalPhoto(input.files[0]);
       if (input.dataset.upload === 'main') draft.pendingMain = src;
-      else if (draft.secondary.length + draft.pendingExtras.length+(remote?.extras.length||0) < maxExtras) {
+      else if (occupiedSlots(remote,draft.secondary) + draft.pendingExtras.length < maxExtras) {
         draft.pendingExtras.push(src); draft.pendingCopy.push(photoCopy());
       }
       paint('');
@@ -12411,38 +12640,122 @@ function compareAvatarWithSelfie(avatarInfo, selfieInfo) {
 
 const REMEMBER_LOGIN_KEY = 'kin-remember-login-v1';
 
-function readRememberedLogin({ storage, secureOnly = false } = {}) {
+function loginStorage() {
+ try { return globalThis.localStorage; } catch { return null; }
+}
+
+function readRememberedLogin({ storage = loginStorage() } = {}) {
  try {
   const raw = storage?.getItem?.(REMEMBER_LOGIN_KEY);
-  if (!raw) return null;
-  const parsed = JSON.parse(raw);
-  const acc = typeof parsed?.account === 'string' ? parsed.account.trim() : '';
-  if (!acc || acc.length > 120) return null;
-  if (secureOnly) return { account: acc, password: '' };
-  const pwd = typeof parsed?.password === 'string' ? parsed.password.slice(0, 128) : '';
-  return { account: acc, password: pwd };
+  if (raw == null) return null;
+  const saved = JSON.parse(raw);
+  const account = typeof saved?.account === 'string' ? saved.account.trim() : '';
+  if (!account || account.length > 120) {
+   storage.removeItem(REMEMBER_LOGIN_KEY);
+   return null;
+  }
+  // Previous preview versions persisted the password. Never return or migrate it.
+  const clean = JSON.stringify({ account });
+  if (raw !== clean) storage.setItem(REMEMBER_LOGIN_KEY, clean);
+  return { account, password: '' };
  } catch {
+  try { storage?.removeItem?.(REMEMBER_LOGIN_KEY); } catch {}
   return null;
  }
 }
 
-function writeRememberedLogin({ storage, secureOnly = false, remember = false, account = '', password = '' } = {}) {
+function writeRememberedLogin({ storage = loginStorage(), remember = false, account = '' } = {}) {
  try {
   if (!storage) return false;
   const acc = typeof account === 'string' ? account.trim() : '';
-  if (!remember || !acc) {
-   if (storage.getItem?.(REMEMBER_LOGIN_KEY) != null) storage.removeItem?.(REMEMBER_LOGIN_KEY);
+  if (!remember || !acc || acc.length > 120) {
+   storage.removeItem(REMEMBER_LOGIN_KEY);
    return false;
   }
-  const payload = secureOnly
-   ? { account: acc }
-   : { account: acc, password: typeof password === 'string' ? password.slice(0, 128) : '' };
-  storage.setItem?.(REMEMBER_LOGIN_KEY, JSON.stringify(payload));
+  storage.setItem(REMEMBER_LOGIN_KEY, JSON.stringify({ account: acc }));
   return true;
  } catch {
   return false;
  }
 }
+
+// Passwords belong to the OS credential manager, never to either preview store.
+// A pending read or write must still belong to this form and this login attempt.
+function bindRememberedLogin(form, draft, member, storage = loginStorage(), host = globalThis) {
+ const {account, password, remember} = form.elements;
+ const key = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
+ const initial = key(account.value);
+ const stored = () => key(readRememberedLogin({storage})?.account);
+ let revision = 0;
+ const clearAutoFill = () => {
+  if (draft.filledFor) {
+   password.value = draft.password = '';
+   draft.filledFor = '';
+  }
+ };
+ account.addEventListener('input', () => {
+  revision++;
+  if (key(account.value) !== draft.filledFor) clearAutoFill();
+ });
+ password.addEventListener('input', () => {
+  revision++;
+  draft.filledFor = '';
+ });
+ remember.addEventListener('change', () => {
+  revision++;
+  if (!remember.checked) {
+   clearAutoFill();
+   writeRememberedLogin({storage, remember:false});
+  }
+ });
+ if (member && initial && remember.checked && !password.value && stored() === initial) {
+  try {
+   host.navigator?.credentials?.get?.({password:true, mediation:'optional'}).then(cred => {
+    if (revision || !form.isConnected || !remember.checked || password.value ||
+        key(account.value) !== initial || stored() !== initial || cred?.type !== 'password' ||
+        key(cred.id) !== initial || typeof cred.password !== 'string' || !cred.password) return;
+    password.value = draft.password = cred.password;
+    draft.filledFor = initial;
+   }).catch(() => {});
+  } catch {}
+ }
+ return function beginLogin(id) {
+  const attempt = ++revision;
+  const checked = remember.checked;
+  const previous = stored();
+  draft.filledFor = '';
+  return function onSuccess(secret, name) {
+   if (!form.isConnected || revision !== attempt || remember.checked !== checked ||
+       key(account.value) !== key(id) || stored() !== previous) return;
+   writeRememberedLogin({storage, remember:checked, account:id});
+   if (!member || !checked) return;
+   try {
+    if (host.PasswordCredential && host.navigator?.credentials?.store) {
+     const cred = new host.PasswordCredential({id, password:secret, name});
+     host.navigator.credentials.store(cred).catch(() => {});
+    }
+   } catch {}
+  };
+ };
+}
+
+// Keep the write in the original tap. An absent API, denied permission or
+// a bridge without a completion signal cannot confirm a successful copy.
+const copyPhoneText = async (button, text, host = globalThis) => {
+ if (!button?.isConnected || button.disabled) return null;
+ if (!text) return false;
+ button.disabled = true;
+ try {
+  const result = host.navigator.clipboard.writeText(text);
+  if (typeof result?.then !== 'function') return false;
+  await result;
+  return true;
+ } catch {
+  return false;
+ } finally {
+  button.disabled = false;
+ }
+};
 
 function mountOnboarding(container, {icon, escape, interests, intents, onComplete, onExit, onLogin, account, localAccountUrl, returning, savedAccountName, savedAccounts}) {
  let step = 0;
@@ -12473,13 +12786,13 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
  let activeSheet = null;
  let legalReturnSheet = null;
  let loginView = 'main';
- const rememberedLogin = readRememberedLogin({ storage: globalThis.localStorage, secureOnly: Boolean(account) });
+ const rememberedLogin = readRememberedLogin();
  let loginTab = (account || rememberedLogin) ? 'password' : 'otp';
  let rememberLogin = Boolean(rememberedLogin);
  let loginDraft = {
   dialCode:'+86', phone:'', otp:'',
   account: rememberedLogin?.account || '',
-  password: (!account && rememberedLogin?.password) ? rememberedLogin.password : '',
+  password:'', filledFor:'',
   resetAccount:'', resetOtp:'', resetPassword:''
  };
  let showPassword = false;
@@ -12730,7 +13043,7 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
    <div class="onboarding-card">
     <div class="onboarding-card-head">
      <label class="onboarding-field-title" for="onboarding-invite">邀请码</label>
-     <span class="onboarding-char-count">选填 · 得 10 积分</span>
+     <span class="onboarding-char-count">选填 · 达标得 50 积分</span>
     </div>
     <div class="onboarding-otp-wrap" data-invite-otp>
      <span class="onboarding-otp-prefix" aria-hidden="true">KIN</span>
@@ -13051,7 +13364,7 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
        <div class="onboarding-field">
         <label class="onboarding-field-label" for="onboarding-password">密码</label>
         <div class="onboarding-pwd-wrap">
-         <input id="onboarding-password" type="${showPassword ? 'text' : 'password'}" name="password" autocomplete="current-password" placeholder="${account?.panel?'请输入密码':'请输入至少 6 位密码'}" value="${account?'':escape(loginDraft.password)}" required>
+         <input id="onboarding-password" type="${showPassword ? 'text' : 'password'}" name="password" autocomplete="current-password" placeholder="${account?.panel?'请输入密码':'请输入至少 6 位密码'}" required>
          <button type="button" class="onboarding-pwd-eye" data-toggle-pwd-vis aria-label="${showPassword ? '隐藏密码' : '显示密码'}" aria-pressed="${showPassword}">${showPassword ? eyeOffSvg : eyeOpenSvg}</button>
         </div>
        </div>
@@ -13102,7 +13415,7 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
        <div class="onboarding-field">
         <label class="onboarding-field-label" for="onboarding-reset-password">设置新密码</label>
         <div class="onboarding-pwd-wrap">
-         <input id="onboarding-reset-password" type="${showResetPassword ? 'text' : 'password'}" name="resetPassword" autocomplete="new-password" placeholder="请输入 6–32 位新密码" maxlength="32" value="${escape(loginDraft.resetPassword)}" required>
+         <input id="onboarding-reset-password" type="${showResetPassword ? 'text' : 'password'}" name="resetPassword" autocomplete="new-password" placeholder="请输入 6–32 位新密码" maxlength="32" required>
          <button type="button" class="onboarding-pwd-eye" data-toggle-reset-vis aria-label="${showResetPassword ? '隐藏新密码' : '显示新密码'}" aria-pressed="${showResetPassword}">${showResetPassword ? eyeOffSvg : eyeOpenSvg}</button>
         </div>
        </div>
@@ -13277,6 +13590,9 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
   stopTimers();
   activeSheet = null;
   legalReturnSheet = null;
+  if (step === 0 || next === 0) {
+   loginDraft.password = loginDraft.resetPassword = loginDraft.filledFor = credentials.password = '';
+  }
   step = next;
   render();
  }
@@ -13297,6 +13613,9 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
    const pwdForm = view.querySelector('#onboarding-pwd-form');
    if (pwdForm) {
     loginDraft.account = pwdForm.elements.account.value;
+    if (loginDraft.filledFor && loginDraft.filledFor !== loginDraft.account.trim().toLowerCase()) {
+     loginDraft.filledFor = pwdForm.elements.password.value = '';
+    }
     loginDraft.password = pwdForm.elements.password.value;
     if (pwdForm.elements.remember) rememberLogin = Boolean(pwdForm.elements.remember.checked);
    }
@@ -13361,10 +13680,11 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
   if (toggleResetVis) toggleResetVis.onclick = () => { captureDraft(); showResetPassword = !showResetPassword; render(); };
   const copySupport = view.querySelector('[data-copy-support]');
   if (copySupport) {
-   copySupport.onclick = () => {
-    navigator.clipboard?.writeText?.('support@kin.app').catch(() => {});
-    helpCopied = true;
-    copySupport.textContent = '✓ 已复制 support@kin.app';
+   copySupport.onclick = async () => {
+    const copied = await copyPhoneText(copySupport, 'support@kin.app');
+    if (copied === null || !copySupport.isConnected || loginView !== 'help') return;
+    helpCopied = copied;
+    copySupport.textContent = copied ? '✓ 已复制 support@kin.app' : '复制失败，请手动复制';
    };
   }
   view.querySelectorAll('[data-quick-login]').forEach(btn => {
@@ -13441,27 +13761,8 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
   }
   const pwdForm = view.querySelector('#onboarding-pwd-form');
   if (pwdForm) {
-   if(service)pwdForm.elements.password.value=loginDraft.password;
-   const rememberInput = pwdForm.elements.remember;
-   if (rememberInput) {
-    rememberInput.onchange = () => {
-     rememberLogin = Boolean(rememberInput.checked);
-     if (!rememberLogin) writeRememberedLogin({ storage: globalThis.localStorage, secureOnly: Boolean(service), remember: false });
-    };
-   }
-   if (service && rememberLogin && !loginDraft.password && typeof navigator !== 'undefined' && navigator.credentials?.get) {
-    navigator.credentials.get({ password: true, mediation: 'optional' }).then(cred => {
-     if (!pwdForm.isConnected || !cred || cred.type !== 'password') return;
-     if (cred.id && !pwdForm.elements.account.value) {
-      pwdForm.elements.account.value = cred.id;
-      loginDraft.account = cred.id;
-     }
-     if (cred.password && !pwdForm.elements.password.value) {
-      pwdForm.elements.password.value = cred.password;
-      loginDraft.password = cred.password;
-     }
-    }).catch(() => {});
-   }
+   pwdForm.elements.password.value=loginDraft.password;
+   const beginLogin = bindRememberedLogin(pwdForm,loginDraft,Boolean(service));
    pwdForm.onsubmit = async event => {
     event.preventDefault();
     captureDraft();
@@ -13473,24 +13774,10 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
     if (password.length < 6) { err.hidden = false; err.textContent = '请输入至少 6 位密码。'; pwdForm.elements.password.focus(); return; }
     err.hidden = true;
     const displayName = isEmail(account) ? account.split('@')[0].slice(0, 24) : `用户 ${account.replace(/\D/g, '').slice(-4) || 'Kin'}`;
-    const persistRemember = () => {
-     writeRememberedLogin({
-      storage: globalThis.localStorage,
-      secureOnly: Boolean(service),
-      remember: rememberLogin,
-      account,
-      password
-     });
-     if (rememberLogin && typeof window !== 'undefined' && window.PasswordCredential && navigator.credentials?.store) {
-      try {
-       const cred = new window.PasswordCredential({ id: account, password, name: displayName });
-       navigator.credentials.store(cred).catch(() => {});
-      } catch {}
-     }
-    };
+    if(service&&!isEmail(account)){err.hidden=false;err.textContent='当前仅支持邮箱密码登录。';return}
+    if(submitting)return;
+    const persistRemember = beginLogin(account);
     if(service){
-     if(!isEmail(account)){err.hidden=false;err.textContent='当前仅支持邮箱密码登录。';return}
-     if(submitting)return;
      submitting=true;
      const submit=pwdForm.querySelector('[type=submit]');
      submit.disabled=true;
@@ -13498,13 +13785,14 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
      loginDraft.password='';
      try{
       await service.login({email:account,password});
-      persistRemember();
+      persistRemember(password,displayName);
      }
      catch(error){err.hidden=false;err.textContent=authError(error)}
      finally{submitting=false;submit.disabled=false}
      return;
     }
     persistRemember();
+    loginDraft.password = pwdForm.elements.password.value = '';
     completeLogin({provider: 'password', identifier: account, displayName});
    };
   }
@@ -13514,6 +13802,7 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
    const accEl = resetForm.elements.resetAccount;
    const codeEl = resetForm.elements.resetOtp;
    const pwdEl = resetForm.elements.resetPassword;
+   pwdEl.value = loginDraft.resetPassword;
    codeEl.oninput = () => { codeEl.value = codeEl.value.replace(/[^\d]/g, ''); loginDraft.resetOtp = codeEl.value; };
    const sendBtn = resetForm.querySelector('[data-send-reset-otp]');
    if (sendBtn) {
@@ -13544,6 +13833,7 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
     if (nextPwd.length < 6) { err.hidden = false; err.textContent = '新密码请至少设置 6 位字符。'; pwdEl.focus(); return; }
     err.hidden = true;
     const displayName = isEmail(account) ? account.split('@')[0].slice(0, 24) : `用户 ${account.replace(/\D/g, '').slice(-4) || 'Kin'}`;
+    loginDraft.resetPassword = pwdEl.value = '';
     completeLogin({provider: 'password', identifier: account, displayName, passwordReset: true});
    };
   }
@@ -13641,7 +13931,7 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
     });
     if (hintEl) {
      hintEl.textContent = clean.length === 6
-      ? `已填入邀请码 KIN-${clean}，完成注册后将自动发放 +10 积分`
+      ? `已填入邀请码 KIN-${clean}，验证、审核通过并活跃 2 天后可得 50 积分`
       : '支持直接粘贴完整邀请码（如 KIN-64CBG8），不填可直接跳过';
      hintEl.classList.toggle('is-complete', clean.length === 6);
     }
@@ -13845,7 +14135,9 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
    try {
     // Only the chosen portrait goes to the API. Never persist a local match as proof of identity.
     await account.register(credentials, profile, uploadedAvatar, manual);
+    credentials.password='';
    } catch (err) {
+    if(account.hasSession())credentials.password='';
     if(err.code==='INVALID_INVITE' && !account.hasSession() && view.isConnected){
      go(2);
      const field=container.querySelector('#onboarding-invite');
@@ -14116,9 +14408,14 @@ async function commitAction(key,send){
  pendingRequests.add(key);
  try{return await send()}
  catch(error){
+  if(key==='location')restoreNearbyState(error);
+  if(error.code==='REFUND_SPENDING_HOLD'){toast('退款正在核对，新增付费消费暂缓。');return}
   toast(error.status===429?'操作频繁，请稍后再试':error.status===402?'积分不足，未扣分':error.status===404?'资料已不可用，请刷新':error.status===403?'请先确认账号与主照片审核状态':'未能确认操作结果，请重试');return
  }
- finally{pendingRequests.delete(key)}
+ finally{
+  pendingRequests.delete(key);
+  if(/^(quote|unlock|card)-/.test(key))setTimeout(flushLikeRefresh,0);
+ }
 }
 let signupPreview=location.hash==='#onboarding'||new URLSearchParams(location.search).get('signup-preview')==='1';
 function readDemo(load){
@@ -14211,9 +14508,12 @@ function ownMeasurementCard(key,label,value){
  const hasVal=Number.isFinite(Number(value))&&Number(value)>0;
  const num=hasVal?Math.max(spec.min,Math.min(spec.max,Math.round(Number(value)))):spec.fallback;
  const pct=((num-spec.min)/(spec.max-spec.min)*100).toFixed(2)+'%';
- const display=hasVal?formatMeasurement(key,num,lang):translateText('不公开',lang);
+ // An earlier client could store decimals or values outside this slider.
+ // Keep the saved measurement until the member actually moves the control.
+ const original=hasVal&&kinService?.member?Number(value):num;
+ const display=hasVal?formatMeasurement(key,original,lang):translateText('不公开',lang);
  return `<div class="own-measure-card${hasVal?' is-set':''}" data-measure-key="${key}">
-  <input type="hidden" id="profile-${key}" data-measure-unit="cm" value="${hasVal?num:''}">
+  <input type="hidden" id="profile-${key}" data-measure-unit="cm" value="${hasVal?original:''}">
   <div class="own-measure-head">
    <span class="own-measure-label">${label}</span>
    <div class="own-measure-right">
@@ -14233,6 +14533,7 @@ function ownMeasurementCard(key,label,value){
    <span>${escape(formatMeasurement(key,spec.min,lang))}</span>
    <span>${escape(formatMeasurement(key,spec.max,lang))}</span>
   </div>
+  <p class="own-measure-hint"${hasVal?' hidden':''}>拖动滑块或点 + / − 即可启用并公开</p>
  </div>`;
 }
 function bindOwnMeasurementCards(root,onUpdate){
@@ -14244,6 +14545,7 @@ function bindOwnMeasurementCards(root,onUpdate){
   const slider=card.querySelector('.own-measure-slider');
   const out=card.querySelector('.own-measure-value');
   const clearBtn=card.querySelector('.own-measure-clear');
+  const hint=card.querySelector('.own-measure-hint');
   const setVal=(next)=>{
    const hasVal=next!=null&&Number.isFinite(next);
    const clamped=hasVal?Math.max(spec.min,Math.min(spec.max,Math.round(next))):spec.fallback;
@@ -14253,6 +14555,7 @@ function bindOwnMeasurementCards(root,onUpdate){
    card.classList.toggle('is-set',hasVal);
    out.textContent=hasVal?formatMeasurement(key,clamped,lang):translateText('不公开',lang);
    clearBtn.hidden=!hasVal;
+   if(hint)hint.hidden=hasVal;
    onUpdate?.();
   };
   range.addEventListener('input',()=>setVal(Number(range.value)));
@@ -14261,7 +14564,7 @@ function bindOwnMeasurementCards(root,onUpdate){
   for(const btn of card.querySelectorAll('.own-measure-step')){
    btn.addEventListener('click',()=>{
     const delta=Number(btn.dataset.step)||0;
-    const base=hidden.value?Number(hidden.value):spec.fallback;
+    const base=hidden.value?Number(range.value):spec.fallback;
     setVal(base+delta);
    });
   }
@@ -14596,8 +14899,19 @@ async function applyFilter(){
   const value=editor.querySelector('input:checked').value;
   if(value)prefs[key]=value;else delete prefs[key];
  }
- if(kinService?.load&&!await commitAction('filter',()=>kinService.applyPreferences(prefs))){
-  closeSheet();syncSocial();render();return;
+ if(kinService?.load){
+  if(pendingRequests.has('filter'))return;
+  const applied=await commitAction('filter',()=>kinService.applyPreferences(prefs));
+  // The user may have left this editor and started a different filter.
+  // Keep its live controls intact while updating the feed underneath it.
+  if(!editor.isConnected||!sheet.open){
+   if(page==='discover'){
+    if(applied)state.preferences=prefs;
+    syncSocial();render();
+   }
+   return;
+  }
+  if(!applied){closeSheet();syncSocial();render();return}
  }
  state.preferences=prefs;save();stopAudio();
  const fromList=editor.dataset.list==='true';if(!fromList)closeSheet();
@@ -14712,7 +15026,7 @@ function removeSavedAccount(id){
   localStorage.setItem(accountsKey,JSON.stringify(list));
  }catch{}
 }
-const person=id=>(kinService&&state.receivedHeartGifts?.find(g=>g.id===Number(id))?.profile)||(kinService?.visitorList&&state.visitors?.find(v=>v.personId===Number(id))?.profile)||(connectionTab()&&relationList?.rows.get(Number(id)))||people.find(p=>p.id===Number(id))||state.demoMatches?.[id];
+const person=id=>(kinService&&page==='messages'&&state.receivedContacts?.find(r=>r.profile.id===Number(id))?.profile)||(kinService&&page==='likes'&&state.likesTab==='visitors'&&state.receivedHeartGifts?.find(g=>g.id===Number(id))?.profile)||(page==='likes'&&state.likesTab==='visitors'&&kinService?.visitorList&&state.visitors?.find(v=>v.personId===Number(id))?.profile)||(connectionTab()&&relationList?.rows.get(Number(id)))||people.find(p=>p.id===Number(id))||state.demoMatches?.[id];
 function demoMatch(p){
  if(!kinService?.member&&p.id>=1000){state.demoMatches??={};state.demoMatches[p.id]=p}
  if(!state.matched.includes(p.id)){
@@ -14984,7 +15298,9 @@ function bindConversationSwipe(list,menuPeer){
   suppressClick=false;
   const row=event.target.closest('.conversation-item');
   if(!row)return;
-  const width=row.querySelector('.conversation-actions').offsetWidth;
+  const actions=row.querySelector('.conversation-actions');
+  if(!actions)return; // A pending invitation is not a conversation yet.
+  const width=actions.offsetWidth;
   drag={row,id:event.pointerId,x:event.clientX,y:event.clientY,width,wasOpen:row===openRow};
  });
  list.addEventListener('pointermove',event=>{
@@ -15311,27 +15627,67 @@ function nearbyData(){
  const cards=showingExamples
   ? people.filter(p=>!relationEnded(p.id)).slice(0,8)
   : candidates;
- if(kinService?.member)return {city,showingExamples,cards,allRows:cards.map(p=>({p,meters:null,minutes:p.online?0:null,near:p.within2km===true})).sort((a,b)=>Number(b.near)-Number(a.near))};
- const allRows=cards.map(p=>({p,meters:nearbyDemoDistances[p.id-1],minutes:nearbyDemoActivity[p.id-1]})).sort((a,b)=>a.meters-b.meters);
- return {city,showingExamples,cards,allRows};
+ const rows=kinService?.member
+  ?cards.map(p=>({p,meters:null,minutes:p.online?0:null,near:p.within2km===true})).sort((a,b)=>Number(b.near)-Number(a.near))
+  :cards.map(p=>({p,meters:nearbyDemoDistances[p.id-1],minutes:nearbyDemoActivity[p.id-1]})).sort((a,b)=>a.meters-b.meters);
+ // Slice before filtering. An online or distance filter must not reveal hidden identities.
+ const allRows=rows.slice(0,hasPlus()&&(!kinService||kinService.plus)?60:20);
+ const count=Math.min(60,rows.length+(kinService?.blurredCount||0));
+ return {city,showingExamples,count,allRows,blurredCount:Math.max(0,count-allRows.length)};
 }
 function updateNearbyHeader(){
  if(page!=='nearby')return;
- const {city,cards}=nearbyData();
+ const {city,count}=nearbyData();
  const actionsBar=app.querySelector('.top-actions');
- if(actionsBar)actionsBar.innerHTML=inlineMarkup`<button type="button" class="nearby-location-pill" data-action="nearby-location" aria-haspopup="dialog" aria-label="切换或获取位置，当前 ${escape(city)}">${icon('location')}<strong>${nearbyLocating?'定位中…':escape(city)}</strong><span>· ${cards.length} 位</span>${icon('chevron')}</button>`;
+ if(actionsBar)actionsBar.innerHTML=inlineMarkup`<button type="button" class="nearby-location-pill" data-action="nearby-location" aria-haspopup="dialog" aria-label="切换或获取位置，当前 ${escape(city)}">${icon('location')}<strong>${nearbyLocating?'定位中…':escape(city)}</strong><span>· ${count} 位</span>${icon('chevron')}</button>`;
 }
 function liveBillingAccount(){
  const acc=kinService;
  return acc&&acc.billingV2?acc:null;
 }
+let plusTimer,perkSeq=0;
+function schedulePlusExpiry(){
+ clearTimeout(plusTimer);
+ if(!kinService?.billing||!state.plusExpiresAt)return;
+ const deadline=Date.parse(state.plusExpiresAt);
+ if(!Number.isFinite(deadline))return;
+ plusTimer=setTimeout(()=>{
+  if(Date.now()<deadline){schedulePlusExpiry();return}
+  expirePlus();
+  void refreshPerks();
+ },Math.min(2147483647,Math.max(0,deadline-Date.now()+20)));
+}
+function expirePlus(){
+ state.membership=false;state.plusExpiresAt=null;kinService.plus=false;
+ if(page==='nearby'||page==='likes'){
+  if(sheet.open)closeSheet();
+  state.unlocked=[];people.length=0;
+  syncSocial();render();
+ }else if(page==='profile'&&!sheet.open)render();
+}
+async function refreshPerks(){
+ const acc=kinService,seq=++perkSeq;
+ if(!acc?.billing)return;
+ try{
+  const summary=await acc.billing.summary();
+  if(acc!==kinService||seq!==perkSeq)return;
+  const was=Boolean(state.membership);
+  applyLiveBilling(summary);
+  if(was&&!summary.plus)expirePlus();
+  else if(!was&&summary.plus&&['likes','nearby'].includes(page)&&!sheet.open){syncSocial();render()}
+  else if(page==='profile'&&!sheet.open&&!connectionTab())render();
+ }catch{/* No new authority without a receipt. The expiry timer stays armed. */}
+}
 function applyLiveBilling(summary){
  if(!summary?.funds)return;
+ if(summary.trialPerks)state.trialPerks=summary.trialPerks;
  state.balance=Number(summary.funds.available);
  state.reservedBalance=Number(summary.funds.reserved);
  if(typeof summary.plus==='boolean'){
   state.membership=summary.plus;
-  state.plusExpiresAt=summary.plus?(summary.plusEndsAt||state.plusExpiresAt):null;
+  if(kinService)kinService.plus=summary.plus;
+  state.plusExpiresAt=summary.plus?summary.plusEndsAt:null;
+  schedulePlusExpiry();
  }
  if('anonymousUntil' in summary){
   state.anonymousUntil=summary.anonymousUntil?Date.parse(summary.anonymousUntil):null;
@@ -15344,7 +15700,7 @@ function applyLiveBilling(summary){
  }
  save();
 }
-async function submitLiveBillingOrder(kind,label){
+async function submitLiveBillingOrder(kind,label,pack){
  const acc=liveBillingAccount();
  const button=sheet.querySelector('[data-action="confirm-pack"],[data-action="confirm-starter-pack"],[data-action="confirm-plus-pass"]');
  if(!acc?.billing||!button||button.disabled||!sheet.open)return false;
@@ -15354,15 +15710,17 @@ async function submitLiveBillingOrder(kind,label){
   const summary=await acc.billing.summary();
   if(!active())return;
   applyLiveBilling(summary);
-  const product=summary.products.find(p=>p.kind===kind);
-  if(!product||product.unavailable){
+  const product=summary.products.find(p=>p.kind===kind&&(!pack||p.points===pack[0]&&(p.amountMinor/100).toFixed(2)===pack[1]));
+  if(!product||product.unavailable&&!(acc.billing.web&&product.unavailable==='pending')){
    const reason=product?.unavailable==='channel_closed'?'当前渠道商品尚未开放购买':product?.unavailable==='already_purchased'?'当前账号已购买过此商品':'商品暂不可用，请稍后重试';
    toast(reason);
    return true;
   }
-  const expected={welcome:[690,500,30],plus:[499,0,30],points:[199,200,0]}[kind];
+  const expected=pack?[Number(pack[1].replace('.','')),pack[0],0]:{welcome:[690,500,30],plus:[499,0,30],points:[199,200,0]}[kind];
   if(!expected||product.amountMinor!==expected[0]||product.points!==expected[1]||product.days!==expected[2])throw Error('Product changed');
-  const order=await acc.billing.create({...product,v2:true});
+  const likeId=kind==='points'&&acc.billing.web&&pendingPointAction?.action==='confirm-unlock'
+   ?pendingPointAction.meta.likeId:undefined;
+  const order=await acc.billing.create({...product,v2:true},active,likeId);
   if(!active())return;
   if(order.sku!==product.sku){toast(orderMessage(order));return}
   const updated=await acc.billing.summary();
@@ -15375,10 +15733,12 @@ async function submitLiveBillingOrder(kind,label){
    price:(product.amountMinor/100).toFixed(2),
    pointsDelta:order.state==='credited'?order.creditedPoints||0:0,
    plusExpiry:order.endsAt?formatShortDate(order.endsAt):null,
-   note:order.state==='credited'?'服务端已确认到账。':order.state==='pending'?'订单已锁定报价，待商店完成支付核验后由服务端入账。':orderMessage(order)
+   note:order.state==='credited'?'服务端已确认到账。':order.state==='pending'?(acc.billing.web?'支付结果待核实，请稍后查看钱包。':'订单已锁定报价，待商店完成支付核验后由服务端入账。'):orderMessage(order)
   });
+  acc.billing.presented(order);
   return true;
  }catch(err){
+  if(!active())return;
   toast(err?.status===409||err?.status===412?'报价或资格已变化，请重新核对':err?.status===402?'可用积分不足':'下单失败，请稍后重试');
   return true;
  }finally{if(active())button.disabled=false}
@@ -15404,7 +15764,7 @@ function pushLedger(entry){
 }
 function hasPlus(){
  if(kinService)return Boolean(state.membership&&Date.parse(state.plusExpiresAt)>Date.now());
- if(state.plusExpiresAt&&Date.parse(state.plusExpiresAt)>Date.now())return true;
+ if(state.plusExpiresAt)return Date.parse(state.plusExpiresAt)>Date.now();
  return Boolean(state.membership);
 }
 function hasCityMembership(){
@@ -15441,6 +15801,12 @@ function starterCountdownText(){
  const h=String(Math.floor((totalSec%86400)/3600)).padStart(2,'0');
  const m=String(Math.floor((totalSec%3600)/60)).padStart(2,'0');
  const s=String(totalSec%60).padStart(2,'0');
+ const lang=langConfig().language;
+ if(lang==='en')return d>0?`${d}d ${h}:${m}:${s} left`:`${h}:${m}:${s} left`;
+ if(lang==='zh-TW')return d>0?`剩餘 ${d}天 ${h}:${m}:${s}`:`剩餘 ${h}:${m}:${s}`;
+ if(lang==='es')return d>0?`${d}d ${h}:${m}:${s}`:`${h}:${m}:${s}`;
+ if(lang==='ja')return d>0?`残り ${d}日 ${h}:${m}:${s}`:`残り ${h}:${m}:${s}`;
+ if(lang==='ko')return d>0?`${d}일 ${h}:${m}:${s} 남음`:`${h}:${m}:${s} 남음`;
  return d>0?`剩余 ${d}天 ${h}:${m}:${s}`:`剩余 ${h}:${m}:${s}`;
 }
 const lastFlowValues=new Map();
@@ -15449,6 +15815,7 @@ function renderNumberFlowEl(el,nextText,{animateFromPrevious=true}={}){
  const text=String(nextText??'');
  const reduced=state.reduceMotion||matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  const flowKey=el.dataset.numberFlow||'';
+ el.setAttribute('aria-label',text);
  if(reduced){
   el.textContent=text;
   if(flowKey)lastFlowValues.set(flowKey,text);
@@ -15460,7 +15827,11 @@ function renderNumberFlowEl(el,nextText,{animateFromPrevious=true}={}){
  if(alreadyFlow){
   chars.forEach((ch,i)=>{
    if(/\d/.test(ch))existing[i].firstElementChild.style.transform=`translateY(-${Number(ch)*10}%)`;
-   else if(existing[i].textContent!==ch)existing[i].textContent=ch;
+   else {
+    const litText=ch===' '?'\u00A0':ch;
+    existing[i].classList.toggle('is-space',ch===' ');
+    if(existing[i].textContent!==litText)existing[i].textContent=litText;
+   }
   });
   if(flowKey)lastFlowValues.set(flowKey,text);
   return;
@@ -15468,7 +15839,6 @@ function renderNumberFlowEl(el,nextText,{animateFromPrevious=true}={}){
  const prevText=animateFromPrevious&&flowKey?lastFlowValues.get(flowKey):null;
  const prevDigits=prevText&&prevText.length===text.length?prevText.split(''):null;
  el.classList.add('kin-nf');
- el.setAttribute('aria-label',text);
  el.innerHTML='';
  const tracks=[];
  chars.forEach((ch,i)=>{
@@ -15491,14 +15861,15 @@ function renderNumberFlowEl(el,nextText,{animateFromPrevious=true}={}){
    if(startDigit!==Number(ch))tracks.push([track,Number(ch)]);
   }else{
    const lit=document.createElement('span');
-   lit.className='kin-nf-lit';
+   lit.className=ch===' '?'kin-nf-lit is-space':'kin-nf-lit';
    lit.setAttribute('aria-hidden','true');
-   lit.textContent=ch;
+   lit.textContent=ch===' '?'\u00A0':ch;
    el.appendChild(lit);
   }
  });
  if(tracks.length){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   if(el.getAttribute('aria-label')!==text)return;
    for(const [track,target] of tracks)track.style.transform=`translateY(-${target*10}%)`;
   }));
  }
@@ -15547,16 +15918,51 @@ function isAnonymousActive(){
  return Boolean(state.anonymousUntil&&Number(state.anonymousUntil)>Date.now());
 }
 function ensureTrialPerks(){
- if(!state.trialPerks||typeof state.trialPerks!=='object')state.trialPerks={superLike:1,likeUnlock:1};
+ if(!state.trialPerks||typeof state.trialPerks!=='object')state.trialPerks=kinService?{superLike:0,likeUnlock:0}:{superLike:1,likeUnlock:1};
  return state.trialPerks;
+}
+let contactDecision;
+function showContact(p,row){
+ if(!row.id||Date.parse(row.expiresAt)<=Date.now()){closeSheet();syncSocial();toast('邀请已过期');return}
+ openSheet('附近建联邀请',`<p>${escape(p.name)} 邀请你开始聊天。接受后仅邀请方扣除 20 积分，你无需支付。</p>
+  <dl class="point-breakdown"><div><dt>响应截止</dt><dd>${escape(formatShortDateTime(row.expiresAt))}</dd></div></dl>
+  <div class="decision-actions"><button type="button" class="btn" data-action="answer-contact" data-id="decline">拒绝</button>
+  <button type="button" class="btn primary" data-action="answer-contact" data-id="accept">接受并聊天</button></div>`);
+ contactDecision={p,id:row.id,node:sheet.querySelector('[data-action=answer-contact]')};
+}
+async function enterContactChat(p,contact){
+ const acc=kinService;
+ const peer=await commitAction('contact-chat',()=>acc.locateChat(contact.conversationId));
+ if(!peer||peer.id!==p.id||acc!==kinService)return;
+ state.receivedContacts=state.receivedContacts?.filter(r=>r.profile.id!==p.id);
+ if(!people.some(row=>row.id===p.id))people.push(peer);
+ if(!state.matched.includes(p.id))state.matched.push(p.id);
+ closeSheet();chat(p.id);
+}
+async function answerContact(kind){
+ const current=contactDecision,acc=liveBillingAccount();
+ if(!acc||!current?.node.isConnected||!sheet.open||!['accept','decline'].includes(kind)||current.busy)return;
+ const {p,id}=current;
+ current.busy=true;
+ const result=await commitAction('contact-'+p.id,()=>acc.actNearbyInvite(kind,id,undefined,p.id));
+ current.busy=false;
+ if(!result||current!==contactDecision||!current.node.isConnected||!sheet.open||acc!==kinService)return;
+ applyLiveBilling(result);
+ if(result.contact.state==='accepted')return enterContactChat(p,result.contact);
+ closeSheet();syncSocial();render();
+ toast(result.contact.state==='declined'?'已拒绝建联邀请':'邀请已失效或已处理');
 }
 async function refreshLiveInvite(p,inv){
  const acc=liveBillingAccount()
  if(!acc||!inv.id)return
  const res=await commitAction('contact-'+p.id,()=>acc.actNearbyInvite('status',inv.id))
- if(!res||state.nearbyInvites?.[p.id]!==inv)return
+ if(!res||acc!==kinService||state.nearbyInvites?.[p.id]!==inv||inv.status!=='pending'||inv.withdrawing)return
  applyLiveBilling(res);inv.status=res.contact.state;inv.expiresAt=res.contact.expiresAt
- if(page==='nearby'){render();if(inv.status!=='pending')toast('建联状态已更新')}
+ if(page==='nearby'){
+  if(inv.status!=='pending'&&sheet.open&&sheet.querySelector('[data-action=cancel-nearby-invite]')?.dataset.id===String(p.id))closeSheet()
+  render()
+  if(inv.status!=='pending')toast(inv.status==='accepted'?'对方已接受邀请，请在消息中查看':'建联状态已更新')
+ }
 }
 function releaseNearbyInvite(pid,title='释放附近建联预留',status='released'){
  const inv=state.nearbyInvites?.[pid];
@@ -15603,7 +16009,7 @@ function openCityMembershipSheet(){
      <span class="plus-perk-icon is-loc" aria-hidden="true">${icon('location')}</span>
      <div class="plus-perk-copy">
       <div class="plus-perk-title"><b>跨城预览候选</b><em class="plus-perk-tag">不改定位</em></div>
-      <small>自由预览目标城市候选，不改定位与在线状态</small>
+      <small>附近最多查看 60 位，跨城预览不改定位与在线状态</small>
      </div>
      <span class="plus-perk-check" aria-hidden="true">${icon('check')}</span>
     </li>
@@ -15785,6 +16191,17 @@ async function reverseGeocodeCity(lat,lng,ctrl,accuracy=0){
  if(city)reverseGeoCache.set(cacheKey,{city,at:Date.now()});
  return city;
 }
+function restoreNearbyState(error){
+ if(!kinService?.member||page!=='nearby'||!error?.locationState)return false;
+ // Another device may have selected a city or revoked visibility. Discard
+ // the stale editor and old roster without reporting a successful change.
+ Object.assign(state,error.locationState);
+ if(sheet.open&&sheet.classList.contains('nearby-location-sheet'))closeSheet();
+ if(!document.hidden&&navigator.onLine)syncSocial();
+ else{kinService.cancelLoad();people.length=0}
+ render();
+ return true;
+}
 function cancelNearbyLocation(){
  nearbyLocating?.abort();
  nearbyLocating=null;
@@ -15798,6 +16215,7 @@ if(kinService?.member){
   if(page==='nearby')render();
  };
  window.addEventListener('pagehide',stopFix)
+ window.addEventListener('offline',stopFix)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFix()})
 }
 async function requestUserLocation(){
@@ -15867,6 +16285,7 @@ async function requestUserLocation(){
   }
  }catch(err){
   if(nearbyLocating!==request||owner!==state)return;
+  if(restoreNearbyState(err)){toast('未能确认操作结果，请重试');return}
   nearbyGeoError=err?.code===1?'未获得定位权限，请在浏览器允许定位或直接手动选择城市。':err?.code===3?'获取定位超时，请重试或手动选择城市。':'暂时无法获取设备位置，请手动选择城市。';
  }finally{
   if(nearbyLocating===request)nearbyLocating=null;
@@ -15884,14 +16303,17 @@ function nearby(){
  if(state.nearbyVisible===false){
   return `<section class="nearby-preview" aria-label="附近的人"><div class="nearby-empty"><h3>已关闭附近可见</h3><p>${kinService?.member?'开启后共享所选城市与在线状态，人数较少时隐藏列表。':'开启后可基于你的当前位置查看附近的人。'}</p><button type="button" class="btn primary" data-action="toggle-nearby-visible">开启附近可见</button></div></section>`;
  }
- const {allRows}=nearbyData();
+ const {allRows,count,blurredCount}=nearbyData();
+ const masked=nearbyFilter==='all'&&blurredCount?Array.from({length:blurredCount},()=>`<li class="nearby-card nearby-masked">
+  <button type="button" data-action="city-membership" aria-label="开通 Plus，附近最多查看 60 位">${icon('lock')}<span>Kin Plus</span></button>
+ </li>`).join(''):'';
  const onlineCount=allRows.filter(r=>r.minutes===0).length;
  const nearCount=allRows.filter(r=>r.near||(Number.isFinite(r.meters)&&r.meters<=2000)).length;
  const rows=nearbyFilter==='online'?allRows.filter(r=>r.minutes===0):nearbyFilter==='near'?allRows.filter(r=>r.near||(Number.isFinite(r.meters)&&r.meters<=2000)):allRows;
  const gpsReady=state.nearbyLocation?.mode==='gps';
  return `<section class="nearby-preview" aria-label="附近的人">
   ${allRows.length||kinService?.member?`<div class="nearby-filters" role="group" aria-label="附近快捷筛选">
-   <button type="button" class="nearby-chip" data-action="nearby-filter" data-id="all" aria-pressed="${nearbyFilter==='all'}">全部 (${allRows.length})</button>
+   <button type="button" class="nearby-chip" data-action="nearby-filter" data-id="all" aria-pressed="${nearbyFilter==='all'}">全部 (${count})</button>
    <button type="button" class="nearby-chip" data-action="nearby-filter" data-id="online" aria-pressed="${nearbyFilter==='online'}"><i class="nearby-chip-dot" aria-hidden="true"></i>此刻在线 (${onlineCount})</button>
    <button type="button" class="nearby-chip" data-action="nearby-filter" data-id="near" aria-pressed="${nearbyFilter==='near'}">2 公里内 (${nearCount})</button>
   </div>
@@ -15907,12 +16329,12 @@ function nearby(){
      ${minutes===0?'<span class="nearby-online-pill">在线</span>':''}
     </span>
     <span class="nearby-info">
-     <span class="nearby-name"><b>${escape(p.name)}</b> <small>${p.age}</small></span>
+     <span class="nearby-name"><b data-no-i18n>${escape(p.name)}</b> <small>${p.age}</small></span>
      <span class="nearby-meta">${positions.includes(p.position)?`<span class="nearby-position">${escape(positionLabel(p.position,lang))}</span>`:''}<span class="nearby-intent">${escape(p.intent||nearbyActivityLabel(minutes))}</span></span>
     </span>
    </button>
    <button type="button" class="nearby-chat" data-action="nearby-chat" data-id="${p.id}" aria-label="和 ${escape(p.name)} 聊天">${icon('chat')}</button>
-  </li>`;}).join('')}</ul>`:'<div class="nearby-empty"><p>当前筛选下暂无附近的人。</p><button type="button" class="btn primary" data-action="nearby-filter" data-id="all">查看全部</button></div>'}`:'<div class="nearby-empty"><p>暂无可展示的资料。</p><button class="btn primary" data-page="profile">去我的</button></div>'}
+  </li>`;}).join('')}${masked}</ul>`:'<div class="nearby-empty"><p>当前筛选下暂无附近的人。</p><button type="button" class="btn primary" data-action="nearby-filter" data-id="all">查看全部</button></div>'}`:'<div class="nearby-empty"><p>暂无可展示的资料。</p><button class="btn primary" data-page="profile">去我的</button></div>'}
  </section>`;
 }
 function lifeEntry(p,m,i){return `<figure class="life-entry"><div class="feed-image"><img src="${m.photo}" loading="lazy" alt="${m.title}" draggable="false">${photoButton(p,i+1,m.title)}</div><figcaption><strong>${m.title}</strong><p>${m.text}</p></figcaption></figure>`}
@@ -15947,7 +16369,7 @@ function recommendationPanel(p){
    <div class="portrait-reader" tabindex="0" aria-label="上下阅读资料，左右滑动选择人物">
     <div class="portrait-cover">
      <div class="reader-intro">
-     <div class="name-line"><div><h2>${escape(p.name)}<span>, ${p.age}</span></h2><p class="portrait-meta">${positions.includes(p.position)?`<span class="portrait-position" aria-label="Position: ${escape(positionLabel(p.position,langConfig().language))}">${escape(positionLabel(p.position,langConfig().language))}</span>`:''}<span>${escape([p.city,p.intent].filter(Boolean).join(' · '))}</span></p></div>
+     <div class="name-line"><div><h2 data-no-i18n>${escape(p.name)}<span>, ${p.age}</span></h2><p class="portrait-meta">${positions.includes(p.position)?`<span class="portrait-position" aria-label="Position: ${escape(positionLabel(p.position,langConfig().language))}">${escape(positionLabel(p.position,langConfig().language))}</span>`:''}<span>${escape([p.city,p.intent].filter(Boolean).join(' · '))}</span></p></div>
       <button class="undo-action" data-action="undo" aria-label="${(kinService?.member?kinService.undoPrice===10:state.undoUsed)?'花费 10 积分撤销上次跳过':'免费撤销上次跳过（新用户 1 次）'}" ${canUndo?'':'disabled'}>${icon('undo')}</button>
       <button class="more-action" data-action="profile-options" data-id="${p.id}" aria-label="更多推荐操作" aria-haspopup="dialog">${icon('more')}</button></div>
      </div>
@@ -15995,7 +16417,23 @@ function endLiveThread(){
  activeChatQuote=null;
 }
 function activeThread(thread){
- return thread===liveThread&&!document.hidden&&chatPerson()?.id===thread.id;
+ return thread===liveThread&&!document.hidden&&navigator.onLine&&!document.documentElement.hasAttribute('data-session-check')&&chatPerson()?.id===thread.id;
+}
+function suspendChat(){
+ // Keep the original editor and its pending submission. Swapping the thread
+ // invalidates reads, retries and animation frames even after a fast resume.
+ const {id}=liveThread;
+ clearTimeout(liveThread.retry);
+ liveThread={id,seen:0n,restoring:true};
+ delete state.messages[id];
+ activeChatQuote=null;
+ closeChatMsgMenu();
+ syncChatQuoteBar();
+ app.querySelector('.chat-messages')?.replaceChildren();
+ app.querySelector('.chat-contact .presence-dot')?.remove();
+ app.querySelector('.chat-online-text')?.remove();
+ const form=app.querySelector('#chat-form');
+ if(form)updateChatComposer(form);
 }
 function atChatEnd(log){return log.scrollHeight-log.clientHeight-log.scrollTop<36}
 async function refreshChatBalance(){
@@ -16019,7 +16457,7 @@ function chatLost(thread){
 }
 function checkVisibleRead(thread){
  const log=app.querySelector('#chat-log');
- if(!activeThread(thread)||!log||!atChatEnd(log)||thread.reading||sheet.open)return;
+ if(!activeThread(thread)||thread.restoring||!log||!atChatEnd(log)||thread.reading||sheet.open)return;
  const latest=state.messages[thread.id]?.findLast(m=>m.sender==='peer');
  if(!latest||(!latest.deleted&&!log.querySelector('[data-msg-id="'+latest.id+'"]')))return;
  const through=latest.id.slice(7);
@@ -16027,7 +16465,9 @@ function checkVisibleRead(thread){
  thread.reading=true;
  kinService.readThrough(thread.id,through).then(result=>{
   if(!activeThread(thread))return;
-  thread.seen=BigInt(result.lastReadId);
+  const confirmed=BigInt(result.lastReadId);
+  if(confirmed<thread.seen)return;
+  thread.seen=confirmed;
   if(result.unreadCount===0)thread.delay=0;
   setChatFlag('markedUnreadChats',thread.id,result.unreadCount>0);
   if(result.unreadCount)pullLive(thread);
@@ -16055,6 +16495,7 @@ async function pullLive(thread,older=false){
   if(result.lastReadId&&BigInt(result.lastReadId)>thread.seen)thread.seen=BigInt(result.lastReadId);
   if(!opening&&thread.editRevision!==result.editRevision){
    // Drop stale content and quoted text before refetching the current window.
+   memberUnmount?.invalidateEvidence?.();
    state.messages[id]=[];thread.cursor=null;thread.before=null;thread.dirty=true;
    closeChatMsgMenu();activeChatQuote=null;syncChatQuoteBar(p);
    if(sheet.open&&sheet.querySelector('.delete-msg-preview'))closeSheet();
@@ -16072,11 +16513,21 @@ async function pullLive(thread,older=false){
    if(older)log.scrollTop+=log.scrollHeight-height;
   }
   if(result.hasMore)thread.dirty=true;
-  if(result.openRevision!=null)await kinService.openThread(id,result.openRevision);
+  // Only explicit navigation can clear a hidden/manual reminder. Restoring
+  // the foreground and refetching edits must preserve other devices' changes.
+  if(thread.restoring){
+   thread.restoring=false;
+   updateChatComposer(app.querySelector('#chat-form'));
+  }
+  if(thread.userOpen){
+   thread.userOpen=false;
+   if(result.openRevision!=null)await kinService.openThread(id,result.openRevision);
+  }
+  if(!activeThread(thread))return;
   if(!older&&result.items.some(m=>m.sender==='mine'))refreshChatBalance();
   if(!result.hasMore&&!older)requestAnimationFrame(()=>checkVisibleRead(thread));
  }catch(error){
-  if(error.status===404)chatLost(thread);
+  if(error.status===403||error.status===404)chatLost(thread);
   else retryThread(thread);
  }finally{
   thread.busy=false;
@@ -16085,8 +16536,9 @@ async function pullLive(thread,older=false){
 }
 function startLiveThread(p){
  endLiveThread();
+ chatDraft=Symbol();
  kinService.cancelLoad();
- const thread=liveThread={id:p.id,seen:0n};
+ const thread=liveThread={id:p.id,seen:0n,userOpen:true};
  const log=app.querySelector('#chat-log');
  if(!state.profile.avatar)kinService.approvedAvatar().then(profile=>{
   if(!profile?.avatar)return;
@@ -16094,14 +16546,85 @@ function startLiveThread(p){
   const avatar=app.querySelector('.chat-pair img');
   if(avatar&&activeThread(thread))avatar.src=profile.avatar;
  }).catch(()=>{});
- log.addEventListener('scroll',()=>checkVisibleRead(thread),{passive:true});
+ log.addEventListener('scroll',()=>{if(log.isConnected&&liveThread)checkVisibleRead(liveThread)},{passive:true});
  refreshChatBalance();
  kinService.reconcile(p.id).then(receipt=>{
   if(receipt&&activeThread(thread)){refreshChatBalance();pullLive(thread)}
  }).catch(()=>{});
  pullLive(thread);
 }
-let likeSeq=0;
+let likeSeq=0,likeRead=0,openLike,likeTimer,likesDirty=false,likesDisconnected=false,likeLoad;
+let revealAfterRefresh;
+function cancelLikeRead(){likeRead++;revealAfterRefresh=null}
+function viewingLikes(){return page==='likes'&&state.likesTab==='likes'&&!liveThread}
+function refreshIncoming(){
+ if(!kinService?.clearIncoming||page!=='likes')return;
+ likesDirty=true;
+ flushLikeRefresh();
+}
+function flushLikeRefresh(){
+ if(!likesDirty||!viewingLikes()||document.hidden||!navigator.onLine||kinService.loading)return;
+ // Never invalidate a quote/charge between sending the request and consuming
+ // its receipt. Fold invalidations received during that time into one read.
+ if([...pendingRequests].some(key=>/^(quote|unlock|card)-/.test(key)))return;
+ likesDirty=false;
+ syncSocial(false,undefined,true);
+}
+function checkLikeAccess(){
+ clearTimeout(likeTimer);
+ if(!viewingLikes())return;
+ if(revealAfterRefresh&&!likesDirty){
+  const {likeId,button,generation}=revealAfterRefresh;
+  revealAfterRefresh=null;
+  const fresh=people.find(p=>p.likeId===likeId&&!p.sealed);
+  if(fresh&&generation===likeRead&&!document.hidden&&navigator.onLine&&
+     (button?sheet.open&&button.isConnected:!sheet.open))detail(fresh.id);
+ }
+ const current=openLike&&person(openLike.id);
+ const confirm=sheet.open&&sheet.querySelector('[data-action=confirm-unlock]');
+ if(sheet.open&&((openLike&&(!current||current.likeId!==openLike.likeId||current.sealed||
+    current.mainPhotoId!==openLike.mainPhotoId||current.message!==openLike.message||
+    JSON.stringify(current.preview)!==openLike.preview))||
+    (confirm&&!person(confirm.dataset.id)?.sealed))){
+  closeSheet();sheet.replaceChildren();openLike=null;
+ }
+ const deadline=kinService.likeExpiry;
+ if(!Number.isFinite(deadline))return;
+ likeTimer=setTimeout(()=>{
+  if(!viewingLikes())return;
+  if(Date.now()<deadline){checkLikeAccess();return}
+  refreshIncoming();
+ },Math.min(2147483647,Math.max(0,deadline-Date.now()+20)));
+}
+function concealLikes(){
+ cancelLikeRead();
+ clearTimeout(likeTimer);
+ if(!kinService?.clearIncoming||page!=='likes')return;
+ likesDisconnected=true;likesDirty=true;
+ kinService.clearIncoming(viewingLikes());
+ if(liveThread){
+  // A conversation opened from Likes still needs its own routing identity.
+  const p=chatPerson();
+  people.length=0;state.unlocked=[];
+  if(p)people.push({id:p.id,name:p.name,photo:p.photo});
+  return;
+ }
+ people.length=0;state.unlocked=[];
+ if(!viewingLikes())return;
+ if(sheet.open&&(openLike||sheet.querySelector('[data-action=confirm-unlock]'))){
+  closeSheet();sheet.replaceChildren();openLike=null;
+ }
+ render();
+}
+function resumeLikes(){
+ if(!viewingLikes()||document.hidden||!navigator.onLine)return;
+ likesDisconnected=false;
+ refreshIncoming();
+}
+window.addEventListener('offline',concealLikes);
+window.addEventListener('pagehide',concealLikes);
+window.addEventListener('online',()=>{if(likesDisconnected)resumeLikes()});
+document.addEventListener('visibilitychange',()=>document.hidden?concealLikes():resumeLikes());
 async function refreshLikeCount(){
  const seq=++likeSeq;
  try{
@@ -16115,7 +16638,7 @@ async function refreshLikeCount(){
 // before showing a changed badge. Never infer activity from a message time.
 let rosterTimer,nearbyReadAt=0
 function refreshRoster(){
- if(document.hidden||liveThread||!kinService?.watchInbox||!['nearby','messages'].includes(page))return
+ if(document.hidden||!navigator.onLine||liveThread||!kinService?.watchInbox||!['nearby','messages'].includes(page))return
  if(kinService.loading||sheet.open||nearbyLocating){
   clearTimeout(rosterTimer)
   rosterTimer=setTimeout(refreshRoster,1000)
@@ -16131,7 +16654,7 @@ function refreshRoster(){
  nearbyReadAt=Date.now()
  const area=app.querySelector('#main'),scroll=area?.scrollTop
  kinService.load('nearby',false,true).then(patch=>{
-  if(!patch||page!=='nearby'||liveThread)return
+  if(!patch||page!=='nearby'||liveThread||document.hidden||!navigator.onLine)return
   people.splice(0,people.length,...kinService.cards)
   Object.assign(state,patch)
   render()
@@ -16143,10 +16666,22 @@ function refreshRoster(){
   render()
  })
 }
+let inboxAwaitingSession=false;
 async function inboxChanged(kind){
- if(document.hidden)return;
+ if(document.hidden||!navigator.onLine)return;
+ if(document.documentElement.hasAttribute('data-session-check')){
+  inboxAwaitingSession=true;
+  return;
+ }
+ if(kind==='heart'||kind==='ready'||kind==='reconnect')refreshVisitorInbox(kind);
+ if(kind==='heart')return;
  if(kind==='roster'){refreshRoster();return}
  if(page==='nearby'&&(kind==='contact'||kind==='ready'||kind==='reconnect')){
+  const waiting=sheet.open&&sheet.querySelector('[data-action=cancel-nearby-invite]');
+  if(waiting){
+   const p=person(waiting.dataset.id),inv=state.nearbyInvites?.[waiting.dataset.id];
+   if(p&&inv?.status==='pending')void refreshLiveInvite(p,inv);
+  }
   if(kind==='contact'||kind==='reconnect'){
    for(const p of people){p.online=false;p.within2km=false}
    if(!sheet.open)render()
@@ -16154,13 +16689,16 @@ async function inboxChanged(kind){
   if(!kinService.loading||kind==='contact')refreshRoster()
  }
  if(kind==='likes'||kind==='ready'||kind==='reconnect'||kind==='contact'){
-  if(kind==='likes'&&page==='likes'&&!liveThread&&!kinService.loading&&!sheet.open&&!kinService.next){
-   syncSocial();return;
+  if(kind==='reconnect')likesDisconnected=true;
+  if(page==='likes'&&(kind==='likes'||kind==='reconnect'||kind==='ready'&&likesDisconnected)){
+   if(kind==='ready')likesDisconnected=false;
+   refreshIncoming();
   }
-  void refreshLikeCount();
+  if(!viewingLikes())void refreshLikeCount();
   if(kind==='likes')return;
  }
- if(kind!=='read')memberUnmount?.invalidate?.();
+ // A read event also covers another device moving this chat between folders.
+ memberUnmount?.invalidate?.();
  if(kind==='contact'&&sheet.open&&sheet.querySelector('[data-member-media]'))closeSheet();
  if(liveThread){
   if(kind==='ready'||kind==='reconnect')refreshChatBalance();
@@ -16168,11 +16706,11 @@ async function inboxChanged(kind){
  }
  const seq=++badgeSeq;
  if(page==='messages'){
-  if(kinService.loading){listDirty=true;return}
+  if(kinService.loading){if(listDirty!=='contact')listDirty=kind;return}
   const search=app.querySelector('#messages-search');
   try{
-   const patch=await kinService.load('messages',false,true);
-   if(!patch||page!=='messages'||liveThread)return;
+   const patch=await kinService.load('messages',false,true,kind);
+   if(!patch||page!=='messages'||liveThread||document.hidden||!navigator.onLine)return;
    const focused=search&&document.activeElement===search,caret=search?.selectionStart;
    people.splice(0,people.length,...kinService.cards);
    Object.assign(state,patch);
@@ -16182,7 +16720,10 @@ async function inboxChanged(kind){
     input?.focus({preventScroll:true});input?.setSelectionRange(caret,caret);
    }
   }catch{
-   if(page==='messages'&&!liveThread){people.length=0;state.matched=[];kinService.problem='retry';render()}
+   if(page==='messages'&&!liveThread){
+    people.length=0;state.matched=[];state.receivedContacts=[];state.contactCursor=null;
+    kinService.problem='retry';render()
+   }
   }finally{flushInbox()}
  }else{
   try{
@@ -16195,38 +16736,58 @@ async function inboxChanged(kind){
 }
 function flushInbox(){
  if(!listDirty)return;
+ const kind=listDirty;
  listDirty=false;
- if(page==='messages'&&!liveThread)queueMicrotask(()=>inboxChanged('inbox'));
+ if(page==='messages'&&!liveThread)queueMicrotask(()=>inboxChanged(kind));
 }
-function syncSocial(more=false,special){
+function syncSocial(more=false,special,refreshLikes=false){
+ if(!more&&!refreshLikes&&kinService?.billing&&['profile','likes','nearby'].includes(page))void refreshPerks();
  if(!more&&(page==='profile'||page==='messages'))void refreshMemberSummary();
  if(!kinService?.load)return;
  if(page==='messages')badgeSeq++;
  const route=page;
- const pending=kinService.load(route,more,false,special);
- if(!more){
+ if(route==='likes'){
+  clearTimeout(likeTimer);
+  if(!more&&!refreshLikes)likesDirty=false;
+ }
+ const openReceipt=route==='likes'&&refreshLikes?()=>{
+  if(!viewingLikes()||likesDirty||document.hidden||!navigator.onLine||!sheet.open)return;
+  if(revealAfterRefresh?.generation===likeRead&&revealAfterRefresh.button?.isConnected)return revealAfterRefresh.likeId;
+  return openLike?.likeId;
+ }:undefined;
+ const pending=kinService.load(route,more,refreshLikes,special,openReceipt);
+ if(!more&&!refreshLikes){
   people.length=0;
   state.featuredBatch=[];
   state.featuredRound=0;
   if(route==='curated')kinService.deckRevision=null;
-  if(route==='messages')state.matched=[];
+  if(route==='messages'){state.matched=[];state.receivedContacts=[];state.contactCursor=null}
  }
- pending.then(patch=>{
+ const applied=pending.then(patch=>{
   if(route==='profile'||!patch||page!==route||chatPerson()||connectionTab())return;
+  if((route==='nearby'||route==='messages')&&(document.hidden||!navigator.onLine))return;
   people.splice(0,people.length,...kinService.cards);
   Object.assign(state,patch);
-  if(route==='likes'&&!kinService.problem){
-   if(!kinService.next&&!special){likeSeq++;state.incomingCount=incoming().length}
-   else if(!more)void refreshLikeCount();
+  if(route==='likes'){
+   likeSeq++;
+   if(kinService.problem)state.incomingCount=undefined;
+   checkLikeAccess();
   }
+  const scroll=refreshLikes?app.querySelector('#main')?.scrollTop:null;
   render();
+  if(scroll!=null&&viewingLikes())app.querySelector('#main').scrollTop=scroll;
+  if(route==='likes')flushLikeRefresh();
   finishPageLoad();
   if(special&&!kinService.problem&&!kinService.cards.some(p=>p.likeId===special&&p.special))toast('这条特别喜欢已不可查看');
   flushInbox();
  });
+ if(route==='likes')likeLoad=applied;
 }
 function navigate(next,{visitors=false,special}={}){
+ cancelLikeRead();clearTimeout(likeTimer);
+ likesDirty=false;likesDisconnected=false;
  if(next!=='curated'&&!pages.some(([id])=>id===next))return;
+ kinService?.cancelNotificationNavigation?.();
  const returning=!!liveThread;
  if(kinService?.panel&&next!=='messages')kinService.hiddenFolder=false;
  endLiveThread();
@@ -16234,7 +16795,7 @@ function navigate(next,{visitors=false,special}={}){
  if(next!=='nearby')cancelNearbyLocation();
  if(kinService?.panel&&next!=='messages'){messagesQuery='';messagesFilter='all'}
  stopAudio();
- if(kinService?.visitorList)state.visitors=[];
+ resetVisitorInbox();
  if(next==='likes')state.likesTab=visitors?'visitors':'likes';
  page=next;
  history.replaceState(null,'',visitors?'#visitors':`#${page}`);
@@ -16350,9 +16911,9 @@ function beginOnboarding(){
   onComplete(profile){
    const newId='acc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
    const inviteCode=(profile?.inviteCode||'').trim().toUpperCase();
-   const startBalance=inviteCode?10:0;
+   const startBalance=inviteCode?50:0;
    state={...defaults(),theme:state.theme,language:state.language,followDeviceLanguage:state.followDeviceLanguage,accountId:newId,onboarded:true,balance:startBalance,invitedByCode:inviteCode,matched:[],visitors:[],profile:{...profile,album:{secondary:[]}}};
-   if(inviteCode)pushLedger({type:'activity',title:'受邀新人奖励',delta:10});
+   if(inviteCode)pushLedger({type:'activity',title:'受邀新人奖励',delta:startBalance});
    needsOnboarding=false;
    save();
    upsertSavedAccount(newId,state);
@@ -16363,13 +16924,14 @@ function beginOnboarding(){
     history.replaceState(null,'',url.href);
    }
    navigate('discover');
-   if(profile?.photoVerified&&inviteCode)toast('头像核验通过，受邀奖励 +10 积分与 2 张新人体验券已到账');
+   if(profile?.photoVerified&&inviteCode)toast('头像核验通过，受邀奖励 +50 积分与 2 张新人体验券已到账');
    else if(profile?.photoVerified)toast('头像核验通过，2 张新人体验券已到账，欢迎加入 Kin');
   }
  });
  finishPageLoad();
 }
 function syncRoute(){
+ kinService?.cancelNotificationNavigation?.();
  const route=location.hash.slice(1);
  if(route==='onboarding')signupPreview=true;
  if(kinService?.guest||(!kinService?.member&&route==='onboarding')||(!route&&needsOnboarding)){beginOnboarding();return}
@@ -16383,6 +16945,7 @@ function syncRoute(){
   finishPageLoad();
   window.scrollTo({top:0,behavior:'instant'});
   app.querySelector('#settings-title')?.focus({preventScroll:true});
+  void refreshNotificationSummary();
   return;
  }
  if(connectionTab()){
@@ -16436,12 +16999,17 @@ const memberTitles={security:'账号安全',wallet:'我的钱包',orders:'充值
  voice:'语音名片',evidence:'消息举报',push:'系统通知推送',search:'搜索聊天',
  reviews:'我的留言记录',special:'特别喜欢',feedback:'问题反馈',zone:'发现时区',sent:'我发出的喜欢'};
 function disposePanel(){
+ cancelLikeRead();openLike=null;
  phoneShop=null;
  if(relationList?.tab==='blocks')stopRelationList();
  memberUnmount?.();memberUnmount=null;
 }
 sheet.addEventListener('close',()=>{
  if(sheet.open)return;
+ openLike=null;
+ // A closed dialog is reused. Discard sensitive, unsubmitted search and
+ // checkbox state only after closing, never while clearing an open picker.
+ if(kinService?.member)sheet.querySelector('.kink-picker')?.remove();
  if(kinService?.panel)sheet.querySelector('.delete-msg-preview')?.remove();
  if(relationList?.tab==='blocks')stopRelationList();
  if(memberUnmount){
@@ -16449,6 +17017,7 @@ sheet.addEventListener('close',()=>{
   if(page==='profile'||page==='messages')refreshMemberSummary();
   else if(liveThread)refreshChatBalance();
  }
+ if(kinService?.panel&&sheet.classList.contains('person-detail-sheet'))sheet.replaceChildren();
 });
 let summarySeq=0;
 async function refreshMemberSummary(){
@@ -16493,6 +17062,7 @@ async function memberPanel(view,params={}){
  })
  else openSheet(params.closureOnly?'注销账号':memberTitles[view],mount,params.closureOnly?'account-manage-sheet':'member-sheet');
  const el=sheet.querySelector('.member-control');
+ if(view==='search'||view==='evidence')el.dataset.chatContent='1';
  const active=()=>el.isConnected&&sheet.open;
  if(phone){
   const slot=sheet.querySelector('[data-store]')
@@ -16524,6 +17094,7 @@ async function memberPanel(view,params={}){
  const failure=()=>{if(active())toast('暂时无法加载，请稍后重试')};
  const ui={
   error:failure,open:(next,data)=>{if(active())memberPanel(next,data)},
+  notificationSaved:saved=>{if(active()&&view==='push')applyNotificationSummary(saved)},
   connections:(tab,noticeId)=>{
    if(!active()||document.hidden||!Object.hasOwn(connectionTabs,tab))return
    closeSheet()
@@ -16538,15 +17109,16 @@ async function memberPanel(view,params={}){
   logout:()=>{if(active())beginOnboarding()},
   changed:()=>{if(active())kinService.refreshProfile?.().then(()=>{Object.assign(state.profile,kinService.profile)}).catch(failure)},
   submitted:id=>{if(active())openSheet('举报已提交',`<p data-no-i18n style="overflow-wrap:anywhere">${escape(id)}</p><button class="btn primary" data-action="member-reports">举报记录与申诉</button>`)},
-  chat:async id=>{
+  chat:async (id,current=()=>true)=>{
+   const valid=()=>active()&&current()&&!document.hidden&&navigator.onLine;
    try{
-    const contact=await kinService.locateChat(id);
-    if(!active())return;
+    const contact=await kinService.locateChat(id,valid);
+    if(!valid())return;
     kinService.cancelLoad();
     if(!person(contact.id))people.push(contact);
     if(!state.matched.includes(contact.id))state.matched.push(contact.id);
     chat(contact.id);
-   }catch{if(active())ui.unavailable()}
+   }catch{if(valid())ui.unavailable()}
   }
  };
  try{
@@ -16560,7 +17132,7 @@ const memberActions={
  'member-notices':'notices','member-reports':'reports',
  'member-safety':'safety',
  'member-feedback':'feedback'};
-function handleMemberButton(action,id){
+function handleMemberButton(action,id,button){
  if(!kinService?.panel)return false;
  if(kinService.photoStatusAction&&action===kinService.photoStatusAction){toast('已通过照片一致性验证，不代表法定身份核验或安全保证。');return true}
  if(action==='toggle-profile-city'||action==='toggle-visitors')return true;
@@ -16597,7 +17169,7 @@ function handleMemberButton(action,id){
   return true
  }
  if(action==='unlock-visitor'||action==='confirm-unlock-visitor'||(action==='profile-detail'&&state.likesTab==='visitors'&&page==='likes')){
-  if(action==='profile-detail'&&state.receivedHeartGifts?.some(g=>g.id===Number(id)))return false;
+  if(action==='profile-detail'&&button?.classList.contains('heart-gift-receipt'))return !button.dataset.heartReceipt;
   void visitAction(action,id);return true;
  }
  if(Object.hasOwn(memberActions,action)){
@@ -16614,7 +17186,10 @@ function handleMemberButton(action,id){
  return false;
 }
 function openSheet(title,body,cls='',{leading='',trailing}={}){
+ kinService?.cancelNotificationNavigation?.();
+ const sourceLike=cls==='safety-sheet'&&sheet.open?openLike:null;
  disposePanel();
+ if(sourceLike)openLike=sourceLike;
  const replacing=sheet.open;
  sheet.querySelector('.profile-voice-player')?.pause();
  if(!replacing)modalFocus=document.activeElement;
@@ -16770,8 +17345,18 @@ function editOwnProfile(draft = state.profile) {
  });
  sheet.querySelector('#preview-own-draft').onclick = previewOwnDraft;
  const editor = sheet.querySelector('#own-profile-form');
+ // Older clients accepted free-form interests. Only the checkboxes that
+ // this editor offers can remove an existing entry. Carry the draft (not
+ // another session or a public preview) through every preview round trip.
+ const previousInterests = kinService?.member ? [...(draft.publicInterests || [])] : [];
+ editor.readInterests = () => {
+  const selected = [...editor.querySelectorAll('[name="interest"]:checked')].map(input => input.value);
+  const kept = previousInterests.filter(tag => !profileInterests.includes(tag) || selected.includes(tag));
+  return kept.concat(selected.filter(tag => !previousInterests.includes(tag)));
+ };
  bindKinkPicker(editor.querySelector('.kink-picker'));
- editor.readAlbum = bindAlbumEditor(editor.querySelector('#own-album-editor'), draft.album, ownAvatarSrc(draft));
+ const albumEl = editor.querySelector('#own-album-editor');
+ editor.readAlbum = bindAlbumEditor(albumEl, draft.album, ownAvatarSrc(draft), root => applyLanguage(root));
  if(kinService?.panel){
   const voice=editor.querySelector('#own-voice-card')
   const picker=voice.querySelector('#profile-voice')
@@ -16857,15 +17442,53 @@ function editOwnProfile(draft = state.profile) {
    }
   }, { passive: false });
  }
- for (const chip of editor.querySelectorAll('.own-section-chip')) {
+ let scrollLockUntil = 0;
+ const chips = [...editor.querySelectorAll('.own-section-chip')];
+ const sectionEls = sections.map(([id]) => editor.querySelector(`#${id}`)).filter(Boolean);
+ const setActiveChip = (id, scrollChip = true) => {
+  for (const c of chips) {
+   const on = c.dataset.jump === id;
+   c.classList.toggle('is-active', on);
+   if (on && scrollChip && sectionNav) {
+    c.scrollIntoView({ behavior: state.reduceMotion ? 'instant' : 'smooth', inline: 'center', block: 'nearest' });
+   }
+  }
+ };
+ for (const chip of chips) {
   chip.addEventListener('click', e => {
    if (navDragged) { e.preventDefault(); return; }
    const target = editor.querySelector(`#${chip.dataset.jump}`);
    if (!target) return;
-   for (const c of editor.querySelectorAll('.own-section-chip')) c.classList.toggle('is-active', c === chip);
-   chip.scrollIntoView({ behavior: state.reduceMotion ? 'instant' : 'smooth', inline: 'center', block: 'nearest' });
+   scrollLockUntil = Date.now() + 650;
+   setActiveChip(chip.dataset.jump, true);
    target.scrollIntoView({ behavior: state.reduceMotion ? 'instant' : 'smooth', block: 'start' });
   });
+ }
+ const editScrollBody = sheet.querySelector('.sheet-body');
+ if (editScrollBody && sectionEls.length) {
+  let spyRaf = 0;
+  let lastSpyId = sections[0][0];
+  const syncActiveSection = () => {
+   spyRaf = 0;
+   if (Date.now() < scrollLockUntil) return;
+   const progressEl = editor.querySelector('#own-progress-card');
+   const bodyTop = editScrollBody.getBoundingClientRect().top + (progressEl?.offsetHeight || 0) + 18;
+   let activeId = sectionEls[0].id;
+   for (const el of sectionEls) {
+    if (el.getBoundingClientRect().top <= bodyTop) activeId = el.id;
+    else break;
+   }
+   if (editScrollBody.scrollTop + editScrollBody.clientHeight >= editScrollBody.scrollHeight - 16) {
+    activeId = sectionEls[sectionEls.length - 1].id;
+   }
+   if (activeId !== lastSpyId) {
+    lastSpyId = activeId;
+    setActiveChip(activeId, true);
+   }
+  };
+  editScrollBody.addEventListener('scroll', () => {
+   if (!spyRaf) spyRaf = requestAnimationFrame(syncActiveSection);
+  }, { passive: true });
  }
  editor.addEventListener('submit', async event => {
   event.preventDefault();
@@ -16890,7 +17513,9 @@ function editOwnProfile(draft = state.profile) {
   }
   if(kinService&&!await commitAction('profile',()=>kinService.edit(draft)))return;
   const previous = state.profile;
-  state.profile = {...previous, ...draft};
+  const nextAvatar = draft.album?.pendingMain ? draft.album.pendingMain : previous.avatar;
+  const cleanedAlbum = draft.album?.pendingMain ? { ...draft.album, pendingMain: '' } : draft.album;
+  state.profile = {...previous, ...draft, avatar: nextAvatar, album: cleanedAlbum};
   if (!save()) {
    state.profile = previous;
    sheet.querySelector('.album-status').textContent = '本机保存失败，请减少照片或语音后重试。草稿仍在。';
@@ -16921,7 +17546,7 @@ function readOwnDraft() {
   hideCity: sheet.querySelector('#hide-city').checked,
   bio: sheet.querySelector('#profile-bio').value.trim(),
   ...discovery, kinks:kinkValues(field.form), weekend: sheet.querySelector('#profile-weekend').value.trim(),
-  publicInterests: [...sheet.querySelectorAll('[name="interest"]:checked')].map(input => input.value)
+  publicInterests: field.form.readInterests()
  };
 }
 
@@ -17190,9 +17815,49 @@ function openQuickAvatarSheet(pick){
  };
 }
 
+function profileVoicePlayer(src){
+ return `<audio class="profile-voice-player" aria-label="语音名片" controls preload="metadata" src="${escape(src)}"></audio>`;
+}
+function bindVoicePreview(root){
+ if(!kinService?.publicVoicePreview||!root)return;
+ const events=new AbortController(),options={signal:events.signal};
+ let version=0,player,url;
+ function release(){
+  version++;
+  if(player){
+   player.pause();player.removeAttribute('src');player.load();player.remove();player=null;
+  }
+  if(url){URL.revokeObjectURL(url);url=null}
+ }
+ const active=()=>!events.signal.aborted&&root.isConnected&&sheet.open&&!document.hidden&&navigator.onLine;
+ async function sync(){
+  release();
+  if(!active())return;
+  const current=version;
+  try{
+   const blob=await kinService.publicVoicePreview();
+   if(!blob||!active()||current!==version)return;
+   const table=root.querySelector('.profile-block .profile-table');
+   if(!table)return;
+   url=URL.createObjectURL(blob);
+   table.insertAdjacentHTML('beforebegin',profileVoicePlayer(url));
+   player=table.previousElementSibling;
+   applyLanguage(player);
+  }catch(error){
+   if(active()&&current===version&&error.status!==404)toast('语音暂时无法播放');
+  }
+ }
+ document.addEventListener('visibilitychange',sync,options);
+ window.addEventListener('offline',release,options);
+ window.addEventListener('online',sync,options);
+ window.addEventListener('pagehide',release,options);
+ window.addEventListener('pageshow',sync,options);
+ memberUnmount=()=>{events.abort();release()};
+ void sync();
+}
 function openDiscoveryPreview(draft,{fromEditor=false,scroll=0}={}){
  const albumPhotos=previewAlbum(draft.album);
- const portrait={...albumPhotos[0],src:ownAvatarSrc(draft)};
+ const portrait={...albumPhotos[0],src:draft.album?.pendingMain||ownAvatarSrc(draft)};
  const lifePhotos=albumPhotos.slice(1);
  const city=draft.hideCity?'':draft.city;
  const tags=(draft.publicInterests||[]).filter(tag=>profileInterests.includes(tag));
@@ -17242,7 +17907,7 @@ function openDiscoveryPreview(draft,{fromEditor=false,scroll=0}={}){
     <h3>关于我</h3>
     <p ${draft.bio&&draft.bio!=='喜欢生活里的小小惊喜。'?'data-no-i18n':''}>${draft.bio?escape(draft.bio):'还没有填写自我介绍'}</p>
     ${tags.length?`<div class="profile-interests">${tags.map(tag=>`<span>${escape(tag)}</span>`).join('')}</div>`:''}
-    ${isProfileVoice(draft.voice)?`<audio class="profile-voice-player" aria-label="语音名片" controls preload="metadata" src="${escape(draft.voice)}"></audio>`:''}
+    ${!kinService?.publicVoicePreview&&isProfileVoice(draft.voice)?profileVoicePlayer(draft.voice):''}
     <dl class="profile-table">${tableRows.map(({k,v,wide})=>`<div class="${wide?'is-wide':''}"><dt>${k}</dt><dd>${escape(v)}</dd></div>`).join('')}</dl>
    </section>
    ${lifePhotos.length?lifePhotos.map(photo=>`<figure class="life-entry">
@@ -17261,7 +17926,9 @@ function openDiscoveryPreview(draft,{fromEditor=false,scroll=0}={}){
   leading:fromEditor?`<button type="button" id="back-to-draft" aria-label="返回编辑">${icon('arrow')}</button>`:`<button type="button" data-action="close" aria-label="返回我的">${icon('arrow')}</button>`,
   trailing:''
  });
- bindPublicAlbum(sheet.querySelector('.own-public-profile'));
+ const previewRoot=sheet.querySelector('.own-public-profile');
+ bindPublicAlbum(previewRoot);
+ bindVoicePreview(previewRoot);
  if(fromEditor){
   sheet.querySelector('#back-to-draft').onclick=()=>{
    editOwnProfile(draft);
@@ -17431,10 +18098,40 @@ async function enableSystemNotifications(triggerTest=false){
  }
  return true;
 }
+// Use the existing settings template and keep keyboard focus, scroll and
+// pending privacy switches intact. Ignore late reads from older revisions.
+let summaryRead=0,summaryRevision=-1
+function applyNotificationSummary(saved){
+ if(!kinService?.notificationScenes||saved?.ownerId!==kinService.context().ownerId||
+    !Number.isSafeInteger(saved.revision)||saved.revision<summaryRevision)return
+ summaryRevision=saved.revision
+ state.notifications={enabled:saved.systemEnabled,messages:saved.enabled,matches:saved.matches,
+   likes:saved.specialLikes,hidePreview:saved.hidePreview}
+ const row=app.querySelector('.settings-page [data-action=notification-settings]')
+ if(!row||!isSettingsPage())return
+ const source=document.createElement('template')
+ source.innerHTML=renderSecondary('profile-settings',{icon,state,escape,member:true})
+ const next=source.content.querySelector('[data-action=notification-settings]')
+ if(next){row.replaceChildren(...next.childNodes);applyLanguage(row)}
+}
+async function refreshNotificationSummary(){
+ if(!kinService?.notificationScenes||!isSettingsPage()||document.hidden)return
+ const seq=++summaryRead
+ try{
+  const saved=await kinService.notificationScenes()
+  if(seq===summaryRead&&isSettingsPage()&&!document.hidden)applyNotificationSummary(saved)
+ }catch{
+  if(seq===summaryRead&&isSettingsPage()&&!document.hidden&&!sheet.open)toast('暂时无法读取通知设置')
+ }
+}
 async function loadNotificationScenes(key){
- const parent=sheet.querySelector('.sheet-body')
+ // Initial entry lives on #settings. Subsequent updates belong to the open notification sheet.
+ const fromPage=!sheet.open
+ const parent=fromPage?app.querySelector('.settings-page .secondary-page-body'):sheet.querySelector('.sheet-body')
+ if(!parent)return
  const generation=++sceneGeneration
- const active=()=>generation===sceneGeneration&&parent?.isConnected&&sheet.open&&!document.hidden
+ const active=()=>generation===sceneGeneration&&parent.isConnected&&!document.hidden&&
+  (fromPage?isSettingsPage()&&!sheet.open:sheet.open)
  const controls=[...parent.querySelectorAll('[data-action^=toggle-notif],[data-action=notification-settings]')]
  if(!controls.length)return
  const current=sceneSnapshot
@@ -17444,8 +18141,7 @@ async function loadNotificationScenes(key){
   const saved=await kinService.notificationScenes(current,key)
   if(!active())return
   sceneSnapshot=saved
-  state.notifications={enabled:saved.systemEnabled,messages:saved.enabled,matches:saved.matches,
-    likes:saved.specialLikes,hidePreview:saved.hidePreview}
+  applyNotificationSummary(saved)
   openNotificationSettings()
  }catch(error){
   if(!active())return
@@ -17453,7 +18149,7 @@ async function loadNotificationScenes(key){
    toast(error.status===412?'其他设备已修改设置，正在重新读取':'保存结果待核实，正在重新读取')
    return loadNotificationScenes()
   }
-  if(sheet.classList.contains('notif-settings-sheet'))openProfileSettings()
+  if(!fromPage&&sheet.classList.contains('notif-settings-sheet'))openProfileSettings()
   toast('暂时无法读取通知设置')
  }finally{if(parent?.isConnected)for(const el of controls)el.disabled=false}
 }
@@ -17689,7 +18385,7 @@ window.addEventListener('online',resumeRelations)
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){concealRelations();return}
  resumeRelations()
- if(!sheet.open)return
+ if(!sheet.open){void refreshNotificationSummary();return}
  if(kinService?.notificationScenes&&sheet.classList.contains('notif-settings-sheet'))void loadNotificationScenes()
 })
 function openBlocklistSettings(){
@@ -17767,11 +18463,112 @@ async function visitAction(action,id){
   }
  }finally{visitBusy=false;if(confirm)visitQuote=null}
 }
-function bindVisitorTab(initial){
- if(!kinService?.visitorList||page!=='likes'||state.likesTab!=='visitors')return;
- const panel=app.querySelector('#likes-panel');
+let heartRefresh,visitorPaused=false;
+function currentVisitorPanel(){
+ if(kinService?.visitorList&&page==='likes'&&state.likesTab==='visitors')
+  return app.querySelector('#likes-panel');
+}
+function clearVisitorDetail(){
+ if(!sheet.classList.contains('person-detail-sheet'))return;
+ if(sheet.open)closeSheet();
+ disposePanel();
+ sheet.replaceChildren();
+}
+function resetVisitorInbox(){
+ if(!kinService?.visitorList)return;
+ clearTimeout(heartRefresh);
+ state.visitors=[];
+ state.unlockedVisitors=[];
+ state.receivedHeartGifts=[];
+ state.giftCursor=null;
+ visitQuote=null;
+}
+function pauseVisitors(){
+ const panel=currentVisitorPanel();
  if(!panel)return;
- const active=()=>panel.isConnected&&page==='likes'&&state.likesTab==='visitors'&&panel===app.querySelector('#likes-panel');
+ visitorPaused=true;
+ if(visitQuote&&sheet.open&&sheet.querySelector('[data-action="confirm-unlock-visitor"]'))closeSheet();
+ clearVisitorDetail();
+ resetVisitorInbox();
+ panel.innerHTML=secondaryContent(true);
+ applyLanguage(panel);
+ const toggle=panel.querySelector('[data-action=toggle-visitors]');
+ if(toggle)toggle.disabled=true;
+}
+function updateGiftSection(panel){
+ const fresh=document.createElement('div');
+ fresh.innerHTML=secondaryContent(true);
+ const old=panel.querySelector('.visitor-heart-gifts'),next=fresh.querySelector('.visitor-heart-gifts');
+ if(!next){old?.remove();return}
+ if(old)old.replaceWith(next);else panel.querySelector('.visitor-preview')?.prepend(next);
+ applyLanguage(next);
+}
+async function validateHeartDetail(detail,gifts){
+ const {openHeart,heartPeer}=detail.dataset;
+ if(gifts.items.some(row=>row.id===openHeart&&row.profile.id===Number(heartPeer)))return true;
+ if(!gifts.next)return false;
+ // Not in the newest page is not a revocation. Recheck only this receipt.
+ // This read must never record a second visit or trigger a paid unlock.
+ try{
+  const peer=await kinService.expanded(Number(heartPeer),openHeart);
+  return peer.id===Number(heartPeer);
+ }catch{return false}
+}
+function refreshVisitorInbox(kind){
+ const panel=currentVisitorPanel();
+ if(!panel||document.hidden||!navigator.onLine)return;
+ if(visitorPaused){
+  // Re-read both scopes after leaving the foreground. No prior paid offer
+  // or visitor choice can authorize a different row.
+  bindVisitorTab();
+  return;
+ }
+ if(!kinService.billing)return;
+ // A heart event can arrive while an unrelated visitor quote is open.
+ // Invalidate only the gifts, never submit, dismiss or replace a paid offer.
+ if(kind==='ready'&&panel.querySelector('[data-action=toggle-visitors]:disabled'))return;
+ const source=state.receivedHeartGifts=[];
+ state.giftCursor=null;
+ panel.querySelector('.visitor-heart-gifts')?.remove();
+ clearTimeout(heartRefresh);
+ const active=()=>currentVisitorPanel()===panel&&panel.isConnected&&!document.hidden&&navigator.onLine&&source===state.receivedHeartGifts;
+ heartRefresh=setTimeout(async()=>{
+  if(!active())return;
+  const detail=sheet.querySelector('[data-open-heart]');
+  try{
+   const gifts=await kinService.billingHearts();
+   if(!active())return;
+   if(detail?.isConnected){
+    const valid=await validateHeartDetail(detail,gifts);
+    if(!active())return;
+    if(!valid&&detail.isConnected&&sheet.contains(detail))clearVisitorDetail();
+   }
+   setGifts(gifts);
+   updateGiftSection(panel);
+  }catch{
+   if(!active())return;
+   if(detail?.isConnected)clearVisitorDetail();
+   toast('暂时无法读取访客，请重新打开');
+  }
+ },100);
+}
+if(kinService?.visitorList){
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseVisitors()});
+ window.addEventListener('offline',pauseVisitors);
+ window.addEventListener('pagehide',pauseVisitors);
+}
+function setGifts(gifts,append=false){
+ const prior=append?state.receivedHeartGifts||[]:[];
+ const rows=gifts.items.map(g=>({id:g.profile.id,receipt:g.id,profile:g.profile,sentAt:g.createdAt,source:g.source}));
+ state.receivedHeartGifts=[...new Map([...prior,...rows].map(g=>[g.receipt,g])).values()];
+ state.giftCursor=gifts.next;
+}
+function bindVisitorTab(initial){
+ const panel=currentVisitorPanel();
+ if(!panel)return;
+ if(document.hidden||!navigator.onLine){pauseVisitors();return}
+ visitorPaused=false;
+ const active=()=>panel.isConnected&&panel===currentVisitorPanel()&&!document.hidden&&navigator.onLine;
  const toggle=()=>panel.querySelector('[data-action=toggle-visitors]');
  const first=toggle();
  if(!first)return;
@@ -17781,10 +18578,11 @@ function bindVisitorTab(initial){
   if(!marker)return;
   marker.disabled=true;
   try{
+   const source=state.receivedHeartGifts;
    const [result,gifts]=await Promise.all([initial??kinService.visitorList(),kinService.billing?kinService.billingHearts():null])
    if(!active()||!marker.isConnected)return;
-   if(gifts){
-    state.receivedHeartGifts=gifts.items.map(g=>({id:g.profile.id,profile:g.profile,sentAt:g.createdAt,source:g.source}));
+   if(gifts&&source===state.receivedHeartGifts){
+    setGifts(gifts);
     applyLiveBilling(gifts);
    }
    initial=null;
@@ -17801,9 +18599,10 @@ function bindVisitorTab(initial){
     button.disabled=true;
     try{
      await kinService.privacySettings({field:'visitors',value:!result.enabled,revision:result.revision});
+     if(active())Object.assign(state.profile,kinService.profile);
     }catch{if(active())toast('保存结果未确认，正在重新读取')}
     if(!active()||!button.isConnected)return;
-    state.visitors=[];
+    resetVisitorInbox();
     panel.innerHTML=secondaryContent(true);
     applyLanguage(panel);
     await read();
@@ -17811,6 +18610,7 @@ function bindVisitorTab(initial){
    if(result.receipt&&!document.hidden)void kinService.readVisits(result.receipt).catch(()=>{});
   }catch{
    if(!active()||!marker.isConnected)return;
+   visitorPaused=true;
    toast('暂时无法读取访客，请重新打开');
   }
  }
@@ -17830,6 +18630,7 @@ function bindPrivacySwitches(){
  function show(result){
   if(!active())return;
   settings=result;
+  Object.assign(state.profile,kinService.profile);
   state.profile.hideCity=!result.data.city;
   state.visitorEnabled=result.data.visitors;
   for(const el of switches)el.setAttribute('aria-checked',String(result.data[el.dataset.action==='toggle-visitors'?'visitors':'city']));
@@ -18022,7 +18823,7 @@ function detail(id,media){
    </div>`:``}
    <figcaption class="detail-hero-caption">
     <div class="detail-hero-name">
-     <h2>${escape(p.name)}<span>, ${p.age}</span></h2>
+     <h2 data-no-i18n>${escape(p.name)}<span>, ${p.age}</span></h2>
      ${positions.includes(p.position)?`<span class="detail-hero-pos">${escape(positionLabel(p.position,langConfig().language))}</span>`:''}
      ${nearbyRow?``:''}
     </div>
@@ -18048,6 +18849,7 @@ function detail(id,media){
   leading:`<button type="button" data-action="close" aria-label="${fromChat?'返回聊天':fromConnections?'返回关注关系':'返回'}">${icon('arrow')}</button>`,
   trailing:`<button type="button" data-action="safety-menu" data-id="${p.id}" aria-label="安全与关系" aria-haspopup="dialog">${icon('more')}</button>`
  });
+ if(kinService?.incomingProfile&&page==='likes'&&state.likesTab==='likes'&&p.likeId&&!p.sealed)openLike={id:p.id,likeId:p.likeId,mainPhotoId:p.mainPhotoId,message:p.message,preview:JSON.stringify(p.preview)};
  if(media){
   const el=sheet.querySelector('[data-member-media]');
   const active=()=>el?.isConnected&&sheet.open;
@@ -18192,7 +18994,7 @@ sheet.addEventListener('submit',async event=>{
   controls.forEach(el=>el.disabled=true);
   try{
    const ticket=await kinService.submitReport(p,why,kind);
-   if(form.isConnected)openSheet('举报已提交',`<p>工单编号</p><p data-no-i18n style="overflow-wrap:anywhere">${escape(ticket)}</p>${kinService.panel?'<button class="btn primary" data-action="member-reports">举报记录与申诉</button>':''}`);
+   if(sheet.open&&form.isConnected)openSheet('举报已提交',`<p>工单编号</p><p data-no-i18n style="overflow-wrap:anywhere">${escape(ticket)}</p>${kinService.panel?'<button class="btn primary" data-action="member-reports">举报记录与申诉</button>':''}`);
   }catch(error){
    if(form.isConnected)failure.textContent=error.status===404||error.status===412?'资料已变更或不可见，请刷新后核对举报记录。':'尚未确认提交结果，请重试原内容或核对举报记录。';
   }finally{delete form.dataset.pending;controls.forEach(el=>el.disabled=false)}
@@ -18216,6 +19018,79 @@ async function restoreMemberSkip(action,cost){
  }finally{swipeBusy=false}
 }
 let pendingPointAction=null;
+// Bind the offer to the confirmation actually displayed. A wallet return
+// retains only the original inbox identity, never authority to spend.
+const likeOffers=new WeakMap();
+sheet.addEventListener('close',()=>{
+ if(!sheet.open&&pendingPointAction?.meta.likeId)pendingPointAction=null;
+});
+function showUnlocked(receipt,button){
+ state.balance=Number(receipt.balance);
+ void refreshPerks();
+ if(!viewingLikes())return;
+ const active=button?sheet.open&&button.isConnected:!sheet.open;
+ if(receipt.offPage&&!active){refreshIncoming();return}
+ // A grant and a revocation can both wake the inbox while a profile is
+ // in flight. In that case only the refreshed list can authorize display.
+ if(likesDirty||kinService.loading||!receipt.apply()){
+  if(active)revealAfterRefresh={likeId:receipt.profile.likeId,button,generation:likeRead};
+  refreshIncoming();
+  return;
+ }
+ people.splice(0,people.length,...kinService.cards);
+ state.unlocked=kinService.cards.filter(p=>!p.sealed).map(p=>p.id);
+ render();
+ if(active&&!document.hidden&&navigator.onLine)detail(receipt.profile.id);
+}
+async function resumeLikeUnlock(p,button){
+ const active=()=>pendingPointAction===p&&viewingLikes()&&sheet.open&&button.isConnected&&!document.hidden&&navigator.onLine;
+ if(!active())return;
+ // A full-page checkout starts with an empty inbox. Wait for the current
+ // member list before deciding whether the original delivery still exists.
+ if(kinService.problem&&!kinService.loading)refreshIncoming();
+ if(kinService.loading)await likeLoad;
+ const target=()=>people.find(row=>row.likeId===p.meta.likeId);
+ // Keep the usual second page. Further back, ask for the original quote
+ // directly instead of scanning the inbox or assuming a withdrawal.
+ if(active()&&!target()&&kinService.next&&!kinService.loading&&!kinService.problem){
+  syncSocial(true);
+  await likeLoad;
+ }
+ if(active()&&!kinService.loading&&!kinService.problem)return requestLikeUnlock(target(),button);
+}
+async function requestLikeUnlock(target,button){
+ if(!viewingLikes()||document.hidden||!navigator.onLine)return;
+ const returning=!!button;
+ if(returning?(!sheet.open||!button.isConnected):sheet.open)return;
+ const pending=pendingPointAction;
+ const offPage=returning&&!target&&pending?.action==='confirm-unlock'&&pending.meta.likeId&&kinService.next;
+ if(!offPage&&(!target?.likeId||!incoming().includes(target.id))){
+  if(returning){pendingPointAction=null;closeSheet();refreshIncoming();toast('资料已不可用，请刷新')}
+  return;
+ }
+ const likeId=offPage?pending.meta.likeId:target.likeId,key=offPage?'quote-return':'quote-'+target.id;
+ if(pendingRequests.has(key))return;
+ const generation=++likeRead;
+ let revoked=false;
+ const quote=await commitAction(key,async()=>{
+  if(!offPage)return kinService.quote(target.id,likeId,returning);
+  try{return await kinService.quoteOriginal(likeId)}
+  catch(error){revoked=error.status===404||error.status===403;throw error}
+ });
+ if(generation!==likeRead||!viewingLikes()||document.hidden||!navigator.onLine||
+    (returning?(!sheet.open||!button.isConnected||pendingPointAction!==pending):sheet.open))return;
+ if(revoked){pendingPointAction=null;closeSheet()}
+ const id=offPage?quote?.resumeId:target.id;
+ if(!quote||(!offPage&&person(id)?.likeId!==likeId)){refreshIncoming();return}
+ if(!quote.profile&&(likesDirty||(offPage?!kinService.currentReturnOffer(id,quote):!person(id).sealed))){refreshIncoming();return}
+ if(returning)pendingPointAction=null;
+ if(quote.profile){showUnlocked(quote,button);return}
+ if(quote.balance!=null)state.balance=Number(quote.balance);
+ if(quote.trial)pointConfirmation('免费体验查看喜欢你的人','使用新用户体验权益免费解锁这位来赞者的资料，解锁后可免费回看。',0,'confirm-unlock',id,'使用体验券 · 0 分',{likeId});
+ else pointConfirmation('看看是谁喜欢你','本次解锁一位有效来赞者的资料，之后可免费回看（开通 Kin Plus 可 0 分全览）。',quote.requiredPoints,'confirm-unlock',id,'确认解锁 · 20 积分',{likeId});
+ const confirm=sheet.querySelector('[data-action=confirm-unlock]');
+ if(confirm)likeOffers.set(confirm,quote);
+}
 function pointConfirmation(title,description,cost,action,id,label,meta={}){
  const remaining=state.balance-cost;
  const isReserve=Boolean(meta.reserve);
@@ -18398,7 +19273,13 @@ function bindMemberReader(reader,p){
        stopAudio();
        audioControl=control;
        voiceAudio.src=URL.createObjectURL(blob);
-      }catch{if(active())toast('语音暂时无法播放');return}
+      }catch(error){
+       if(active()){
+        if([401,403,404,409].includes(error.status)){control.remove();context.voice=null}
+        toast('语音暂时无法播放');
+       }
+       return;
+      }
       finally{control.disabled=false}
      }
      playVoice(control);
@@ -18433,6 +19314,7 @@ function bindMemberReader(reader,p){
  document.addEventListener('visibilitychange',visibility);
  window.addEventListener('pagehide',dispose);
  window.addEventListener('offline',dispose);
+ if(reader.scrollTop>0)void read();
 }
 function bindPortrait(){
  const reader=app.querySelector('.portrait-reader');
@@ -18590,7 +19472,7 @@ function chatTime(value,includeTime=false){
  return includeTime?`${date} ${time}`:date;
 }
 const chatRecallWindowMs=2*60*1000;
-let activeChatQuote=null;
+let activeChatQuote=null,chatDraft=Symbol();
 let openChatMenuId=null;
 let chatFlashTimer=null;
 function chatThread(pOrId){
@@ -18637,11 +19519,14 @@ function chatPreview(id){
  if(latest)return {text:latest.text,time:chatTime(latest.sentAt),unread:chatUnread(id),hasHistory:true,activity:Date.parse(latest.sentAt)};
  const lang=langConfig().language;
  const thread=chatThread(id), last=thread.at(-1), example=chatExample(id);
- const exampleActivity=example?id===6?chatExamplesStartedAt-60000:chatExamplesStartedAt-86400000:0;
+ const exampleTime=example?.date.match(/(\d{1,2}):(\d\d)$/);
+ const stamp=new Date(chatExamplesStartedAt);
+ if(example?.date.startsWith('昨天'))stamp.setDate(stamp.getDate()-1);
+ const exampleActivity=exampleTime?Math.min(chatExamplesStartedAt-1,stamp.setHours(+exampleTime[1],+exampleTime[2],0,0)):0;
  const recalledLabel=translateText('你撤回了一条消息',lang);
- const hasHistory=Boolean(last);
+ const hasHistory=Boolean(last||example?.messages.length||state.messages[id]?.length);
  const isRecalled=Boolean(last?.recalled);
- const text=last?(isRecalled?recalledLabel:last.text):'新匹配 · 快来打个招呼吧';
+ const text=last?(isRecalled?recalledLabel:last.text):hasHistory?'消息已不可用':'新匹配 · 快来打个招呼吧';
  const time=last?.sentAt?chatTime(last.sentAt):last?.source==='example'?(example?.time??''):'';
  return {
   text,
@@ -18649,7 +19534,7 @@ function chatPreview(id){
   isRecalled,
   time,
   unread:chatUnread(id),
-  activity:Date.parse(last?.sentAt)||state.matchedAt[id]||(last?.source==='example'?exampleActivity:0)
+  activity:Date.parse(last?.sentAt)||exampleActivity||state.matchedAt[id]||0
  };
 }
 function chatQuoteRefMarkup(p,quote,threadById){
@@ -18923,7 +19808,7 @@ syncRoute();
 }
 function updateChatComposer(form){
  const input=form.elements['chat-input'];
- form.querySelector('.chat-send').disabled=!!form.dataset.pending||!input.value.trim();
+ form.querySelector('.chat-send').disabled=!!form.dataset.pending||!!liveThread?.restoring||!input.value.trim();
  if(!CSS.supports('field-sizing','content')){
   input.style.height='auto';
   input.style.height=`${input.scrollHeight}px`;
@@ -18940,7 +19825,7 @@ function showChatSuggestions(panel,expanded){
  if(atLatest)log.scrollTop=log.scrollHeight;
 }
 app.addEventListener('input',e=>{
- if(e.target.id==='chat-input')updateChatComposer(e.target.form);
+ if(e.target.id==='chat-input'){chatDraft=Symbol();updateChatComposer(e.target.form)}
  if(e.target.id==='messages-search'&&!e.isComposing){
   messagesQuery=e.target.value;
   const pos=e.target.selectionStart;
@@ -18974,18 +19859,20 @@ app.addEventListener('submit',async e=>{
  if(kinService?.watchInbox){
   if(!kinService.testChat&&!kinService.formalChat){toast('当前环境暂未开放积分消费');return}
   const thread=liveThread,form=e.target;
-  if(!thread||!activeThread(thread)||form.dataset.pending)return;
+  if(!thread||!activeThread(thread)||thread.restoring||form.dataset.pending)return;
   form.dataset.pending='1';form.querySelector('.chat-send').disabled=true;
   try{
    const quoting=activeChatQuote?.chatId===p.id?activeChatQuote:null;
-   const sent=await kinService.send(p.id,value,quoting?.id);
-   await refreshChatBalance();
-   if(!activeThread(thread))return;
-   if(sent.body===value&&input.value.trim()===value){
+   const draft=chatDraft;
+   const sent=await kinService.send(p.id,value,quoting?.id,draft);
+   if(form.isConnected&&draft===chatDraft&&!sent.previousDraft&&sent.body===value&&input.value.trim()===value){
     input.value='';
     if(quoting&&activeChatQuote===quoting){activeChatQuote=null;syncChatQuoteBar(p)}
    }
-   if(sent.body!==value)toast('上一条消息已确认，请重新发送新内容');
+   if(!activeThread(thread))return;
+   if(!kinService.freeChat)await refreshChatBalance();
+   if(!activeThread(thread))return;
+   if(sent.previousDraft||sent.body!==value)toast('上一条消息已确认，请重新发送新内容');
    else if(sent.charge==='reversed')toast('消息已发送，积分已退回');
    else if(sent.charge==='unverified')toast('消息已发送，扣费待核实');
    // Pull from the last server cursor. A later send receipt must not skip
@@ -19087,7 +19974,7 @@ function rewardModel(){
  const monday=new Date(now);monday.setDate(now.getDate()-(now.getDay()+6)%7);
  const week=remote?.week??monday.toLocaleDateString('en-CA');
  state.rewardBook??={claims:{},seen:{},sent:{},replied:{}};
- const b=kinService?.member?{claims:Object.fromEntries((remote?.claims??[]).map(k=>[k,taskPoints.get(k.split(':')[0])])),seen:{},sent:{},replied:{}}:state.rewardBook;
+ const b=kinService?.member?{claims:Object.fromEntries((remote?.claims??[]).map(k=>[k,remote.claimPoints?.[k]??taskPoints.get(k.split(':')[0])])),seen:{},sent:{},replied:{}}:state.rewardBook;
  if(!kinService?.member&&state.signedIn&&state.day===day&&b.claims['check:'+day]==null)b.claims['check:'+day]=0;
  const checks=remote?.checks??Object.keys(b.claims).filter(k=>k.startsWith('check:')&&k.slice(6)>=week&&k.slice(6)<=day).length;
  const comp=remote?{pct:remote.pct}:profileCompletion();
@@ -19095,10 +19982,10 @@ function rewardModel(){
  const checkedToday=b.claims[check]!=null;
  const weekClaimed=Boolean(b.claims['week:'+week]);
  const rows=[
-  [check,'每日签到打卡',0,checkedToday?'今日已打卡，计入本周回访进度':'每天打卡累计天数，每周满 4 天领 5 积分',!checkedToday,null,{tab:'recurring',group:'daily',tag:'进度',icon:'calendar',current:checkedToday?1:0,max:1,isProgressOnly:true}],
-  ['week:'+week,'每周回访',5,'本周已签到 '+Math.min(4,checks)+'/4 天（4 个达标周共 20 积分）',checks>=4&&!weekClaimed,null,{tab:'recurring',group:'weekly',tag:'每周',icon:'sparkles',steps:4,current:Math.min(4,checks),ratio:`${Math.min(4,checks)}/4 天`}],
-  ['profile-complete','完善个人资料',10,comp.pct>=80?'资料完整度已达 '+comp.pct+'%，可领取奖励':'完整度达 80% 即可一次性领取',comp.pct>=80,'edit-profile',{tab:'once',group:'once',tag:'单次',icon:'profile',current:Math.min(80,comp.pct),max:80,ratio:`${comp.pct}%`}],
-  ['invite','邀请好友',20,'好友验证并通过审核后，你得 20 分、好友得 10 分（每月最多 2 位）',false,null,{tab:'recurring',group:'monthly',tag:'每月',icon:'gift',current:0,max:2,ratio:'0/2 位'}]
+  [check,'每日签到打卡',5,b.claims[check]===0?'今日仅打卡，明起可领 5 积分':checkedToday?'今日已打卡，计入本周回访进度':'每日领取一次，每周签满 4 天另奖 30 积分',!checkedToday,null,{tab:'recurring',group:'daily',tag:'每日',icon:'calendar',current:checkedToday?1:0,max:1}],
+  ['week:'+week,'每周回访',30,'本周已签到 '+Math.min(4,checks)+'/4 天（每周额外奖励一次）',checks>=4&&!weekClaimed,null,{tab:'recurring',group:'weekly',tag:'每周',icon:'sparkles',steps:4,current:Math.min(4,checks),ratio:`${Math.min(4,checks)}/4 天`}],
+  ['profile-complete','完善个人资料',50,comp.pct>=80?'资料完整度已达 '+comp.pct+'%，可领取奖励':'完整度达 80% 即可一次性领取',comp.pct>=80,'edit-profile',{tab:'once',group:'once',tag:'单次',icon:'profile',current:Math.min(80,comp.pct),max:80,ratio:`${comp.pct}%`}],
+  ['invite','邀请好友',100,'好友验证、通过审核并活跃 2 天，你得 100 分、好友得 50 分（每月最多 2 位）',false,null,{tab:'recurring',group:'monthly',tag:'每月',icon:'gift',current:0,max:2,ratio:'0/2 位'}]
  ];
  if(kinService?.member){
   for(const row of rows){
@@ -19109,9 +19996,10 @@ function rewardModel(){
    else if(id==='verified'&&!b.claims.verified)row[3]='首次验证通过后发放'
   }
  }
- const pending=rows.filter(([k,,amt,,ready])=>ready&&amt>0&&!b.claims[k]);
- const bonus=checks===3&&!checkedToday&&!weekClaimed?5:0;
- const todayEarned=Object.entries(b.claims).reduce((sum,[k,v])=>sum+(k.endsWith(':'+day)?Number(v)||0:0),0);
+ const pending=rows.filter(([k,,amt,,ready])=>ready&&amt>0&&b.claims[k]==null);
+ const bonus=checks===3&&!weekClaimed&&pending.some(r=>r[0]===check)?rows.find(r=>r[0]==='week:'+week)[2]:0;
+ const todayEarned=remote?.todayEarned??(kinService?.member?0:(state.ledger||[]).reduce((sum,r)=>
+  r.type==='activity'&&r.delta>0&&new Date(r.createdAt).toLocaleDateString('en-CA')===day?sum+r.delta:sum,0));
  return {day,week,checks,checkedToday,rows,book:b,pending,todayEarned,total:pending.reduce((n,r)=>n+r[2],bonus)};
 }
 function ownInviteCode(){
@@ -19122,7 +20010,7 @@ function ownInviteCode(){
 function rewardCenter(){
  const {rows,book,total,todayEarned,checkedToday}=rewardModel();
  const perks=ensureTrialPerks();
- const isRowClaimed=k=>k.startsWith('check:')?checkedToday:Boolean(book.claims[k]);
+ const isRowClaimed=k=>k.startsWith('check:')?checkedToday:book.claims[k]!=null;
  const sorted=[...rows].sort((a,b)=>{
   const rank=r=>isRowClaimed(r[0])?2:(r[4]?0:1);
   return rank(a)-rank(b);
@@ -19131,9 +20019,9 @@ function rewardCenter(){
   const claimed=isRowClaimed(key);
   const goLabel=dest==='edit-profile'?'去完善':'去完成';
   const control=claimed
-   ? `<span class="reward-done">${icon('check')}<span>${meta.isProgressOnly?'已打卡':'已领取'}</span></span>`
+   ? `<span class="reward-done">${icon('check')}<span>${key.startsWith('check:')&&book.claims[key]===0?'已打卡':'已领取'}</span></span>`
    : ready
-    ? `<button type="button" class="reward-btn is-claim" data-action="claim-task" data-id="${key}">${meta.isProgressOnly?'打卡':'领取'}</button>`
+    ? `<button type="button" class="reward-btn is-claim" data-action="claim-task" data-id="${key}">领取</button>`
     : dest
      ? `<button type="button" class="reward-btn" data-action="task-go" data-id="${dest}">${goLabel}</button>`
      : kinService?.member&&!taskSnapshot?'<span class="reward-progress">未开放</span>':key==='invite'
@@ -19148,7 +20036,7 @@ function rewardCenter(){
     progressMarkup=`<div class="reward-bar-row" aria-hidden="true"><span class="reward-bar"><i style="width:${pct}%"></i></span><span class="reward-ratio">${escape(meta.ratio||'')}</span></div>`;
    }
   }
-  const badgeText=meta.isProgressOnly?'计进度':`+${amount} 积分`;
+  const badgeText=`+${claimed&&book.claims[key]>0?book.claims[key]:amount} 积分`;
   return `<div class="reward-item${claimed?' is-claimed':ready?' is-ready':''}">
    <span class="reward-icon is-${meta.icon||meta.group||'daily'}" aria-hidden="true">${icon(meta.icon||'sparkles')}</span>
    <div class="reward-item-copy">
@@ -19168,11 +20056,11 @@ function rewardCenter(){
   <div class="trial-perks-grid">
    <div class="trial-perk-pill${perks.superLike>0?' is-available':' is-used'}">
     ${icon('paired')}
-    <div><b>特别喜欢体验券</b><small>${perks.superLike>0?'剩余 1 次 · 0 分':'已使用'}</small></div>
+    <div><b>特别喜欢体验券</b><small>${perks.superLike>0?'剩余 1 次 · 0 分':perks.pending?'留言待审核':perks.granted===false?'头像核验后发放':'已使用'}</small></div>
    </div>
    <div class="trial-perk-pill${perks.likeUnlock>0?' is-available':' is-used'}">
     ${icon('heart')}
-    <div><b>来赞解锁体验券</b><small>${perks.likeUnlock>0?'剩余 1 次 · 0 分':'已使用'}</small></div>
+    <div><b>来赞解锁体验券</b><small>${perks.likeUnlock>0?'剩余 1 次 · 0 分':perks.granted===false?'头像核验后发放':'已使用'}</small></div>
    </div>
   </div>
  </section>`;
@@ -19205,24 +20093,22 @@ function claimTasks(key){
   if(!ready||(key&&key!==id))continue;
   if(id.startsWith('check:')){
    if(m.book.claims[id]!=null)continue;
-   m.book.claims[id]=0;state.day=m.day;state.signedIn=true;checked=true;
-   continue;
+   state.day=m.day;state.signedIn=true;checked=true;
   }
   if(m.book.claims[id])continue;
   m.book.claims[id]=amount;added+=amount;
   pushLedger({type:'activity',title,delta:amount});
  }
- if(!key||checked){
+ if(checked&&m.checks===3){
   m=rewardModel();
   for(const [id,title,amount] of m.pending){
-   if(m.book.claims[id])continue;
+   if(id!=='week:'+m.week)continue;
    m.book.claims[id]=amount;added+=amount;
    pushLedger({type:'activity',title,delta:amount});
   }
  }
  state.balance+=added;save();render();if(sheet.open)rewardCenter();
  if(added)toast(`已领取 ${added} 活动积分`);
- else if(checked)toast(`今日签到已记录（本周 ${m.checks}/4 天，满 4 天领 5 积分）`);
  else toast('暂无可领取积分');
 }
 function recordDiscovery(id){const m=rewardModel(),list=m.book.seen[m.day]??=[];if(!list.includes(id))list.push(id)}
@@ -19328,12 +20214,16 @@ function orderMessage(item){
 }
 let walletSelection='200';
 let walletLedgerFilter='all';
-async function openWalletLedger(filter=walletLedgerFilter){
+let ledgerCursor=null;
+async function openWalletLedger(filter=walletLedgerFilter,more=false){
+ let scrollTop=0;
  if(kinService?.billing){
   const from=sheet.querySelector('.sheet-body');
-  const result=await commitAction('ledger',()=>Promise.all([kinService.billing.ledger(),kinService.billing.summary()]))
+  const result=await commitAction('ledger',()=>kinService.billing.ledger(filter||'all',more?ledgerCursor:null))
   if(!result||!sheet.open||!from?.isConnected)return;
-  state.ledger=result[0];applyLiveBilling(result[1]);
+  if(more)scrollTop=from.scrollTop;
+  state.ledger=more?state.ledger.concat(result.items):result.items;
+  ledgerCursor=result.next;applyLiveBilling(result);
  }
  walletLedgerFilter=filter||'all';
  const reserved=Number(state.reservedBalance||0);
@@ -19357,8 +20247,9 @@ async function openWalletLedger(filter=walletLedgerFilter){
  <div class="wallet-ledger-filters" role="group" aria-label="明细筛选">
   ${filters.map(([id,label])=>`<button type="button" class="wallet-filter-chip${walletLedgerFilter===id?' is-active':''}" data-action="wallet-ledger-filter" data-id="${id}">${label}</button>`).join('')}
  </div>
- ${listHtml}`;
+ ${listHtml}${kinService?.billing&&ledgerCursor?'<button class="text-button" data-action="ledger-more">查看更多</button>':''}`;
  openSheet('积分与订单明细',body,'wallet-dialog wallet-ledger-sheet',{leading:`<button data-action="wallet-back" aria-label="返回充值积分">${icon('arrow')}</button>`,trailing:''});
+ if(scrollTop)sheet.querySelector('.sheet-body').scrollTop=scrollTop;
 }
 function openWallet(){
  if(kinService?.panel&&!kinService.billing)return memberPanel('orders',{phone:true})
@@ -19481,16 +20372,18 @@ const actions={
  'task-go'(dest){if(dest==='edit-profile'){editOwnProfile();return}closeSheet();navigate(dest)},
  'invite-rule'(){
   const code=ownInviteCode();
-  openSheet('邀请奖励规则',`<p>新用户完成邮箱验证、合格资料与主图审核，并在两个不同日期正常活跃后，邀请人得 20 分，受邀人得 10 分。每名邀请人每月最多奖励 2 位，受邀人个人奖励独立发放一次。</p>
+  openSheet('邀请奖励规则',`<p>新用户完成邮箱验证、合格资料与主图审核，并在两个不同日期正常活跃后，邀请人得 100 分，受邀人得 50 分。每名邀请人每月最多奖励 2 位，受邀人个人奖励独立发放一次。</p>
   <div class="invite-code-card">
    <div><small>我的专属邀请码</small><strong data-no-i18n>${escape(code)}</strong></div>
    <button type="button" class="invite-copy-btn" data-action="copy-invite-code" data-id="${escape(code)}">复制邀请码</button>
   </div>
   <button type="button" class="btn primary" data-action="task-center">返回任务中心</button>`,'info-action-sheet');
  },
- 'copy-invite-code'(code){
-  navigator.clipboard?.writeText?.(code).catch(()=>{});
-  toast('已复制邀请码');
+ async 'copy-invite-code'(code,button){
+  if(!sheet.open||code!==ownInviteCode())return;
+  const copied=await copyPhoneText(button,code);
+  if(copied===null||!sheet.open||!button.isConnected||code!==ownInviteCode())return;
+  toast(copied?'已复制邀请码':'复制失败，请手动复制');
  },
  'deck-step'(dir){stepFeatured(app.querySelector('.featured-track'),Number(dir))},
  'review-batch'(round){
@@ -19577,7 +20470,7 @@ const actions={
     <div class="detail-hero-carousel" role="region" aria-label="${escape(p.name)} 的相册">${album.map(item=>`<div class="detail-hero-slide"><img src="${escape(item.photo)}" alt="${escape(item.title)}" draggable="false"></div>`).join('')}</div>
     <figcaption class="detail-hero-caption${album.length>1?' has-carousel-bars':''}">
      <div class="detail-hero-name">
-      <h2>${escape(p.name)}<span>, ${p.age}</span></h2>
+      <h2 data-no-i18n>${escape(p.name)}<span>, ${p.age}</span></h2>
       ${positions.includes(p.position)?`<span class="detail-hero-pos">${escape(positionLabel(p.position,langConfig().language))}</span>`:''}
      </div>
      <p class="detail-hero-meta">${escape([p.city,p.intent].filter(Boolean).join(' · '))}</p>
@@ -19634,7 +20527,10 @@ const actions={
  'follow-list'(id){
   if(id===connectionTab()&&relationList?.noticeId){bindRelationList(id);return}
   if(!Object.hasOwn(connectionTabs,id)||id===connectionTab())return;
-  if(isSettingsPage()){
+  kinService?.cancelNotificationNavigation?.();
+  // The native notice panel is hosted on Settings. A scoped follow
+  // notification must reach the existing followers loader with its id.
+  if(isSettingsPage()&&!(id==='followers'&&pendingFollowNotice)){
   stopAudio();
   if(sheet.open)closeSheet();
   page='profile';
@@ -19673,16 +20569,48 @@ syncRoute();
   toast(following?'已取消关注':'已回关');
  },
  'more-social'(){if(kinService&&!kinService.loading){syncSocial(true);render()}},
- close:closeSheet,async 'profile-detail'(id){
+ close:closeSheet,async 'profile-detail'(id,button){
   const target=person(id),route=location.hash;
+  if(kinService?.incomingProfile&&page==='likes'&&state.likesTab==='likes'&&target?.likeId&&!target.sealed){
+   const key='like-read-'+id;
+   if(pendingRequests.has(key)||sheet.open||document.hidden||!navigator.onLine)return;
+   const generation=++likeRead,receipt=target.likeId;
+   const valid=()=>generation===likeRead&&route===location.hash&&page==='likes'&&state.likesTab==='likes'&&
+    !sheet.open&&!document.hidden&&navigator.onLine&&person(id)?.likeId===receipt&&!person(id).sealed;
+   pendingRequests.add(key);
+   try{
+    const fresh=await kinService.incomingProfile(Number(id),receipt);
+    if(!valid())return;
+    Object.assign(person(id),fresh);
+    detail(id);
+   }catch(error){
+    if(!valid())return;
+    if([403,404,409].includes(error.status)){syncSocial();render();toast('资料已不可用，请刷新')}
+    else toast('资料暂时无法读取，请稍后重试');
+   }finally{pendingRequests.delete(key)}
+   return;
+  }
+  const visitor=currentVisitorPanel(),receipt=button?.dataset.heartReceipt;
+  const gifts=state.receivedHeartGifts;
+  if(receipt&&(pendingRequests.has('peer-'+id)||!gifts?.some(g=>g.receipt===receipt&&g.id===Number(id))))return;
   const matched=state.matched.includes(Number(id));
   if(kinService?.load&&(matched||kinService.panel&&target&&!target.likeId)){
-   const result=await commitAction('peer-'+id,()=>matched&&!connectionTab()?kinService.peerProfile(Number(id)):kinService.expanded(Number(id)));
-   if(!result||!target||person(id)!==target||route!==location.hash)return;
+   const valid=()=>target&&person(id)===target&&route===location.hash&&(!visitor||
+    (currentVisitorPanel()===visitor&&visitor.isConnected&&!document.hidden&&navigator.onLine&&!sheet.open&&
+     (!receipt||gifts===state.receivedHeartGifts&&button.isConnected)));
+   if(visitor&&!valid())return;
+   const result=await commitAction('peer-'+id,()=>!receipt&&matched&&!connectionTab()?kinService.peerProfile(Number(id)):kinService.expanded(Number(id),receipt));
+   if(!valid())return;
+   if(!result){if(receipt)refreshVisitorInbox('heart');return}
    const {media,...row}=result;
    if(row.id!==target.id)return;
    Object.assign(target,row);
    detail(id,kinService.panel?media:null);
+   if(receipt&&sheet.open&&sheet.classList.contains('person-detail-sheet')){
+    const flow=sheet.querySelector('.person-detail-flow');
+    flow.dataset.openHeart=receipt;
+    flow.dataset.heartPeer=String(id);
+   }
    if(sheet.open&&kinService.recordView)void kinService.recordView(media).catch(()=>{});
    return;
   }
@@ -19746,15 +20674,24 @@ syncRoute();
  voice:(_id,control)=>kinService?.member?readerMedia?.voice?.():playVoice(control),
  preferences:filterDirectory,
  'likes-tab'(id){
-  if(kinService?.visitorList)state.visitors=[];
   const panel=app.querySelector('#likes-panel');
   if(!panel||state.likesTab===id)return;
+  kinService?.cancelNotificationNavigation?.();
+  resetVisitorInbox();
+  cancelLikeRead();
   state.likesTab=id;
+  clearTimeout(likeTimer);
+  if(id==='likes'&&kinService?.clearIncoming){
+   // The visitor tab may have outlived a withdrawal or block. Discard
+   // cached cards before showing this tab, including during a slow read.
+   kinService.clearIncoming(false);people.length=0;state.unlocked=[];
+   refreshIncoming();
+  }
   save();history.replaceState(null,'',id==='visitors'?'#visitors':'#likes');
   for(const button of app.querySelectorAll('[data-action="likes-tab"][aria-pressed]')){
    button.setAttribute('aria-pressed',String(button.dataset.id===id));
   }
-  panel.innerHTML=inlineMarkup`${secondaryContent(true)}`;
+  panel.innerHTML=id==='likes'&&kinService?.clearIncoming&&kinService.loading?socialNotice():secondaryContent(true);
   applyLanguage(panel);
   const more=app.querySelector('[data-action=more-social]');
   if(more)more.hidden=id==='visitors';
@@ -19827,14 +20764,7 @@ syncRoute();
   id=Number(id);
   if(!incoming().includes(id))return;
   if(id===3||state.unlocked.includes(id)){detail(id);return}
-  if(kinService?.member){
-   const quote=await commitAction('quote-'+id,()=>kinService.quote(id));
-   if(!quote||page!=='likes'||state.likesTab!=='likes'||sheet.open||!incoming().includes(id))return;
-   state.balance=Number(quote.balance);
-   pointConfirmation('看看是谁喜欢你','本次解锁一人的资料，之后可免费回看。你可以再决定是否回应。',quote.requiredPoints,'confirm-unlock',id,'确认解锁');
-   sheet.dataset.unlockPrice=String(quote.requiredPoints);
-   return;
-  }
+  if(kinService?.member)return requestLikeUnlock(person(id));
   if(hasPlus()||id===3||state.unlocked.includes(id)){detail(id);return}
   if(ensureTrialPerks().likeUnlock>0){
    pointConfirmation('免费体验查看喜欢你的人','使用新用户体验权益免费解锁这位来赞者的资料，解锁后可免费回看。',0,'confirm-unlock',id,'使用体验券 · 0 分');
@@ -19844,21 +20774,30 @@ syncRoute();
  },
  async 'confirm-unlock'(id){
   id=Number(id);
-  if(!sheet.open||!incoming().includes(id)||id===3)return;
+  if(!sheet.open||id===3)return;
   if(kinService?.member){
    const confirm=sheet.querySelector('[data-action=confirm-unlock]');
-   if(!confirm||Number(confirm.dataset.id)!==id||state.likesTab!=='likes')return;
-   const price=Number(sheet.dataset.unlockPrice);
-   const receipt=await commitAction('unlock-'+id,()=>kinService.unlock(id,price));
-   if(!receipt)return;
-   state.balance=Number(receipt.balance);
-   if(page!=='likes')return;
-   people.splice(0,people.length,...kinService.cards);
-   state.unlocked=kinService.cards.filter(p=>!p.sealed).map(p=>p.id);
-   render();
-   if(confirm.isConnected&&sheet.open&&state.likesTab==='likes'&&!document.hidden)detail(receipt.profile.id);
+   const offer=likeOffers.get(confirm);
+   if(!offer||Number(confirm.dataset.id)!==id||!viewingLikes()||document.hidden||!navigator.onLine)return;
+   if(!kinService.currentReturnOffer(id,offer)&&
+      (!incoming().includes(id)||!person(id)?.sealed||person(id).likeId!==offer.likeId))return;
+   const receipt=await commitAction('unlock-'+id,async()=>{
+    try{return await kinService.unlock(id,offer.requiredPoints,offer)}
+    catch(error){
+     if(error.code==='REFUND_SPENDING_HOLD'){
+      likeOffers.delete(confirm);
+      if(sheet.open&&sheet.contains(confirm))closeSheet();
+     }
+     throw error
+    }
+   });
+   if(receipt){
+    likeOffers.delete(confirm);
+    showUnlocked(receipt,confirm);
+   }
    return
   }
+  if(!incoming().includes(id))return;
   if(!hasPlus()&&!state.unlocked.includes(id)){
    const perks=ensureTrialPerks();
    if(perks.likeUnlock>0){perks.likeUnlock--}
@@ -19981,6 +20920,26 @@ syncRoute();
   render();
   toast(state.nearbyVisible?'已开启附近可见':'已关闭附近可见');
  },
+ async 'more-hearts'(){
+  // A fresh first page can have the same cursor after a later row is revoked.
+  const cursor=state.giftCursor,source=state.receivedHeartGifts;
+  if(!kinService?.billing||!cursor||page!=='likes'||state.likesTab!=='visitors')return;
+  const result=await commitAction('more-hearts',()=>kinService.billingHearts(cursor));
+  if(!result||document.hidden||source!==state.receivedHeartGifts||cursor!==state.giftCursor||page!=='likes'||state.likesTab!=='visitors')return;
+  setGifts(result,true);
+  const panel=currentVisitorPanel();
+  if(panel)updateGiftSection(panel);
+ },
+ async 'more-contacts'(){
+  const cursor=state.contactCursor,source=state.receivedContacts;
+  if(!kinService?.billing||!cursor||page!=='messages'||liveThread)return;
+  const result=await commitAction('more-contacts',()=>kinService.billingContacts(cursor));
+  if(!result||document.hidden||source!==state.receivedContacts||cursor!==state.contactCursor||page!=='messages'||liveThread)return;
+  state.receivedContacts=[...new Map([...state.receivedContacts,...result.items].map(r=>[r.id,r])).values()];
+  state.contactCursor=result.next;
+  render();
+ },
+ 'answer-contact'(answer){return answerContact(answer)},
  'nearby-chat'(id){
   const p=person(id);
   if(!p||relationEnded(p.id))return;
@@ -19988,6 +20947,9 @@ syncRoute();
   if(canChat(p.id)){chat(p.id);return}
   state.nearbyInvites??={};
   const inv=state.nearbyInvites[p.id];
+  const incoming=page==='messages'?state.receivedContacts?.find(r=>r.profile.id===p.id):inv?.direction==='incoming'&&inv.status==='pending'?inv:null;
+  if(kinService?.billing&&incoming)return showContact(p,incoming);
+  if(kinService?.billing&&state.previewingCity&&page==='nearby'){toast('跨城仅供预览，返回所在城市后可发起附近建联');return}
   if(inv&&inv.status==='pending'){
    if(Date.now()>=Date.parse(inv.expiresAt)){
     if(kinService)return refreshLiveInvite(p,inv);
@@ -20020,11 +20982,14 @@ syncRoute();
    (async()=>{
     try{
      const {contact,funds}=await acc.sendNearbyInvite(p.id,p.contact);
+     if(acc!==kinService)return;
      applyLiveBilling({funds});
      state.nearbyInvites??={};
-     state.nearbyInvites[p.id]={id:contact.id,status:contact.state,reserved:contact.reserved||20,createdAt:new Date().toISOString(),expiresAt:contact.expiresAt||new Date(Date.now()+24*3600000).toISOString()};
+     if(contact.conversationId)return enterContactChat(p,contact);
+     if(contact.state!=='pending'){closeSheet();syncSocial();toast('建联状态已更新');return}
+     state.nearbyInvites[p.id]={...contact,status:'pending'};
      save();render();
-     if(contact.state==='matched'&&contact.conversationId){closeSheet();chat(p.id);return}
+     if(contact.direction==='incoming')return showContact(p,contact);
      toast(`已预留 20 积分并向 ${p.name} 发出建联邀请`);
      actions['nearby-chat'](p.id);
     }catch(err){
@@ -20048,14 +21013,18 @@ syncRoute();
   const acc=liveBillingAccount();
   const inv=state.nearbyInvites?.[p.id];
   if(acc&&inv?.id&&/^[a-f0-9-]{36}$/.test(inv.id)){
+   if(inv.withdrawing||inv.status!=='pending')return;
+   inv.withdrawing=true;
    (async()=>{
     try{
      const {contact,funds}=await acc.actNearbyInvite('withdraw',inv.id);
+     if(acc!==kinService||state.nearbyInvites?.[p.id]!==inv)return;
      applyLiveBilling({funds});
-     inv.status=contact.state||'withdrawn';
-     save();closeSheet();render();
-     toast('已撤回邀请，预留积分已原路释放');
-    }catch{toast('撤回失败，请刷新确认最新状态')}
+     inv.status=contact.state;
+     save();closeSheet();syncSocial();render();
+     toast(contact.state==='withdrawn'?'已撤回邀请，预留积分已原路释放':contact.state==='accepted'?'对方已接受邀请，请在消息中查看':'建联状态已更新');
+    }catch{if(acc===kinService)toast('撤回失败，请刷新确认最新状态')}
+    finally{delete inv.withdrawing}
    })();
    return;
   }
@@ -20100,6 +21069,7 @@ syncRoute();
  'use-chat-suggestion'(id,button){
   const panel=button.closest('#chat-suggestions'), input=app.querySelector('#chat-input');
   if(!panel?.dataset.purchased||panel.hidden||!input)return;
+  chatDraft=Symbol();
   input.value=button.querySelector('.chat-suggestion-copy').textContent;
   showChatSuggestions(panel,false);
   updateChatComposer(input.form);input.focus();
@@ -20121,6 +21091,7 @@ syncRoute();
   const msg=findChatMessage(p.id,id);
   closeChatMsgMenu();
   if(!msg||msg.recalled)return;
+  chatDraft=Symbol();
   activeChatQuote={chatId:p.id,id:msg.id,source:msg.source,sender:msg.sender,author:msg.sender==='peer'?p.name:'你',text:msg.text};
   syncChatQuoteBar(p);
   const input=app.querySelector('#chat-input');
@@ -20128,6 +21099,7 @@ syncRoute();
  },
  'cancel-chat-quote'(){
   const p=chatPerson();
+  chatDraft=Symbol();
   activeChatQuote=null;
   syncChatQuoteBar(p);
  },
@@ -20179,6 +21151,7 @@ syncRoute();
   if(!p||!input)return;
   const msg=findChatMessage(p.id,id);
   if(!msg?.recalled||!msg.recalledText)return;
+  chatDraft=Symbol();
   input.value=msg.source==='example'?translateText(msg.recalledText,langConfig().language):msg.recalledText;
   if(msg.recalledQuote){
    const ref=findChatMessage(p.id,msg.recalledQuote.id);
@@ -20312,8 +21285,13 @@ syncRoute();
  'preview-profile'(){openDiscoveryPreview(state.profile,{fromEditor:false})},
  wallet(){walletReturn=null;pendingPointAction=null;openWallet()},
  'wallet-for-shortfall'(){walletReturn=null;openWallet()},
- 'resume-pending-action'(){
+ 'resume-pending-action'(_,button){
   const p=pendingPointAction;
+  if(kinService?.member&&p?.action==='confirm-unlock'){
+   if(p.resuming||!button?.closest('.order-receipt-card'))return;
+   p.resuming=true;
+   return resumeLikeUnlock(p,button).finally(()=>{p.resuming=false});
+  }
   pendingPointAction=null;
   if(!p){closeSheet();return}
   pointConfirmation(p.title,p.description,p.cost,p.action,p.id,p.label,p.meta);
@@ -20323,6 +21301,7 @@ syncRoute();
   else returnFromWallet();
  },
  'wallet-ledger'(){openWalletLedger('all')},
+ 'ledger-more'(){if(ledgerCursor)openWalletLedger(walletLedgerFilter,true)},
  'wallet-ledger-filter'(id){openWalletLedger(id)},
  'select-wallet-item'(id){
   walletSelection=id;
@@ -20348,7 +21327,7 @@ syncRoute();
     <div><dt>购买后可用余额</dt><dd>${(state.balance+500).toLocaleString()} 积分</dd></div>
     <div><dt>Plus 有效期至</dt><dd>${formatShortDate(end)}（手动续期）</dd></div>
    </dl>
-   <div class="sheet-note">${icon('shield')}<span>One-time purchase. No automatic renewal. 到期后积分继续可用。</span></div>
+   <div class="sheet-note">${icon('shield')}<span>一次性购买，不自动续费；到期后账户积分仍可继续使用。</span></div>
    <button type="button" class="btn primary" data-action="confirm-starter-pack">确认支付 $6.90</button>`,'wallet-dialog',{leading:`<button data-action="wallet-back" aria-label="返回上一页">${icon('arrow')}</button>`,trailing:''});
  },
  'confirm-starter-pack'(){
@@ -20377,7 +21356,7 @@ syncRoute();
     <div><dt>实付金额</dt><dd>$4.99 USD</dd></div>
     <div><dt>生效后有效期至</dt><dd>${formatShortDate(nextExpiry)}</dd></div>
    </dl>
-   <div class="sheet-note">${icon('shield')}<span>One-time purchase. No automatic renewal.</span></div>
+   <div class="sheet-note">${icon('shield')}<span>一次性购买，不自动续费。</span></div>
    <button type="button" class="btn primary" data-action="confirm-plus-pass">确认支付 $4.99</button>`,'wallet-dialog',{leading:`<button data-action="wallet-back" aria-label="返回上一页">${icon('arrow')}</button>`,trailing:''});
  },
  'confirm-plus-pass'(){
@@ -20425,7 +21404,7 @@ syncRoute();
   if(kinService?.billing){
    const pack=pointsPacks.find(([n])=>n===Number(id))
    if(!pack||!sheet.open||sheet.querySelector('[data-action="confirm-pack"]')?.dataset.id!==String(id))return
-   if(pack[0]===200&&pack[1]==='1.99')return submitLiveBillingOrder('points','200 积分充值')
+   if(kinService.billing.web||pack[0]===200&&pack[1]==='1.99')return submitLiveBillingOrder('points',pack[0]+' 积分充值',pack)
    const button=sheet.querySelector('[data-action="confirm-pack"]')
    if(button.disabled)return
    button.disabled=true
@@ -20433,9 +21412,9 @@ syncRoute();
     const product=(await kinService.billing.catalog()).find(...pack)
     if(!sheet.open||!button.isConnected)return
     if(!product||product.v2){toast('该档位暂未开放');return}
-    const result=await kinService.billing.create(product)
+    const result=await kinService.billing.create(product,()=>sheet.open&&button.isConnected)
     if(sheet.open&&button.isConnected){toast(orderMessage(result));returnFromWallet()}
-   }catch{if(button.isConnected)toast('请核实原订单结果')}
+   }catch{if(sheet.open&&button.isConnected)toast('请核实原订单结果')}
    finally{if(button.isConnected)button.disabled=false}
    return
   }
@@ -20623,7 +21602,7 @@ document.addEventListener('contextmenu',e=>{
 document.addEventListener('click',e=>{
  const button=e.target.closest('button[data-action],button[data-page]');
  if(!button||button.disabled)return;
- if(handleMemberButton(button.dataset.action,button.dataset.id))return;
+ if(handleMemberButton(button.dataset.action,button.dataset.id,button))return;
  if(button.classList.contains('floating-action')&&!button.closest('.portrait-stage')&&!state.reduceMotion&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   button.animate([
    {transform:'scale(1)'}, {transform:'scale(1.14)',offset:.4}, {transform:'scale(1)'}
@@ -20634,7 +21613,7 @@ document.addEventListener('click',e=>{
   if(button.dataset.page==='profile')kinService?.refreshReview?.();
   return
  }
- if(kinService?.member&&['checkin','ai-reply','confirm-ai',...(kinService.panel?[]:['recall-message','delete-message','quote-message']),'heart-shop','buy-heart','send-heart','confirm-send-heart','review-batch','confirm-batch'].includes(button.dataset.action)){
+ if(kinService?.member&&['checkin',...(kinService.panel?[]:['recall-message','delete-message','quote-message']),'heart-shop','buy-heart','send-heart','confirm-send-heart','review-batch','confirm-batch'].includes(button.dataset.action)){
   toast('该功能尚未接入此测试账号');return
  }
  const action=actions[button.dataset.action];
@@ -20645,16 +21624,69 @@ document.querySelector('.skip-link').addEventListener('click',e=>{e.preventDefau
 applyTheme();
 syncRoute();
 kinService?.watchInbox?.(inboxChanged);
+// Use the original receipt only for the verified purchase launched by this tab.
+if(kinService?.checkoutReceipt&&!sheet.open){
+ const order=kinService.checkoutReceipt;
+ if(kinService.checkoutLike&&viewingLikes()){
+  pendingPointAction={action:'confirm-unlock',meta:{likeId:kinService.checkoutLike}};
+  delete kinService.checkoutLike;
+ }
+ openOrderReceipt({orderId:order.id,title:orderMessage(order),price:(order.amountMinor/100).toFixed(2),
+  pointsDelta:order.creditedPoints,plusExpiry:order.endsAt?formatShortDate(order.endsAt):null,
+  note:'服务端已确认到账。'});
+ kinService.billing.presented(order);
+}
+kinService?.onInboxReady?.({
+ notice:toast,
+ list(tab){
+  if(tab!=='messages'&&tab!=='likes'&&tab!=='visitors')return;
+  if(sheet.open)closeSheet();
+  kinService.hiddenFolder=false;
+  messagesQuery='';messagesFilter='all';
+  if(tab==='visitors')navigate('likes',{visitors:true});
+  else navigate(tab);
+ }
+});
 if(kinService?.watchInbox){
+ kinService.onSessionVerified=()=>{
+  if(!inboxAwaitingSession)return
+  inboxAwaitingSession=false
+  void inboxChanged('ready')
+ }
  const clearLive=()=>{
   clearTimeout(rosterTimer)
-  for(const p of people){p.online=false;p.within2km=false}
-  if(!document.hidden&&!liveThread&&['nearby','messages'].includes(page))render()
+  inboxAwaitingSession=false
+  if(!navigator.onLine&&(liveThread||page==='messages'))kinService.recheckOnReconnect?.()
+  if(liveThread)suspendChat()
+  if(sheet.querySelector('.delete-msg-preview,[data-chat-content],[data-action=answer-contact]')){
+   if(sheet.open)closeSheet()
+   sheet.replaceChildren()
+   contactDecision=null
+  }
+  if((page==='nearby'||page==='messages')&&!liveThread){
+   // An already-issued response may arrive after the browser goes offline.
+   // Invalidate its load generation before clearing live proximity indicators.
+   kinService.cancelLoad()
+   if(page==='messages'){
+    listDirty=false;badgeSeq++
+    people.length=0;kinService.cards=[];kinService.next=null
+    state.matched=[];state.receivedContacts=[];state.contactCursor=null
+    state.hasHiddenConversations=false
+   }
+   nearbyReadAt=0
+  }
+  for(const p of people){p.online=false;p.within2km=false;delete p.latest}
+  if(!liveThread&&(page==='messages'||page==='nearby'&&!document.hidden))render()
  }
  window.addEventListener('offline',clearLive)
+ window.addEventListener('pagehide',clearLive)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearLive()})
  setInterval(()=>{
-  if(navigator.onLine&&!sheet.open&&kinService.cards?.length<=(page==='messages'?25:20))refreshRoster()
+  // Active lists already renew through the stream. Only use the fallback
+  // for empty or interrupted lists, including the full Plus window.
+  if(kinService.rosterRenewalPending?.()||sheet.open||kinService.loading)return
+  const limit=page==='messages'?25:kinService.billing?60:20
+  if(kinService.cards?.length<=limit)refreshRoster()
  },75000)
 }
 let specialChecking=false;
@@ -20677,6 +21709,11 @@ if(kinService?.recoverSpecial){
  checkSpecialReceipts();
  window.addEventListener('online',checkSpecialReceipts);
  document.addEventListener('visibilitychange',checkSpecialReceipts);
+ if(kinService?.billing){
+  kinService.refreshPerks=refreshPerks;
+  schedulePlusExpiry();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshPerks()});
+ }
 }
 sheet.addEventListener('close',()=>{if(liveThread)checkVisibleRead(liveThread)});
 applyLanguage(document.body);
