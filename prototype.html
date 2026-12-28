@@ -885,6 +885,19 @@ body.reduce-motion .discover-modes::before { transition: none; }
 .nearby-chat .icon { width: 18px; height: 18px; }
 .nearby-person:focus-visible { outline: 3px solid var(--lilac); outline-offset: -3px; }
 .nearby-chat:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
+.nearby-chat.is-pending { background: rgba(74, 54, 108, 0.92); color: #fff; }
+.nearby-chat.is-accepted { background: rgba(21, 128, 61, 0.92); color: #fff; }
+.nearby-invite-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 650; line-height: 1.2;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.nearby-invite-pill.is-sent { background: rgba(74, 54, 108, 0.86); color: #f6f0ff; }
+.nearby-invite-pill.is-incoming { background: rgba(180, 83, 9, 0.88); color: #fff7ed; }
+.nearby-invite-pill.is-accepted { background: rgba(21, 128, 61, 0.88); color: #ecfdf5; }
+.nearby-invite-pill.is-declined { background: rgba(153, 27, 27, 0.84); color: #fef2f2; }
+.nearby-invite-pill.is-expired { background: rgba(55, 65, 81, 0.84); color: #f3f4f6; }
 .nearby-empty { padding: 24px 12px; display: grid; justify-items: start; gap: 12px; color: var(--muted); }
 @media (max-width: 340px) {
   .nearby-list { gap: 9px; }
@@ -5058,6 +5071,9 @@ body.reduce-motion .portrait-cover-photo img { transform: none !important; trans
   font-size: 10.5px;
   font-weight: 700;
 }
+.wallet-pack-badge.is-closed { background: var(--muted); }
+.wallet-dialog .wallet-pack.is-closed { opacity: 0.56; cursor: not-allowed; }
+.wallet-dialog .wallet-pack.is-closed:active { transform: none; }
 .wallet-pack strong {
   color: var(--ink);
   font-size: 20px;
@@ -11485,11 +11501,11 @@ function renderSecondary(page, ctx, panelOnly=false) {
       </main>
     </div>`;
   }
-  const visitors = s.visitorEnabled && Array.isArray(s.visitors) ? s.visitors.filter(v => v.mutual === true && !has(s.blocked,v.personId) && Number(v.visitedAt) <= Date.now() && Number(v.visitedAt) > Date.now() - 7 * 86400000 && people.some(p => String(p.id) === String(v.personId))) : [];
+  const visitors = s.visitorEnabled && Array.isArray(s.visitors) ? s.visitors.filter(v => v.mutual === true && !has(s.blocked,v.personId) && Number(v.visitedAt) <= Date.now() && Number(v.visitedAt) > Date.now() - 7 * 86400000 && (Number(v.personId) < 0 || people.some(p => String(p.id) === String(v.personId)))) : [];
 
   const today = new Date().toLocaleDateString('en-CA');
   const start = new Date(); start.setHours(0,0,0,0); start.setDate(start.getDate()-6);
-  const sample = !Array.isArray(s.visitors);
+  const sample = Boolean(s.visitorEnabled) && !Array.isArray(s.visitors);
   function sampleTime(days,hour){
     const d = new Date(); d.setDate(d.getDate()-days);
     if(days===0){const midnight=new Date(d);midnight.setHours(0,0,0,0);return +midnight+Math.floor((+d-midnight)*hour/24)}
@@ -11517,24 +11533,25 @@ function renderSecondary(page, ctx, panelOnly=false) {
   }
   function visitorPreview() {
     const unlockedVisitors = Array.isArray(s.unlockedVisitors) ? s.unlockedVisitors : [];
+    const exactPerson = pid => pid > 0 ? (people.find(p => String(p.id) === String(pid)) || null) : null;
     const renderLatest = row => {
       const pid = Number(row.id);
-      const target = person(pid);
+      const target = exactPerson(pid);
       const isUnlocked = has(unlockedVisitors, pid) && target;
       if (isUnlocked) {
         return `<button type="button" class="new-like" data-action="profile-detail" data-id="${target.id}" aria-label="查看访客 ${e(target.name)} 的资料"><span class="new-like-ring"><span class="new-like-mask">${avatar(target)}</span></span><span>${e(target.name)}</span><small class="visitor-unlocked-time">${row.time}${row.count>=2?` · ${row.count}次`:''}</small></button>`;
       }
-      const blurred = target ? `<span class="new-like-mask" aria-hidden="true"><img class="visitor-blurred-avatar" src="${target.photo}" alt=""></span>` : `<span class="new-like-placeholder" aria-hidden="true"></span>`;
+      const blurred = target ? `<span class="new-like-mask" aria-hidden="true"><img class="visitor-blurred-avatar" src="${target.photo}" alt="" loading="lazy" decoding="async"></span>` : `<span class="new-like-placeholder" aria-hidden="true"></span>`;
       return `<button type="button" class="new-like is-locked" data-action="unlock-visitor" data-id="${pid}" aria-label="单次查看匿名访客，${row.time}${row.count>=2?`，今日到访 ${row.count} 次`:''}"><span class="new-like-ring">${blurred}<span class="new-like-lock-overlay" aria-hidden="true">${I('lock')}</span></span><span>${row.time}</span>${row.count>=2?`<small class="repeat-count">今日到访 ${row.count} 次</small>`:''}</button>`;
     };
     const renderHistory = row => {
       const pid = Number(row.id);
-      const target = person(pid);
+      const target = exactPerson(pid);
       const isUnlocked = has(unlockedVisitors, pid) && target;
       if (isUnlocked) {
-        return `<button type="button" class="incoming-card" data-action="profile-detail" data-id="${target.id}" aria-label="查看访客 ${e(target.name)} 的资料"><span class="incoming-photo"><img src="${target.photo}" alt=""></span><span class="incoming-info"><h3>${e(target.name)}<span>${target.age}</span></h3><p>${row.date}来访 · 共 ${row.times.length} 次</p></span></button>`;
+        return `<button type="button" class="incoming-card" data-action="profile-detail" data-id="${target.id}" aria-label="查看访客 ${e(target.name)} 的资料"><span class="incoming-photo"><img src="${target.photo}" alt="" loading="lazy" decoding="async"></span><span class="incoming-info"><h3>${e(target.name)}<span>${target.age}</span></h3><p>${row.date}来访 · 共 ${row.times.length} 次</p></span></button>`;
       }
-      const blurred = target ? `<img class="visitor-blurred-photo" src="${target.photo}" alt="" aria-hidden="true">` : `<span class="incoming-placeholder"></span>`;
+      const blurred = target ? `<img class="visitor-blurred-photo" src="${target.photo}" alt="" loading="lazy" decoding="async" aria-hidden="true">` : `<span class="incoming-placeholder"></span>`;
       return `<button type="button" class="incoming-card is-locked" data-action="unlock-visitor" data-id="${pid}" aria-label="单次查看匿名访客，${row.date}来访，共 ${row.times.length} 次"><span class="incoming-photo" aria-hidden="true">${blurred}</span><span class="incoming-info"><span class="lock-disc">${I('lock')}</span><h3>匿名访客</h3><p>${row.date}来访 · 共 ${row.times.length} 次</p></span></button>`;
     };
     const heartGifts = (Array.isArray(s.receivedHeartGifts) ? s.receivedHeartGifts : []).map(g => ({ ...g, p: person(g.id) })).filter(g => g.p && !has(s.blocked, g.p.id));
@@ -15256,6 +15273,8 @@ function render(){
  if(notice){applyLanguage(app);return}
  if(audioControl&&!audioControl.isConnected)stopAudio();
  if(page==='curated')bindFeaturedDrag(app.querySelector('.featured-track'));
+ if(page==='nearby')bindNearbyLazyImages(main.querySelector('.nearby-grid'));
+ else {nearbyImgObserver?.disconnect();nearbyImgObserver=null}
  if(page==='discover'){
   bindHorizontalDrag(main.querySelector('.quick-fields'),quickFilterScroll);
   bindPortrait();
@@ -15455,6 +15474,12 @@ function bindFeaturedDrag(track){
   });
   const tile=currentTile(track);featuredFocusId=Number(tile.dataset.person);
   const activeIdx=Array.prototype.indexOf.call(track.children,tile);
+  tiles.forEach((card,i)=>{
+   if(Math.abs(i-activeIdx)<=1){
+    const img=card.querySelector('img');
+    if(img&&img.loading==='lazy')img.loading='eager';
+   }
+  });
   if(refresh)refresh.hidden=tile!==track.lastElementChild;
   dots.forEach((dot,i)=>dot.setAttribute('aria-current',i===activeIdx?'true':'false'));
   if(position){
@@ -15561,7 +15586,7 @@ function featuredDeck(){
  const cards=available.map((p,index)=>{
   const tile=`<article class="featured-tile" data-person="${p.id}" aria-label="第 ${index+1} 位，共 ${available.length} 位">
    <button class="featured-portrait" data-action="curated-detail" data-id="${p.id}" aria-label="查看 ${escape(p.name)} 的完整资料">
-    <img src="${p.photo}" alt="" draggable="false">
+    <img src="${p.photo}" alt="" loading="${index===0?'eager':'lazy'}" decoding="async" draggable="false">
    </button>
 
    <div class="preference-card"><button class="prompt-detail" data-action="curated-detail" data-id="${p.id}">
@@ -15648,20 +15673,27 @@ function liveBillingAccount(){
 let plusTimer,perkSeq=0;
 function schedulePlusExpiry(){
  clearTimeout(plusTimer);
- if(!kinService?.billing||!state.plusExpiresAt)return;
+ if(!state.plusExpiresAt)return;
  const deadline=Date.parse(state.plusExpiresAt);
  if(!Number.isFinite(deadline))return;
  plusTimer=setTimeout(()=>{
   if(Date.now()<deadline){schedulePlusExpiry();return}
   expirePlus();
-  void refreshPerks();
+  if(kinService?.billing)void refreshPerks();
  },Math.min(2147483647,Math.max(0,deadline-Date.now()+20)));
 }
 function expirePlus(){
- state.membership=false;state.plusExpiresAt=null;kinService.plus=false;
+ state.membership=false;state.plusExpiresAt=null;state.previewingCity=false;
+ if(kinService){
+  kinService.plus=false;
+  kinService.clearPreview?.();
+  kinService.nearby?.clear();
+  kinService.blurredCount=0;
+ }
  if(page==='nearby'||page==='likes'){
   if(sheet.open)closeSheet();
-  state.unlocked=[];people.length=0;
+  state.unlocked=[];
+  if(kinService)people.length=0;
   syncSocial();render();
  }else if(page==='profile'&&!sheet.open)render();
 }
@@ -15952,16 +15984,44 @@ async function answerContact(kind){
  closeSheet();syncSocial();render();
  toast(result.contact.state==='declined'?'已拒绝建联邀请':'邀请已失效或已处理');
 }
+function nearbyInviteState(pid){
+ const inv=state.nearbyInvites?.[pid];
+ if(!inv)return null;
+ if(inv.status==='pending'&&inv.expiresAt&&Date.parse(inv.expiresAt)<=Date.now()){
+  return {...inv,status:'expired'};
+ }
+ return inv;
+}
+function nearbyInviteBadge(inv){
+ if(!inv)return '';
+ if(inv.status==='pending')return inv.direction==='incoming'?'<span class="nearby-invite-pill is-incoming">待你回应</span>':'<span class="nearby-invite-pill is-sent">已发送</span>';
+ if(inv.status==='accepted')return '<span class="nearby-invite-pill is-accepted">已接受</span>';
+ if(inv.status==='declined')return '<span class="nearby-invite-pill is-declined">已拒绝</span>';
+ if(inv.status==='expired')return '<span class="nearby-invite-pill is-expired">已过期</span>';
+ return '';
+}
+function inviteStatusNotice(stateCode){
+ if(stateCode==='accepted')return '对方已接受建联邀请，已开通聊天';
+ if(stateCode==='declined')return '对方已拒绝建联邀请，预留 20 积分已释放';
+ if(stateCode==='expired')return '附近建联邀请已过期，预留 20 积分已释放';
+ if(stateCode==='withdrawn')return '已撤回邀请，预留 20 积分已释放';
+ return '建联状态已更新';
+}
 async function refreshLiveInvite(p,inv){
  const acc=liveBillingAccount()
  if(!acc||!inv.id)return
- const res=await commitAction('contact-'+p.id,()=>acc.actNearbyInvite('status',inv.id))
- if(!res||acc!==kinService||state.nearbyInvites?.[p.id]!==inv||inv.status!=='pending'||inv.withdrawing)return
- applyLiveBilling(res);inv.status=res.contact.state;inv.expiresAt=res.contact.expiresAt
+ const res=await commitAction('contact-'+p.id,()=>acc.actNearbyInvite('status',inv.id,undefined,p.id))
+ if(!res||acc!==kinService||state.nearbyInvites?.[p.id]!==inv||inv.withdrawing)return
+ applyLiveBilling(res);inv.status=res.contact.state;inv.expiresAt=res.contact.expiresAt;
+ if(res.contact.conversationId)inv.conversationId=res.contact.conversationId;
  if(page==='nearby'){
   if(inv.status!=='pending'&&sheet.open&&sheet.querySelector('[data-action=cancel-nearby-invite]')?.dataset.id===String(p.id))closeSheet()
   render()
-  if(inv.status!=='pending')toast(inv.status==='accepted'?'对方已接受邀请，请在消息中查看':'建联状态已更新')
+  if(inv.status==='accepted'&&res.contact.conversationId){
+   toast(inviteStatusNotice('accepted'));
+   return enterContactChat(p,res.contact);
+  }
+  if(inv.status!=='pending')toast(inviteStatusNotice(inv.status))
  }
 }
 function releaseNearbyInvite(pid,title='释放附近建联预留',status='released'){
@@ -16321,19 +16381,19 @@ function nearby(){
    <p class="nearby-example-note">${kinService?.member?'主动定位仅短时使用约百米分区，双方可见时显示范围和在线状态':gpsReady?'已按当前实时位置由近及远排序':'按距离由近及远排序'}</p>
    <button type="button" class="nearby-locate-inline" data-action="request-geolocation" ${nearbyLocating?'disabled':''}>${icon('location')}<span>${nearbyLocating?'定位中…':gpsReady?'刷新定位':'获取位置'}</span></button>
   </div>
-  ${rows.length?`<ul class="nearby-list nearby-grid">${rows.map(({p,meters,minutes})=>{const lang=langConfig().language,dist=meters===null?(p.within2km?'2 公里内':kinService.area?'附近区域':'同城'):formatDistance(meters,lang);return `<li class="nearby-card">
+  ${rows.length?`<ul class="nearby-list nearby-grid">${rows.map(({p,meters,minutes},idx)=>{const lang=langConfig().language,dist=meters===null?(p.within2km?'2 公里内':kinService.area?'附近区域':'同城'):formatDistance(meters,lang),inv=nearbyInviteState(p.id),imgAttr=idx<6?`src="${p.photo}"`:`data-lazy-src="${p.photo}"`;return `<li class="nearby-card">
    <button type="button" class="nearby-person" data-action="profile-detail" data-id="${p.id}" aria-haspopup="dialog" aria-label="查看 ${escape(p.name)} 的资料，${escape(dist)}，${nearbyActivityLabel(minutes)}">
-    <img src="${p.photo}" alt="" loading="lazy">
+    <img ${imgAttr} alt="" loading="${idx<6?'eager':'lazy'}" decoding="async">
     <span class="nearby-card-top">
      <span class="nearby-distance">${escape(dist)}</span>
-     ${minutes===0?'<span class="nearby-online-pill">在线</span>':''}
+     ${nearbyInviteBadge(inv)||(minutes===0?'<span class="nearby-online-pill">在线</span>':'')}
     </span>
     <span class="nearby-info">
      <span class="nearby-name"><b data-no-i18n>${escape(p.name)}</b> <small>${p.age}</small></span>
      <span class="nearby-meta">${positions.includes(p.position)?`<span class="nearby-position">${escape(positionLabel(p.position,lang))}</span>`:''}<span class="nearby-intent">${escape(p.intent||nearbyActivityLabel(minutes))}</span></span>
     </span>
    </button>
-   <button type="button" class="nearby-chat" data-action="nearby-chat" data-id="${p.id}" aria-label="和 ${escape(p.name)} 聊天">${icon('chat')}</button>
+   <button type="button" class="nearby-chat${inv?.status==='pending'?' is-pending':inv?.status==='accepted'?' is-accepted':''}" data-action="nearby-chat" data-id="${p.id}" aria-label="和 ${escape(p.name)} 聊天">${icon('chat')}</button>
   </li>`;}).join('')}${masked}</ul>`:'<div class="nearby-empty"><p>当前筛选下暂无附近的人。</p><button type="button" class="btn primary" data-action="nearby-filter" data-id="all">查看全部</button></div>'}`:'<div class="nearby-empty"><p>暂无可展示的资料。</p><button class="btn primary" data-page="profile">去我的</button></div>'}
  </section>`;
 }
@@ -16783,6 +16843,65 @@ function syncSocial(more=false,special,refreshLikes=false){
  });
  if(route==='likes')likeLoad=applied;
 }
+let nearbyImgObserver=null;
+function bindNearbyLazyImages(root){
+ nearbyImgObserver?.disconnect();
+ nearbyImgObserver=null;
+ if(!root)return;
+ const deferred=Array.from(root.querySelectorAll('img[data-lazy-src]'));
+ if(!deferred.length)return;
+ const reveal=img=>{
+  const src=img.dataset.lazySrc;
+  if(!src)return;
+  delete img.dataset.lazySrc;
+  img.src=src;
+ };
+ if(typeof IntersectionObserver==='undefined'){
+  deferred.forEach(reveal);
+  return;
+ }
+ nearbyImgObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   nearbyImgObserver?.unobserve(entry.target);
+   reveal(entry.target);
+  }
+ },{rootMargin:'220px 0px'});
+ for(const img of deferred)nearbyImgObserver.observe(img);
+}
+function releasePageMedia({clearCaches=false}={}){
+ nearbyImgObserver?.disconnect();
+ nearbyImgObserver=null;
+ readerMedia?.dispose(clearCaches);
+ stopAudio();
+ app.querySelectorAll('img[src^="blob:"]').forEach(img=>{
+  const url=img.getAttribute('src');
+  img.removeAttribute('src');
+  if(url)try{URL.revokeObjectURL(url)}catch{}
+ });
+ if(clearCaches){
+  disposePanel();
+  translatedBubbles.clear();
+  reverseGeoCache.clear();
+  geoWarmCache=null;
+  lastFlowValues.clear();
+  resetVisitorInbox();
+  state.visitors=[];
+  state.unlockedVisitors=[];
+  state.receivedHeartGifts=[];
+  state.receivedContacts=[];
+  state.nearbyInvites={};
+  if(kinService){
+   kinService.cancelLoad?.();
+   kinService.clearPreview?.();
+   kinService.nearby?.clear();
+   kinService.candidates?.clear();
+   kinService.blurredCount=0;
+   people.length=0;
+  }
+ }
+}
+window.addEventListener('pagehide',()=>releasePageMedia());
 function navigate(next,{visitors=false,special}={}){
  cancelLikeRead();clearTimeout(likeTimer);
  likesDirty=false;likesDisconnected=false;
@@ -16794,7 +16913,7 @@ function navigate(next,{visitors=false,special}={}){
  if(returning&&next!=='messages')queueMicrotask(()=>inboxChanged('return'));
  if(next!=='nearby')cancelNearbyLocation();
  if(kinService?.panel&&next!=='messages'){messagesQuery='';messagesFilter='all'}
- stopAudio();
+ releasePageMedia();
  resetVisitorInbox();
  if(next==='likes')state.likesTab=visitors?'visitors':'likes';
  page=next;
@@ -18786,7 +18905,9 @@ function detail(id,media){
  const distLabel=nearbyRow?.meters===null?(nearbyRow.near?'2 公里内':kinService.area?'附近区域':'同城'):nearbyRow?formatDistance(nearbyRow.meters,langConfig().language):'';
  const activeLabel=nearbyRow?nearbyActivityLabel(nearbyRow.minutes):'';
  const visible=hasPlus()||p.id===3||state.unlocked.includes(p.id);
- const pendingInv=state.nearbyInvites?.[p.id]?.status==='pending'?state.nearbyInvites[p.id]:null;
+ const invState=nearbyInviteState(p.id);
+ const pendingInv=invState?.status==='pending'?invState:null;
+ const nearbyChatLabel=pendingInv?(pendingInv.direction==='incoming'?'待你回应':'已发送 · 待回应'):invState?.status==='accepted'?'已接受 · 去聊天':invState?.status==='declined'?'上次已拒绝':invState?.status==='expired'?'上次已过期':'发消息';
  const alreadyLiked=state.history.some(h=>h.id===p.id&&(h.type==='like'||h.type==='super'));
  const isMatched=state.matched.includes(p.id);
  const isIncoming=incoming().includes(p.id);
@@ -18808,7 +18929,7 @@ function detail(id,media){
    :alreadyLiked
     ?`<button type="button" class="btn detail-like-btn is-liked" disabled>${icon('heart')}<span>已喜欢</span></button>`
     :`<button type="button" class="btn detail-like-btn" data-action="nearby-like" data-id="${p.id}">${icon('heart')}<span>喜欢</span></button>`;
-  footerBar=`<div class="detail-cta-pair">${likeBtn}<button type="button" class="btn primary" data-action="nearby-chat" data-id="${p.id}">${icon('chat')}<span>${pendingInv?'建联待回应':'发消息'}</span></button></div>`;
+  footerBar=`<div class="detail-cta-pair">${likeBtn}<button type="button" class="btn primary" data-action="nearby-chat" data-id="${p.id}">${icon('chat')}<span>${nearbyChatLabel}</span></button></div>`;
  }else if(isIncoming){
   footerBar=`<button type="button" class="btn primary detail-cta-full" data-action="${visible?'like-back':'unlock-like'}" data-id="${p.id}">${icon('heart')}<span>${visible?'我也喜欢':ensureTrialPerks().likeUnlock>0?'新人体验免费查看':'查看喜欢 · 20 积分'}</span></button>`;
  }else{
@@ -18972,6 +19093,17 @@ async function confirmRelation(key){
  state.matched=state.matched.filter(id=>id!==p.id);
  releaseNearbyInvite(p.id,`关系变更释放附近预留（${p.name}）`);
  delete state.chatSuggestionGroups[p.id];
+ if(action==='block'){
+  state.visitors=(state.visitors||[]).filter(v=>Number(v.personId)!==p.id);
+  state.unlockedVisitors=(state.unlockedVisitors||[]).filter(vid=>Number(vid)!==p.id);
+  state.receivedHeartGifts=(state.receivedHeartGifts||[]).filter(g=>Number(g.id)!==p.id);
+  state.receivedContacts=(state.receivedContacts||[]).filter(r=>Number(r.profile?.id)!==p.id);
+  if(state.nearbyInvites)delete state.nearbyInvites[p.id];
+  if(readerMedia&&currentPerson()?.id===p.id)readerMedia.dispose(true);
+  if(kinService?.member){
+   for(let i=people.length-1;i>=0;i--)if(people[i].id===p.id)people.splice(i,1);
+  }
+ }
  save();closeSheet();
  if(fromChat)navigate('messages');
  else render();
@@ -19287,26 +19419,44 @@ function bindMemberReader(reader,p){
    }
    // Leave the original upload order intact. Load photos only near the viewport.
    if(media.album.length){
-    let index=0;
-    photos=new IntersectionObserver(async entries=>{
-     if(!active()||!entries.some(entry=>entry.isIntersecting))return;
-     photos.disconnect();
-     while(index<media.album.length&&active()){
-      const item=media.album[index++];
-      try{
-       const blob=await kinService.publicMedia(p.id,p.mainPhotoId,'album',item.id);
-       if(!active())return;
-       const photo=URL.createObjectURL(blob);
-       urls.add(photo);
-       context.moments.push({photo,title:'生活照',text:''});
-       story.insertAdjacentHTML('beforeend',lifeEntry(p,context.moments.at(-1),context.moments.length-1));
-       applyLanguage(story.lastElementChild);
-       if(index<media.album.length)photos.observe(story.lastElementChild);
-       return;
-      }catch{if(active())toast('生活照暂时无法读取')}
-     }
+    let index=0,albumBusy=false;
+    const loadNext=async()=>{
+     if(albumBusy||!active()||index>=media.album.length)return;
+     albumBusy=true;
+     photos?.disconnect();
+     try{
+      while(index<media.album.length&&active()){
+       const item=media.album[index++];
+       try{
+        const blob=await kinService.publicMedia(p.id,p.mainPhotoId,'album',item.id);
+        if(!active())return;
+        const photo=URL.createObjectURL(blob);
+        urls.add(photo);
+        context.moments.push({photo,title:'生活照',text:''});
+        story.insertAdjacentHTML('beforeend',lifeEntry(p,context.moments.at(-1),context.moments.length-1));
+        applyLanguage(story.lastElementChild);
+        if(index<media.album.length){
+         const tail=story.lastElementChild;
+         photos.observe(tail);
+         if(tail.getBoundingClientRect().top<reader.getBoundingClientRect().bottom+120)continue;
+        }
+        return;
+       }catch{if(active())toast('生活照暂时无法读取')}
+      }
+     }finally{albumBusy=false}
+    };
+    photos=new IntersectionObserver(entries=>{
+     if(active()&&entries.some(entry=>entry.isIntersecting))void loadNext();
     },{root:reader,rootMargin:'0px 0px 120px 0px'});
     photos.observe(story.querySelector('.profile-block'));
+    const catchUp=()=>{
+     if(!active()||albumBusy||index>=media.album.length)return;
+     const tail=story.lastElementChild;
+     if(tail&&tail.getBoundingClientRect().top<reader.getBoundingClientRect().bottom+120)void loadNext();
+    };
+    reader.addEventListener('scroll',catchUp,{passive:true});
+    const prevDispose=dispose;
+    context.dispose=clear=>{reader.removeEventListener('scroll',catchUp);prevDispose(clear)};
    }
   }catch{if(active()){loading=false;toast('资料暂时无法读取，请稍后重试')}}
  }
@@ -19515,10 +19665,14 @@ function canRecallMessage(msg){
 }
 function chatPreview(id){
  const latest=kinService?.watchInbox&&person(id)?.latest;
- if(kinService?.panel&&latest&&latest.text==='')return {text:translateText('消息已不可用',langConfig().language),time:chatTime(latest.sentAt),unread:chatUnread(id),hasHistory:true,isRecalled:true,activity:Date.parse(latest.sentAt)};
- if(latest)return {text:latest.text,time:chatTime(latest.sentAt),unread:chatUnread(id),hasHistory:true,activity:Date.parse(latest.sentAt)};
  const lang=langConfig().language;
  const thread=chatThread(id), last=thread.at(-1), example=chatExample(id);
+ const localTs=Date.parse(last?.sentAt)||0;
+ const latestTs=Date.parse(latest?.sentAt)||0;
+ if(latest&&latestTs>=localTs){
+  if(kinService?.panel&&latest.text==='')return {text:translateText('消息已不可用',lang),time:chatTime(latest.sentAt),unread:chatUnread(id),hasHistory:true,isRecalled:true,activity:latestTs};
+  return {text:latest.text,time:chatTime(latest.sentAt),unread:chatUnread(id),hasHistory:true,activity:latestTs};
+ }
  const exampleTime=example?.date.match(/(\d{1,2}):(\d\d)$/);
  const stamp=new Date(chatExamplesStartedAt);
  if(example?.date.startsWith('昨天'))stamp.setDate(stamp.getDate()-1);
@@ -19534,7 +19688,7 @@ function chatPreview(id){
   isRecalled,
   time,
   unread:chatUnread(id),
-  activity:Date.parse(last?.sentAt)||exampleActivity||state.matchedAt[id]||0
+  activity:localTs||exampleActivity||state.matchedAt[id]||0
  };
 }
 function chatQuoteRefMarkup(p,quote,threadById){
@@ -19977,15 +20131,20 @@ function rewardModel(){
  const b=kinService?.member?{claims:Object.fromEntries((remote?.claims??[]).map(k=>[k,remote.claimPoints?.[k]??taskPoints.get(k.split(':')[0])])),seen:{},sent:{},replied:{}}:state.rewardBook;
  if(!kinService?.member&&state.signedIn&&state.day===day&&b.claims['check:'+day]==null)b.claims['check:'+day]=0;
  const checks=remote?.checks??Object.keys(b.claims).filter(k=>k.startsWith('check:')&&k.slice(6)>=week&&k.slice(6)<=day).length;
+ const invitedCount=Math.min(2,remote?.invited??0);
+ const checkPts=kinService?.member?(taskPoints?.get('check')??5):5;
+ const weekPts=kinService?.member?(taskPoints?.get('week')??30):30;
+ const profilePts=kinService?.member?(taskPoints?.get('profile')??50):50;
+ const invitePts=kinService?.member?(taskPoints?.get('invite')??100):100;
  const comp=remote?{pct:remote.pct}:profileCompletion();
  const check='check:'+day;
  const checkedToday=b.claims[check]!=null;
  const weekClaimed=Boolean(b.claims['week:'+week]);
  const rows=[
-  [check,'每日签到打卡',5,b.claims[check]===0?'今日仅打卡，明起可领 5 积分':checkedToday?'今日已打卡，计入本周回访进度':'每日领取一次，每周签满 4 天另奖 30 积分',!checkedToday,null,{tab:'recurring',group:'daily',tag:'每日',icon:'calendar',current:checkedToday?1:0,max:1}],
-  ['week:'+week,'每周回访',30,'本周已签到 '+Math.min(4,checks)+'/4 天（每周额外奖励一次）',checks>=4&&!weekClaimed,null,{tab:'recurring',group:'weekly',tag:'每周',icon:'sparkles',steps:4,current:Math.min(4,checks),ratio:`${Math.min(4,checks)}/4 天`}],
-  ['profile-complete','完善个人资料',50,comp.pct>=80?'资料完整度已达 '+comp.pct+'%，可领取奖励':'完整度达 80% 即可一次性领取',comp.pct>=80,'edit-profile',{tab:'once',group:'once',tag:'单次',icon:'profile',current:Math.min(80,comp.pct),max:80,ratio:`${comp.pct}%`}],
-  ['invite','邀请好友',100,'好友验证、通过审核并活跃 2 天，你得 100 分、好友得 50 分（每月最多 2 位）',false,null,{tab:'recurring',group:'monthly',tag:'每月',icon:'gift',current:0,max:2,ratio:'0/2 位'}]
+  [check,'每日签到打卡',checkPts,b.claims[check]===0?`今日仅打卡，明起可领 ${checkPts} 积分`:checkedToday?'今日已打卡，计入本周回访进度':`每日领取一次，每周签满 4 天另奖 ${weekPts} 积分`,!checkedToday,null,{tab:'recurring',group:'daily',tag:'每日',icon:'calendar',current:checkedToday?1:0,max:1}],
+  ['week:'+week,'每周回访',weekPts,'本周已签到 '+Math.min(4,checks)+'/4 天（每周额外奖励一次）',checks>=4&&!weekClaimed,null,{tab:'recurring',group:'weekly',tag:'每周',icon:'sparkles',steps:4,current:Math.min(4,checks),ratio:`${Math.min(4,checks)}/4 天`}],
+  ['profile-complete','完善个人资料',profilePts,comp.pct>=80?'资料完整度已达 '+comp.pct+'%，可领取奖励':'完整度达 80% 即可一次性领取',comp.pct>=80,'edit-profile',{tab:'once',group:'once',tag:'单次',icon:'profile',current:Math.min(80,comp.pct),max:80,ratio:`${comp.pct}%`}],
+  ['invite','邀请好友',invitePts,`好友验证、通过审核并活跃 2 天，你得 ${invitePts} 分、好友得 50 分（每月最多 2 位）`,false,null,{tab:'recurring',group:'monthly',tag:'每月',icon:'gift',current:invitedCount,max:2,ratio:`${invitedCount}/2 位`}]
  ];
  if(kinService?.member){
   for(const row of rows){
@@ -20251,11 +20410,24 @@ async function openWalletLedger(filter=walletLedgerFilter,more=false){
  openSheet('积分与订单明细',body,'wallet-dialog wallet-ledger-sheet',{leading:`<button data-action="wallet-back" aria-label="返回充值积分">${icon('arrow')}</button>`,trailing:''});
  if(scrollTop)sheet.querySelector('.sheet-body').scrollTop=scrollTop;
 }
-function openWallet(){
+function walletPackProduct(n,p){
+ const summary=kinService?.billing?kinService.cachedBilling?.():null;
+ if(!summary?.products?.length)return null;
+ return summary.products.find(item=>item.kind==='points'&&item.points===n&&(item.amountMinor/100).toFixed(2)===p)||null;
+}
+function openWallet(refresh=true){
  if(kinService?.panel&&!kinService.billing)return memberPanel('orders',{phone:true})
  const reserved=Number(state.reservedBalance||0);
- const selectedPack=pointsPacks.find(([n])=>String(n)===String(walletSelection))||pointsPacks[0];
- const ctaText=`立即支付 $${selectedPack[1]} · 充值 ${selectedPack[0]} 积分`;
+ const liveSummary=kinService?.billing?kinService.cachedBilling?.():null;
+ const packMeta=pointsPacks.map(([n,p],idx)=>{
+  const prod=walletPackProduct(n,p);
+  const closed=Boolean(liveSummary&&(prod?prod.unavailable==='channel_closed'||(prod.unavailable&&!(kinService.billing.web&&prod.unavailable==='pending')):!liveSummary.products?.some(item=>item.kind==='points'&&!item.unavailable)));
+  return {n,p,idx,prod,closed};
+ });
+ const anyOpen=packMeta.some(m=>!m.closed);
+ let selected=packMeta.find(m=>String(m.n)===String(walletSelection)&&!m.closed)||packMeta.find(m=>!m.closed)||packMeta[0];
+ if(selected&&String(selected.n)!==String(walletSelection))walletSelection=String(selected.n);
+ const ctaText=anyOpen?`立即支付 $${selected.p} · 充值 ${selected.n} 积分`:'当前支付渠道暂未开通';
  const body=`<div class="wallet-summary-strip">
   <div><small>当前可用积分</small><strong data-number-flow="balance" data-flow-value="${state.balance.toLocaleString()}">${state.balance.toLocaleString()}</strong></div>
   <div class="wallet-summary-right">
@@ -20263,17 +20435,25 @@ function openWallet(){
   </div>
  </div>
  <div class="purchase-options" role="radiogroup" aria-label="选择积分档位">
-  ${pointsPacks.map(([n,p],idx)=>{
-   const sel=String(n)===String(selectedPack[0]);
-   return `<button type="button" role="radio" aria-checked="${sel}" class="wallet-pack${sel?' is-selected':''}" data-action="select-wallet-item" data-id="${n}">${idx===0?'<em class="wallet-pack-badge">推荐</em>':''}<strong>${n} <span>积分</span></strong><span class="wallet-pack-price">$${p}</span></button>`;
+  ${packMeta.map(({n,p,idx,closed})=>{
+   const sel=!closed&&String(n)===String(selected.n);
+   return `<button type="button" role="radio" aria-checked="${sel}" class="wallet-pack${sel?' is-selected':''}${closed?' is-closed':''}" data-action="select-wallet-item" data-id="${n}" ${closed?'disabled':''}>${closed?'<em class="wallet-pack-badge is-closed">未开通</em>':idx===0?'<em class="wallet-pack-badge">推荐</em>':''}<strong>${n} <span>积分</span></strong><span class="wallet-pack-price">$${p}</span></button>`;
   }).join('')}
  </div>
- <button type="button" class="btn primary wallet-submit-btn" data-action="wallet-proceed">${ctaText}</button>
+ <button type="button" class="btn primary wallet-submit-btn" data-action="wallet-proceed" ${anyOpen?'':'disabled'}>${ctaText}</button>
  <p class="wallet-footnote">一次性购买，无自动续费 · 税费以商店结账为准</p>`;
  openSheet('充值积分',body,'wallet-dialog',{
   leading:`<button data-action="wallet-back" aria-label="返回上一页">${icon('arrow')}</button>`,
   trailing:'<button type="button" class="wallet-ledger-btn" data-action="wallet-ledger">明细</button>'
  });
+ if(refresh&&kinService?.billing){
+  const acc=kinService;
+  acc.billing.summary().then(summary=>{
+   if(acc!==kinService||!sheet.open||!sheet.classList.contains('wallet-dialog')||sheet.classList.contains('wallet-ledger-sheet'))return;
+   applyLiveBilling(summary);
+   openWallet(false);
+  }).catch(()=>{});
+ }
 }
 function openOrderReceipt({orderId,title,price,pointsDelta,plusExpiry,note}){
  const canResume=Boolean(pendingPointAction);
@@ -20467,7 +20647,7 @@ const actions={
    :`<button type="button" class="btn primary detail-cta-full" data-action="send-heart" data-id="${p.id}">${icon('paired')}<span>给他比心</span></button>`;
   openSheet('个人资料',`<article class="person-detail-flow">
    <figure class="detail-hero album-cover">
-    <div class="detail-hero-carousel" role="region" aria-label="${escape(p.name)} 的相册">${album.map(item=>`<div class="detail-hero-slide"><img src="${escape(item.photo)}" alt="${escape(item.title)}" draggable="false"></div>`).join('')}</div>
+    <div class="detail-hero-carousel" role="region" aria-label="${escape(p.name)} 的相册">${album.map((item,i)=>`<div class="detail-hero-slide"><img src="${escape(item.photo)}" alt="${escape(item.title)}" loading="${i===0?'eager':'lazy'}" decoding="async" draggable="false"></div>`).join('')}</div>
     <figcaption class="detail-hero-caption${album.length>1?' has-carousel-bars':''}">
      <div class="detail-hero-name">
       <h2 data-no-i18n>${escape(p.name)}<span>, ${p.age}</span></h2>
@@ -20497,9 +20677,11 @@ const actions={
   });
   const track=sheet.querySelector('.detail-hero-carousel');
   if(track&&album.length>1){
+   const slides=Array.from(track.querySelectorAll('.detail-hero-slide img'));
    const syncDots=()=>{
     const w=track.clientWidth||1;
     const idx=Math.max(0,Math.min(album.length-1,Math.round(track.scrollLeft/w)));
+    slides.forEach((img,i)=>{if(Math.abs(i-idx)<=1&&img.loading==='lazy')img.loading='eager'});
     sheet.querySelectorAll('.detail-carousel-dots button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
    };
    track.addEventListener('scroll',syncDots,{passive:true});
@@ -20752,13 +20934,19 @@ syncRoute();
   render();detail(id);
  },
  'toggle-visitors'(id,control){
-  state.visitorEnabled=!state.visitorEnabled;save();
+  state.visitorEnabled=!state.visitorEnabled;
+  if(!state.visitorEnabled){
+   state.visitors=[];
+   state.unlockedVisitors=[];
+   clearVisitorDetail();
+  }
+  save();
   if(control.closest('.profile-settings-sheet,.settings-page')){
    control.setAttribute('aria-checked',String(state.visitorEnabled));refreshProfileSettings();
   }else{
    render();app.querySelector('.visitor-consents [data-action="toggle-visitors"]')?.focus({preventScroll:true});
   }
-  toast(state.visitorEnabled?'已开启访客：仅双方开启后的访问才记录':'访客已关闭，不再记录新的访问');
+  toast(state.visitorEnabled?'已开启访客：仅双方开启后的访问才记录':'访客已关闭，已清除本地记录且不再记录新的访问');
  },
  async 'unlock-like'(id){
   id=Number(id);
@@ -20946,20 +21134,26 @@ syncRoute();
   if(kinService&&!kinService.billing&&!canChat(p.id)){toast('请先互相喜欢，再开始聊天');return}
   if(canChat(p.id)){chat(p.id);return}
   state.nearbyInvites??={};
-  const inv=state.nearbyInvites[p.id];
+  const rawInv=state.nearbyInvites[p.id];
+  const inv=nearbyInviteState(p.id);
   const incoming=page==='messages'?state.receivedContacts?.find(r=>r.profile.id===p.id):inv?.direction==='incoming'&&inv.status==='pending'?inv:null;
   if(kinService?.billing&&incoming)return showContact(p,incoming);
   if(kinService?.billing&&state.previewingCity&&page==='nearby'){toast('跨城仅供预览，返回所在城市后可发起附近建联');return}
-  if(inv&&inv.status==='pending'){
-   if(Date.now()>=Date.parse(inv.expiresAt)){
-    if(kinService)return refreshLiveInvite(p,inv);
-    releaseNearbyInvite(p.id,'附近建联邀请已过期，自动释放 20 积分');
+  if(inv?.status==='accepted'){
+   if(kinService?.billing&&inv.conversationId)return enterContactChat(p,inv);
+   chat(p.id);return;
+  }
+  if(rawInv&&rawInv.status==='pending'){
+   if(Date.now()>=Date.parse(rawInv.expiresAt)){
+    if(kinService)return refreshLiveInvite(p,rawInv);
+    releaseNearbyInvite(p.id,'附近建联邀请已过期，自动释放 20 积分','expired');
     save();render();
+    toast(inviteStatusNotice('expired'));
    }else{
     openSheet(`等待 ${escape(p.name)} 回应建联邀请`,`<p>已为你预留 <strong>20 积分</strong>（24 小时内有效）。对方接受后正式扣款并开通聊天；拒绝、撤回或超时将原路释放回可用余额。</p>
      <dl class="point-breakdown">
-      <div><dt>当前状态</dt><dd>待回应（预留 20 积分）</dd></div>
-      <div><dt>响应截止</dt><dd>${escape(formatShortDateTime(inv.expiresAt))}</dd></div>
+      <div><dt>当前状态</dt><dd>已发送 · 待回应（预留 20 积分）</dd></div>
+      <div><dt>响应截止</dt><dd>${escape(formatShortDateTime(rawInv.expiresAt))}</dd></div>
       <div><dt>当前可用余额</dt><dd>${state.balance} 积分</dd></div>
      </dl>
      <div class="decision-actions">
@@ -20969,24 +21163,45 @@ syncRoute();
     return;
    }
   }
+  const latestInv=nearbyInviteState(p.id);
+  const priorNote=latestInv?.status==='declined'?'上次邀请已被对方拒绝，预留的 20 积分已释放。重新发送将再次预留 20 积分（24 小时内有效）。'
+   :latestInv?.status==='expired'?'上次邀请已过期，预留的 20 积分已释放。重新发送将再次预留 20 积分（24 小时内有效）。'
+   :'你们尚未互相喜欢。发起建联将预留 20 积分（24 小时内有效），对方接受后正式扣款并开通聊天；拒绝、撤回、超时或期间自然互赞时原路释放。';
   const end=new Date(Date.now()+24*3600000);
-  pointConfirmation(`向 ${escape(p.name)} 发起附近建联`,'你们尚未互相喜欢。发起建联将预留 20 积分（24 小时内有效），对方接受后正式扣款并开通聊天；拒绝、撤回、超时或期间自然互赞时原路释放。',20,'confirm-nearby-invite',p.id,'预留 20 积分并发送',{reserve:true,validity:`24 小时（至 ${formatShortDateTime(end)}）`});
+  pointConfirmation(`向 ${escape(p.name)} 发起附近建联`,priorNote,20,'confirm-nearby-invite',p.id,'预留 20 积分并发送',{reserve:true,validity:`24 小时（至 ${formatShortDateTime(end)}）`});
  },
- 'confirm-nearby-invite'(id){
+ 'confirm-nearby-invite'(id,button){
   const p=person(id);
   if(!sheet.open||!p||relationEnded(p.id))return;
   if(canChat(p.id)){closeSheet();chat(p.id);return}
+  state.nearbyInvites??={};
+  const existing=nearbyInviteState(p.id);
+  if(existing?.status==='pending'){closeSheet();actions['nearby-chat'](p.id);return}
+  if(existing?.status==='accepted'){closeSheet();actions['nearby-chat'](p.id);return}
   const acc=liveBillingAccount();
   if(kinService&&(!acc||!p.contact)){toast('请刷新附近列表后重试');return}
   if(acc&&p.contact){
+   const key='nearby-invite-'+p.id;
+   if(pendingRequests.has(key))return;
+   const trigger=button||sheet.querySelector('[data-action="confirm-nearby-invite"]');
+   if(trigger?.disabled)return;
+   if(trigger)trigger.disabled=true;
+   pendingRequests.add(key);
    (async()=>{
     try{
      const {contact,funds}=await acc.sendNearbyInvite(p.id,p.contact);
      if(acc!==kinService)return;
      applyLiveBilling({funds});
      state.nearbyInvites??={};
-     if(contact.conversationId)return enterContactChat(p,contact);
-     if(contact.state!=='pending'){closeSheet();syncSocial();toast('建联状态已更新');return}
+     if(contact.conversationId){
+      state.nearbyInvites[p.id]={...contact,status:'accepted'};
+      return enterContactChat(p,contact);
+     }
+     if(contact.state!=='pending'){
+      state.nearbyInvites[p.id]={...contact,status:contact.state};
+      save();closeSheet();syncSocial();render();
+      toast(inviteStatusNotice(contact.state));return;
+     }
      state.nearbyInvites[p.id]={...contact,status:'pending'};
      save();render();
      if(contact.direction==='incoming')return showContact(p,contact);
@@ -20994,15 +21209,16 @@ syncRoute();
      actions['nearby-chat'](p.id);
     }catch(err){
      toast(err?.status===402?'可用积分不足':err?.status===409?'退款待核对或状态已变更':'发送建联邀请失败，请稍后重试');
+    }finally{
+     pendingRequests.delete(key);
+     if(trigger?.isConnected)trigger.disabled=false;
     }
    })();
    return;
   }
-  state.nearbyInvites??={};
-  if(state.nearbyInvites[p.id]?.status==='pending'){closeSheet();actions['nearby-chat'](p.id);return}
   if(!deduct(20,`附近建联预留（${p.name}）`,'reserve'))return;
   state.reservedBalance=(state.reservedBalance||0)+20;
-  state.nearbyInvites[p.id]={id:'INV-'+Date.now().toString(36).toUpperCase().slice(-5),status:'pending',reserved:20,createdAt:new Date().toISOString(),expiresAt:new Date(Date.now()+24*3600000).toISOString()};
+  state.nearbyInvites[p.id]={id:'INV-'+Date.now().toString(36).toUpperCase().slice(-5),status:'pending',direction:'outgoing',reserved:20,createdAt:new Date().toISOString(),expiresAt:new Date(Date.now()+24*3600000).toISOString()};
   save();render();
   toast(`已预留 20 积分并向 ${p.name} 发出建联邀请`);
   actions['nearby-chat'](p.id);
@@ -21508,12 +21724,15 @@ syncRoute();
   upsertSavedAccount(currentId,state);
   const target=readSavedAccounts().find(item=>item.id===id);
   if(!target?.snapshot){toast('未找到该账号资料');return}
+  releasePageMedia({clearCaches:true});
   state={...defaults(),...target.snapshot,accountId:target.id};
   sanitizeLocationState(state);
+  schedulePlusExpiry();
   save();closeSheet();render();
   toast(`已切换至 ${state.profile.name}`);
  },
  'login-other-account'(){
+  releasePageMedia({clearCaches:true});
   if(kinService){beginOnboarding();return}
   const currentId=ensureAccountId();
   upsertSavedAccount(currentId,state);
@@ -21530,6 +21749,7 @@ syncRoute();
   </div>`,'account-manage-sheet');
  },
  'confirm-logout'(){
+  releasePageMedia({clearCaches:true});
   if(kinService){beginOnboarding();return}
   const currentId=ensureAccountId();
   upsertSavedAccount(currentId,state);
