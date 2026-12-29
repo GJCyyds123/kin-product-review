@@ -2232,7 +2232,7 @@ body.chat-open { overflow: hidden; background: #f8f6fa; }
 .chat-suggestion-copy { display: block; color: var(--ink); font-size: 13px; line-height: 1.45; }
 .chat-suggestions button > .icon { width: 14px; height: 14px; color: #786a86; flex: none; }
 .chat-compose {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 4px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 4px;
   padding: 4px; border: 1px solid #e7deed; border-radius: 26px; background: #faf7fb;
   transition: border-color .16s ease, box-shadow .16s ease;
 }
@@ -7114,6 +7114,932 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
 :root[data-theme="dark"] .album-prompt-chip { background: #2c243d; border-color: #413659; color: #d9ccf0; }
 :root[data-theme="dark"] .album-drawer-done { background: #7b61a6; color: #fff; }
 
+/* ==================== Grindr-style Private Album ==================== */
+.account-private-album { margin-top: 10px; }
+.account-private-album-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid rgba(93, 66, 134, 0.22);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #251a36 0%, #372550 58%, #473066 100%);
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 8px 22px rgba(42, 27, 68, 0.16);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.account-private-album-btn:active { transform: scale(0.985); }
+.account-private-album-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f3e8ff;
+}
+.account-private-album-icon .icon { width: 20px; height: 20px; }
+.account-private-album-copy { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.account-private-album-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.account-private-album-head b { font-size: 14.5px; font-weight: 700; color: #fff; line-height: 1.25; }
+.account-private-album-head em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 650;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(232, 214, 255, 0.18);
+  color: #eadcff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.account-private-album-copy small {
+  font-size: 12px;
+  color: rgba(242, 234, 255, 0.80);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-private-album-arrow { flex: none; display: grid; place-items: center; color: rgba(255, 255, 255, 0.72); }
+.account-private-album-arrow .icon { width: 17px; height: 17px; }
+
+/* Chat Composer Album Button */
+.chat-album-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--plum);
+  transition: background-color .16s ease, color .16s ease;
+}
+.chat-album-btn:hover,
+.chat-album-btn:active { background: var(--soft); }
+.chat-album-btn.is-shared { background: #ede3fa; color: #4c2d7c; }
+.chat-album-btn .icon { width: 20px; height: 20px; }
+.chat-album-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8c54d0;
+  border: 1.5px solid #faf7fb;
+}
+
+/* Chat Inline Private Album Card (Grindr-style) */
+.chat-message.is-album-msg .chat-message-content { max-width: min(264px, 78vw); }
+.chat-album-card {
+  width: 248px;
+  max-width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(93, 66, 134, 0.22);
+  background: #1f172c;
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(28, 18, 44, 0.16);
+}
+.chat-album-card.is-revoked {
+  padding: 13px 14px;
+  background: var(--soft);
+  border-color: var(--brand-border);
+  color: var(--ink);
+  box-shadow: none;
+}
+.chat-album-revoked-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--plum);
+}
+.chat-album-revoked-head .icon { width: 16px; height: 16px; flex: none; }
+.chat-album-revoked-note { margin: 5px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.chat-album-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  border: 0;
+  background: #130e1c;
+  overflow: hidden;
+  cursor: pointer;
+}
+.chat-album-mosaic {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  gap: 2px;
+  background: #120d1a;
+}
+.chat-album-mosaic.count-1 { grid-template-columns: 1fr; }
+.chat-album-mosaic.count-2 { grid-template-columns: 1fr 1fr; }
+.chat-album-mosaic.count-3 { grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr; }
+.chat-album-mosaic.count-3 img:first-child { grid-row: 1 / span 2; }
+.chat-album-mosaic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chat-album-cover.is-frosted .chat-album-mosaic img {
+  filter: blur(8px) brightness(0.74) saturate(1.1);
+  transform: scale(1.12);
+}
+.chat-album-frost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: radial-gradient(circle at center, rgba(20, 12, 34, 0.25), rgba(14, 9, 24, 0.62));
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 680;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+.chat-album-frost .icon { width: 24px; height: 24px; }
+.chat-album-badge {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(16, 11, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 650;
+}
+.chat-album-badge .icon { width: 12px; height: 12px; }
+.chat-album-meta { padding: 10px 12px 6px; display: grid; gap: 2px; }
+.chat-album-meta strong { font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.3; }
+.chat-album-meta small { font-size: 11.5px; color: rgba(235, 224, 255, 0.72); line-height: 1.35; }
+.chat-album-actions { display: flex; gap: 7px; padding: 6px 12px 11px; }
+.chat-album-card.is-revoked .chat-album-actions { padding: 10px 0 0; }
+.chat-album-btn-open,
+.chat-album-btn-subtle,
+.chat-album-btn-danger {
+  flex: 1;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 680;
+}
+.chat-album-btn-open { background: linear-gradient(135deg, #8a5cd4, #6842a8); color: #fff; }
+.chat-album-btn-open .icon { width: 14px; height: 14px; }
+.chat-album-btn-subtle { background: rgba(255, 255, 255, 0.12); color: #f3ebff; }
+.chat-album-card.is-revoked .chat-album-btn-subtle { background: var(--paper); color: var(--plum); border: 1px solid var(--brand-border); }
+.chat-album-btn-danger { background: rgba(226, 76, 98, 0.22); color: #ffb4be; }
+
+/* Private Album Center Sheet & Share Picker */
+dialog:is(.private-album-sheet, .private-share-sheet) {
+  width: min(460px, 100%);
+  border-radius: 25px 25px 0 0;
+}
+.private-album-flow { display: grid; gap: 14px; padding-bottom: 10px; }
+.pa-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--soft);
+  border: 1px solid var(--brand-border);
+}
+.pa-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+  transition: background-color .16s ease, color .16s ease;
+}
+.pa-tabs button span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(59, 48, 73, 0.08);
+  color: inherit;
+}
+.pa-tabs button[aria-selected="true"] {
+  background: var(--paper);
+  color: var(--plum);
+  box-shadow: 0 2px 8px rgba(42, 28, 64, 0.09);
+}
+.pa-tabs button[aria-selected="true"] span { background: var(--lilac); color: var(--plum); }
+
+.pa-vault-hero {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #211732 0%, #35234e 60%, #4b316e 100%);
+  color: #fff;
+  box-shadow: 0 10px 26px rgba(34, 21, 56, 0.18);
+}
+.pa-vault-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pa-vault-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #f1e6ff;
+  font-size: 11.5px;
+  font-weight: 650;
+}
+.pa-vault-pill .icon { width: 13px; height: 13px; }
+.pa-vault-count {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(16, 10, 26, 0.35);
+  color: #e8dafc;
+}
+.pa-vault-title-row { display: flex; align-items: center; gap: 8px; }
+.pa-vault-title { margin: 0; font-size: 18px; font-weight: 750; color: #fff; line-height: 1.25; }
+.pa-vault-rename {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #f0e4ff;
+}
+.pa-vault-rename .icon { width: 14px; height: 14px; }
+.pa-vault-sub { margin: 0; font-size: 12.5px; color: rgba(240, 232, 255, 0.78); line-height: 1.45; }
+.pa-vault-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.pa-vault-primary,
+.pa-vault-revoke-all {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pa-vault-primary { flex: 1; background: #fff; color: #2b1d42; }
+.pa-vault-primary:disabled { opacity: 0.45; }
+.pa-vault-primary .icon,
+.pa-vault-revoke-all .icon { width: 15px; height: 15px; }
+.pa-vault-revoke-all {
+  background: rgba(226, 76, 98, 0.24);
+  border: 1px solid rgba(255, 160, 174, 0.34);
+  color: #ffc5ce;
+}
+
+.pa-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.pa-photo-tile,
+.pa-upload-tile {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1px solid var(--brand-border);
+  background: var(--soft);
+}
+.pa-photo-open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pa-photo-open img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pa-photo-index {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(20, 14, 32, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.pa-photo-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 14, 32, 0.72);
+  color: #fff;
+}
+.pa-photo-delete .icon { width: 13px; height: 13px; }
+.pa-photo-status {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  text-align: center;
+  padding: 3px 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(245, 166, 35, 0.9);
+  color: #1f1400;
+}
+.pa-photo-status.is-rejected { background: rgba(205, 56, 78, 0.92); color: #fff; }
+.pa-photo-rejected {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pa-upload-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1.5px dashed #b9a4d6;
+  background: #f6f1fc;
+  color: var(--plum);
+  cursor: pointer;
+}
+.pa-upload-plus {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--plum);
+  box-shadow: 0 3px 10px rgba(45, 34, 61, 0.1);
+}
+.pa-upload-plus .icon { width: 16px; height: 16px; }
+.pa-upload-tile b { font-size: 12px; font-weight: 700; color: var(--plum); }
+.pa-upload-tile small { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.pa-status {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  color: var(--plum);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.pa-shield-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--soft);
+  border: 1px solid var(--brand-border);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.48;
+}
+.pa-shield-note .icon { width: 15px; height: 15px; flex: none; margin-top: 2px; color: var(--plum); }
+
+.pa-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pa-list-head b { color: var(--ink); font-weight: 700; }
+.pa-text-danger {
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  color: #c2394e;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.pa-share-list,
+.pa-peer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.pa-share-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: var(--paper);
+  border: 1px solid var(--brand-border);
+}
+.pa-share-row > .avatar,
+.pa-share-avatar-fallback {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
+}
+.pa-share-avatar-fallback {
+  display: grid;
+  place-items: center;
+  background: var(--lilac);
+  color: var(--plum);
+  font-weight: 750;
+  font-size: 16px;
+}
+.pa-share-copy { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.pa-share-copy strong { font-size: 14.5px; font-weight: 700; color: var(--ink); display: flex; align-items: baseline; gap: 5px; }
+.pa-share-copy strong span { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.pa-share-copy small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.pa-share-btns { display: inline-flex; gap: 6px; flex: none; }
+.pa-row-btn {
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--brand-border);
+  background: var(--soft);
+  color: var(--plum);
+  font-size: 12px;
+  font-weight: 680;
+}
+.pa-row-btn.is-danger { background: #fdf1f3; border-color: #f3cdd3; color: #bd3045; }
+.pa-bottom-cta { width: 100%; justify-content: center; gap: 6px; }
+
+.pa-received-grid { display: grid; gap: 11px; }
+.pa-received-card {
+  position: relative;
+  width: 100%;
+  min-height: 152px;
+  padding: 14px;
+  border: 1px solid rgba(130, 96, 178, 0.28);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #1b1329;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.pa-received-bg,
+.pa-received-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(11px) brightness(0.66) saturate(1.1);
+  transform: scale(1.14);
+}
+.pa-received-backdrop { background: linear-gradient(135deg, #2b1d45, #4b2d6f); filter: none; transform: none; }
+.pa-received-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 10, 26, 0.25) 0%, rgba(16, 10, 26, 0.84) 100%);
+}
+.pa-received-pill {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(16, 10, 26, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 11.5px;
+  font-weight: 680;
+  color: #fff;
+}
+.pa-received-pill .icon { width: 13px; height: 13px; }
+.pa-received-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pa-received-footer > .avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  flex: none;
+}
+.pa-received-copy { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.pa-received-copy strong { font-size: 15px; font-weight: 720; color: #fff; }
+.pa-received-copy small { font-size: 12px; color: rgba(240, 232, 255, 0.8); }
+.pa-received-cta {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+.pa-received-cta .icon { width: 17px; height: 17px; }
+
+.pa-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 28px 16px;
+  border-radius: 18px;
+  background: var(--soft);
+  border: 1px solid var(--brand-border);
+}
+.pa-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--lilac);
+  color: var(--plum);
+}
+.pa-empty-icon .icon { width: 22px; height: 22px; }
+.pa-empty h4 { margin: 2px 0 0; font-size: 15px; font-weight: 700; color: var(--ink); }
+.pa-empty p { margin: 0 0 6px; font-size: 13px; color: var(--muted); line-height: 1.48; max-width: 280px; }
+
+.pa-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 36px 12px; color: var(--muted); font-size: 13px; }
+.pa-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--brand-border);
+  border-top-color: var(--plum);
+  animation: pa-spin .75s linear infinite;
+}
+@keyframes pa-spin { to { transform: rotate(360deg); } }
+
+/* Peer Picker & Share Composer */
+.pa-peer-picker,
+.pa-share-composer,
+.pa-rename-form { display: grid; gap: 12px; padding-bottom: 8px; }
+.pa-picker-intro { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+.pa-peer-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--brand-border);
+  background: var(--paper);
+  text-align: left;
+}
+.pa-peer-avatar { position: relative; flex: none; width: 44px; height: 44px; }
+.pa-peer-avatar .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.pa-peer-copy { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.pa-peer-copy strong { font-size: 14.5px; font-weight: 700; color: var(--ink); display: flex; align-items: baseline; gap: 5px; }
+.pa-peer-copy strong span { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.pa-peer-copy small { font-size: 12px; color: var(--muted); }
+.pa-peer-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--plum);
+  font-size: 12px;
+  font-weight: 680;
+}
+.pa-peer-tag.is-shared { background: #ede3fa; color: #532f87; }
+.pa-peer-tag .icon { width: 14px; height: 14px; }
+
+.pa-share-target {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--soft);
+  border: 1px solid var(--brand-border);
+}
+.pa-share-target > .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex: none; }
+.pa-share-target-copy { min-width: 0; flex: 1; display: grid; gap: 2px; }
+.pa-share-target-copy strong { font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.pa-share-target-copy small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.pa-select-all {
+  flex: none;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--brand-border);
+  background: var(--paper);
+  color: var(--plum);
+  font-size: 12px;
+  font-weight: 680;
+}
+.pa-pick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.pa-pick-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: var(--soft);
+  cursor: pointer;
+  opacity: 0.56;
+  transition: opacity .15s ease, border-color .15s ease, transform .15s ease;
+}
+.pa-pick-tile.is-checked { opacity: 1; border-color: #6b45a8; box-shadow: 0 4px 14px rgba(85, 51, 140, 0.22); }
+.pa-pick-tile input { position: absolute; opacity: 0; pointer-events: none; }
+.pa-pick-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pa-pick-check {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: rgba(16, 11, 26, 0.42);
+  color: transparent;
+}
+.pa-pick-tile.is-checked .pa-pick-check { background: #6b45a8; border-color: #fff; color: #fff; }
+.pa-pick-check .icon { width: 13px; height: 13px; }
+.pa-share-footer { display: grid; gap: 8px; margin-top: 2px; }
+.pa-share-submit { width: 100%; justify-content: center; gap: 7px; }
+.pa-share-revoke {
+  width: 100%;
+  justify-content: center;
+  gap: 7px;
+  background: #fdf1f3;
+  border: 1px solid #f2c8cf;
+  color: #be2f45;
+}
+.pa-rename-form label { font-size: 13px; font-weight: 650; color: var(--plum); }
+.pa-rename-form input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--brand-border);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+/* Protected Full-Screen Dark Viewer */
+dialog.private-viewer-dialog {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #07050b;
+  color: #fff;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+dialog.private-viewer-dialog::backdrop { background: rgba(4, 2, 8, 0.96); }
+.pv-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 30%, #171024 0%, #07050b 72%);
+}
+.pv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(12px + env(safe-area-inset-top)) 14px 10px;
+  background: linear-gradient(180deg, rgba(7, 5, 11, 0.88), rgba(7, 5, 11, 0));
+}
+.pv-owner { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.pv-owner > .avatar,
+.pv-owner-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+.pv-owner-badge { display: grid; place-items: center; background: rgba(255, 255, 255, 0.14); color: #fff; }
+.pv-owner-copy { min-width: 0; display: grid; gap: 1px; }
+.pv-owner-copy strong { font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-counter { font-size: 12px; color: rgba(255, 255, 255, 0.68); font-variant-numeric: tabular-nums; }
+.pv-head-right { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.pv-shield-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(154, 112, 224, 0.22);
+  border: 1px solid rgba(203, 174, 252, 0.28);
+  color: #e6d7ff;
+  font-size: 11px;
+  font-weight: 650;
+}
+.pv-shield-pill .icon { width: 13px; height: 13px; }
+.pv-close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+.pv-close .icon { width: 18px; height: 18px; }
+.pv-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 8px 14px;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.pv-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 14px;
+  object-fit: contain;
+  pointer-events: none;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+}
+.pv-loading { display: flex; flex-direction: column; align-items: center; gap: 10px; color: rgba(255, 255, 255, 0.78); font-size: 13px; }
+.pv-loading[hidden],
+.pv-caption[hidden],
+.pa-status[hidden] { display: none; }
+.pv-watermark {
+  position: absolute;
+  inset: -20%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  place-items: center;
+  gap: 36px 24px;
+  transform: rotate(-24deg);
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.10);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pv-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(16, 11, 26, 0.56);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.pv-nav.is-prev { left: 12px; }
+.pv-nav.is-next { right: 12px; }
+.pv-nav:disabled { opacity: 0.25; }
+.pv-nav .icon { width: 18px; height: 18px; }
+.pv-caption {
+  margin: 0;
+  padding: 6px 18px 2px;
+  text-align: center;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.45;
+}
+.pv-strip {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px 4px;
+  overflow-x: auto;
+}
+.pv-thumb {
+  width: 46px;
+  height: 58px;
+  padding: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  opacity: 0.55;
+  flex: none;
+}
+.pv-thumb.is-active { opacity: 1; border-color: #c7a6ff; }
+.pv-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.pv-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.58);
+}
+.pv-foot .icon { width: 13px; height: 13px; flex: none; }
+
+/* Dark Mode Overrides for Private Album */
+:root[data-theme="dark"] .chat-album-btn { color: #d5c4ef; }
+:root[data-theme="dark"] .chat-album-btn:hover,
+:root[data-theme="dark"] .chat-album-btn:active { background: #292238; }
+:root[data-theme="dark"] .chat-album-btn.is-shared { background: #362752; color: #e2d1fc; }
+:root[data-theme="dark"] .chat-album-dot { border-color: #14111c; background: #b88cff; }
+:root[data-theme="dark"] .chat-album-card.is-revoked { background: #211b2d; border-color: #352c47; }
+:root[data-theme="dark"] .pa-tabs { background: #1c1727; border-color: #322944; }
+:root[data-theme="dark"] .pa-tabs button[aria-selected="true"] { background: #2c243d; color: #f0e7ff; }
+:root[data-theme="dark"] .pa-tabs button[aria-selected="true"] span { background: #41335c; color: #e5d8fb; }
+:root[data-theme="dark"] .pa-upload-tile { background: #221c30; border-color: #4b3d66; }
+:root[data-theme="dark"] .pa-upload-plus { background: #312747; color: #e9ddfc; }
+:root[data-theme="dark"] .pa-upload-tile b { color: #efe7fd; }
+:root[data-theme="dark"] .pa-share-row,
+:root[data-theme="dark"] .pa-peer-row { background: #221c2f; border-color: #342b47; }
+:root[data-theme="dark"] .pa-row-btn { background: #2e2640; border-color: #41365a; color: #e4d6fb; }
+:root[data-theme="dark"] .pa-row-btn.is-danger,
+:root[data-theme="dark"] .pa-share-revoke { background: rgba(196, 48, 72, 0.2); border-color: rgba(235, 114, 134, 0.34); color: #ffacb8; }
+:root[data-theme="dark"] .pa-peer-tag.is-shared { background: #3b2c59; color: #e6d8fc; }
+:root[data-theme="dark"] .pa-pick-tile.is-checked { border-color: #a986e6; }
+:root[data-theme="dark"] .pa-pick-tile.is-checked .pa-pick-check { background: #8f6ad1; }
+
 .onboarding {
   --signup-paper: #faf8fd;
   --signup-ink: #271d32;
@@ -9623,9 +10549,9 @@ const DICT = {
   "举报记录与申诉": { en:"Reports and appeals" },
   "处罚与申诉": { en:"Restrictions and appeals" },
   "通知中心": { en:"Notifications" },
-  "私密相册": { en:"Private album" },
-  "私密相册授权": { en:"Manage album access" },
-  "相册授权": { en:"Album access" },
+  "私密相册": { 'zh-TW':'私密相簿', en:"Private album", es:"Álbum privado", ja:"非公開アルバム", ko:"비공개 앨범" },
+  "私密相册授权": { 'zh-TW':'私密相簿授權', en:"Manage album access", es:"Gestionar acceso al álbum", ja:"非公開アルバムの許可管理", ko:"비공개 앨범 권한 관리" },
+  "相册授权": { 'zh-TW':'相簿授權', en:"Album access", es:"Acceso al álbum", ja:"アルバム許可", ko:"앨범 권한" },
   "消息举报": { en:"Report a message" },
   "账号安全": { en:"Account security" },
   "问题反馈": { en:"Send feedback" },
@@ -11113,7 +12039,70 @@ for (const [source, tw, en, es, ja, ko] of [
   ["审核中","審核中","In review","En revisión","審査中","검토 중"],
   ["点击照片底部「+ 配文」可编辑文案，按住照片拖拽可调整顺序。","點擊照片底部「+ 配文」可編輯文案，按住照片拖曳可調整順序。","Tap \"+ Caption\" on a photo to add a story, or drag to reorder.","Toca \"+ Texto\" para añadir una historia o arrastra para reordenar.","写真下部の「+ キャプション」で文を編集、長押しドラッグで並べ替え。","사진 하단 '+ 설명'으로 글을 적고, 길게 눌러 드래그해 순서를 바꾸세요."],
   ["拖动滑块或点 + / − 即可启用并公开","拖動滑塊或點 + / − 即可啟用並公開","Drag or tap + / − to show on profile","Arrastra o toca + / − para mostrarlo","スライダーか + / − で公開設定","슬라이더나 + / − 를 눌러 공개하세요"],
-  ["资料已完善，快去预览发现页效果吧","資料已完善，快去預覽發現頁效果吧","Profile looks great — preview your card anytime","Tu perfil está completo — previsualízalo cuando quieras","プロフィール完成！プレビューを確認しましょう","프로필 완성! 미리보기로 확인해 보세요"]
+  ["资料已完善，快去预览发现页效果吧","資料已完善，快去預覽發現頁效果吧","Profile looks great — preview your card anytime","Tu perfil está completo — previsualízalo cuando quieras","プロフィール完成！プレビューを確認しましょう","프로필 완성! 미리보기로 확인해 보세요"],
+  ["仅授权可见","僅授權可見","Invite only","Solo con permiso","許可限定","허용된 사람만"],
+  ["仅授权对象可见","僅授權對象可見","Shared contacts only","Solo personas autorizadas","許可した相手のみ閲覧可","허용한 상대만 볼 수 있음"],
+  ["管理私密照与授权 · 随时一键撤回","管理私密照與授權 · 隨時一鍵撤回","Manage private photos & access · Revoke anytime","Gestiona fotos privadas y permisos · Revoca al instante","非公開写真と許可を管理・いつでも取消","비공개 사진과 권한 관리 · 언제든 철회"],
+  ["管理私密照、已共享名单与收到的相册","管理私密照、已共享名單與收到的相簿","Manage private photos, shared list & received albums","Gestiona fotos privadas, compartidos y recibidos","非公開写真・共有先・届いたアルバムを管理","비공개 사진, 공유 목록 및 받은 앨범 관리"],
+  ["我的相册","我的相簿","My Album","Mi álbum","自分のアルバム","내 앨범"],
+  ["我共享的","我共享的","Shared","Compartidos","共有中","공유 중"],
+  ["收到的","收到的","Received","Recibidos","受信済み","받은 앨범"],
+  ["我的私密相册","我的私密相簿","My Private Album","Mi álbum privado","マイ非公開アルバム","내 비공개 앨범"],
+  ["不会出现在发现页或公开资料中，在聊天里一键发送，随时按人撤回。","不會出現在發現頁或公開資料中，在聊天裡一鍵傳送，隨時按人撤回。","Hidden from Discover and your public profile. Send in chat and revoke anytime.","No aparece en Descubrir ni en tu perfil público. Envíalo en el chat y revócalo cuando quieras.","発見や公開プロフィールには表示されません。チャットで送信し、いつでも相手別に取消できます。","탐색이나 공개 프로필에는 표시되지 않아요. 채팅에서 바로 보내고 언제든 철회할 수 있어요."],
+  ["不会出现在发现页或公开资料中，需审核通过后才可按张授权分享，并随时一键撤回。","不會出現在發現頁或公開資料中，需審核通過後才可按張授權分享，並隨時一鍵撤回。","Hidden from Discover and public profiles. Approved photos can be shared selectively and revoked anytime.","No aparece en Descubrir ni en tu perfil. Comparte fotos aprobadas por selección y revócalas cuando quieras.","発見や公開プロフィールには非表示。審査通過後に枚数を選んで共有でき、いつでも取消可能です。","탐색과 공개 프로필에 표시되지 않아요. 승인된 사진을 골라 공유하고 언제든 철회할 수 있어요."],
+  ["发送给好友","傳送給好友","Share with a Match","Enviar a un match","マッチに共有","친구에게 보내기"],
+  ["分享给好友","分享給好友","Share with a Match","Compartir con match","マッチに共有","친구에게 공유"],
+  ["分享给更多好友","分享給更多好友","Share with another match","Compartir con otro match","他のマッチにも共有","다른 친구에게 공유"],
+  ["添加私密照","新增私密照","Add private","Añadir foto","写真を追加","사진 추가"],
+  ["私密照片最多保存 5 张。分享后对方仅可在暗房浏览，撤回后立即失效；拉黑对方将自动收回双方权限。","私密照片最多儲存 5 張。分享後對方僅可在暗房瀏覽，撤回後立即失效；封鎖對方將自動收回雙方權限。","Up to 5 private photos. Shared photos open in a protected viewer, stop immediately when revoked, and auto-revoke if blocked.","Hasta 5 fotos privadas. Se ven en visor protegido, se revocan al instante y el bloqueo retira ambos permisos.","非公開写真は最大5枚まで。共有後は保護ビューアのみで閲覧でき、取消やブロックで即座に無効になります。","비공개 사진은 최대 5장까지 저장돼요. 공유 후 보호 뷰어에서만 볼 수 있으며 철회하거나 차단하면 즉시 만료돼요."],
+  ["私密照片最多保存 5 张。撤回授权后对方立即失效；拉黑对方将自动收回双方权限。","私密照片最多儲存 5 張。撤回授權後對方立即失效；封鎖對方將自動收回雙方權限。","Up to 5 private photos. Revoking removes access immediately; blocking revokes access for both sides.","Hasta 5 fotos privadas. Revocar retira el acceso al instante; bloquear lo retira para ambos.","非公開写真は最大5枚。取消で即座に閲覧不可になり、ブロック時は双方の許可が解除されます。","비공개 사진은 최대 5장 저장됩니다. 철회 시 즉시 차단되며 차단하면 양쪽 권한이 모두 회수됩니다."],
+  ["一键全部撤回","一鍵全部撤回","Revoke All","Revocar todos","すべて取消","전체 철회"],
+  ["全部撤回","全部撤回","Revoke All","Revocar todo","すべて取消","전체 철회"],
+  ["调整","調整","Edit","Editar","変更","조정"],
+  ["调整照片","調整照片","Edit Photos","Editar fotos","写真を選択","사진 조정"],
+  ["撤回权限","撤回權限","Revoke Access","Revocar acceso","許可を取消","권한 철회"],
+  ["重新分享","重新分享","Share Again","Compartir de nuevo","もう一度共有","다시 공유"],
+  ["打开私密相册","打開私密相簿","Open Private Album","Abrir álbum privado","非公開アルバムを開く","비공개 앨범 열기"],
+  ["点击私密浏览","點擊私密瀏覽","Tap to view privately","Toca para ver en privado","タップして閲覧","탭하여 비공개 보기"],
+  ["仅授权本人浏览 · 请勿截屏或转发","僅授權本人瀏覽 · 請勿截圖或轉發","Authorized viewing only · Do not screenshot or share","Solo para ti · No hagas capturas ni reenvíes","許可された本人のみ閲覧可・撮影や転送はお控えください","허용된 본인만 열람 · 캡처나 공유 금지"],
+  ["仅授权本人浏览 · 点击进入暗房","僅授權本人瀏覽 · 點擊進入暗房","Private access granted · Tap to open viewer","Acceso privado · Toca para abrir","許可済み・タップして暗室ビューアを開く","열람 허용됨 · 탭하여 비공개 뷰어 열기"],
+  ["私密相册权限已撤回","私密相簿權限已撤回","Private album access revoked","Acceso al álbum revocado","非公開アルバムの許可が取り消されました","비공개 앨범 권한이 철회됨"],
+  ["对方已无法继续浏览这些私密照片","對方已無法繼續瀏覽這些私密照片","They can no longer view these private photos","Ya no puede ver estas fotos privadas","相手はこれらの非公開写真を閲覧できません","상대는 더 이상 이 비공개 사진을 볼 수 없어요"],
+  ["私密相册已不可查看","私密相簿已無法檢視","Private album unavailable","Álbum privado no disponible","非公開アルバムは閲覧できません","비공개 앨범을 볼 수 없음"],
+  ["对方已撤回权限或当前不可访问","對方已撤回權限或目前無法存取","Access was revoked or is no longer available","El permiso fue revocado o ya no está disponible","権限が取り消されたか、現在アクセスできません","권한이 철회되었거나 접근할 수 없어요"],
+  ["[私密相册]","[私密相簿]","[Private Album]","[Álbum privado]","[非公開アルバム]","[비공개 앨범]"],
+  ["[私密相册已撤回]","[私密相簿已撤回]","[Private Album Revoked]","[Álbum privado revocado]","[非公開アルバム取消済]","[비공개 앨범 철회됨]"],
+  ["还没有向任何人开放私密相册","還沒有向任何人開放私密相簿","Not shared with anyone yet","Aún no compartido con nadie","まだ誰にも共有していません","아직 누구에게도 공유하지 않았어요"],
+  ["在聊天输入框左侧点相册图标，或点击下方按钮选择好友即时发送。","在聊天輸入框左側點相簿圖示，或點擊下方按鈕選擇好友即時傳送。","Tap the album button in chat or pick a match below to share instantly.","Toca el icono de álbum en el chat o elige un match abajo.","チャット入力欄左のアルバムアイコンか、下のボタンからすぐ共有できます。","채팅 입력창 왼쪽 앨범 아이콘을 누르거나 아래에서 친구를 선택해 바로 보내세요."],
+  ["选择好友分享","選擇好友分享","Choose a Match","Elegir un match","マッチを選ぶ","친구 선택하기"],
+  ["还没有收到私密相册","還沒有收到私密相簿","No private albums received yet","Aún no has recibido álbumes privados","届いた非公開アルバムはまだありません","아직 받은 비공개 앨범이 없어요"],
+  ["当聊天对象向你开放私密相册时，会出现在这里。","當聊天對象向你開放私密相簿時，會出現在這裡。","Private albums shared with you in chat will appear here.","Los álbumes privados que te compartan aparecerán aquí.","チャット相手から非公開アルバムが共有されるとここに表示されます。","채팅 상대가 비공개 앨범을 공유하면 여기에 표시돼요."],
+  ["选择分享对象","選擇分享對象","Choose Who to Share With","Elegir con quién compartir","共有する相手を選択","공유할 친구 선택"],
+  ["选择一位已匹配或正在聊天的好友，自定义本次开放的私密照片张数。","選擇一位已配對或正在聊天的好友，自訂本次開放的私密照片張數。","Pick a match or active chat to choose which private photos to share.","Elige un match o chat activo y selecciona qué fotos compartir.","マッチやチャット相手を選び、公開する非公開写真を選択できます。","매치되었거나 대화 중인 친구를 골라 공개할 비공개 사진을 선택하세요."],
+  ["尚未开放私密相册","尚未開放私密相簿","Not shared yet","No compartido aún","未共有","아직 공유 안 함"],
+  ["全选","全選","Select all","Seleccionar todo","すべて選択","전체 선택"],
+  ["取消全选","取消全選","Clear all","Quitar selección","選択解除","전체 해제"],
+  ["勾选本次要开放的照片，发送后随时可一键撤回","勾選本次要開放的照片，傳送後隨時可一鍵撤回","Pick the photos to share. You can update or revoke access anytime.","Elige las fotos a compartir. Puedes editar o revocar cuando quieras.","共有する写真を選択してください。送信後もいつでも変更・取消できます。","공유할 사진을 선택하세요. 보낸 뒤 언제든 수정하거나 철회할 수 있어요."],
+  ["对方仅可在私密暗房中查看，切出界面自动隐藏；你随时可以收回全部访问权限。","對方僅可在私密暗房中檢視，切出介面自動隱藏；你隨時可以收回全部存取權限。","Viewed in a protected dark viewer that hides when switching away. Revoke access anytime.","Se muestra en un visor oscuro que se oculta al salir. Revoca el acceso en cualquier momento.","保護ビューアでのみ表示され、画面切替で自動終了します。いつでも許可を回収できます。","보호 다크 뷰어에서만 열람되며 화면 전환 시 자동으로 닫혀요. 언제든 권한을 회수할 수 있어요."],
+  ["请勿截屏或转发 · 切出页面将自动关闭并隐藏照片","請勿截圖或轉發 · 切出頁面將自動關閉並隱藏照片","Do not screenshot or forward · Auto-closes when you leave","No captures ni reenvíes · Se cierra al salir","スクリーンショットや転送禁止・画面を離れると自動で閉じます","캡처 및 공유 금지 · 화면을 벗어나면 자동으로 닫혀요"],
+  ["私密浏览","私密瀏覽","Private View","Vista privada","非公開ビュー","비공개 보기"],
+  ["仅自己预览","僅自己預覽","Owner Preview","Vista previa","自分のプレビュー","내 미리보기"],
+  ["修改私密相册名称","修改私密相簿名稱","Rename Private Album","Renombrar álbum privado","非公開アルバム名を変更","비공개 앨범 이름 변경"],
+  ["相册名称（最多 20 字）","相簿名稱（最多 20 字）","Album name (up to 20 chars)","Nombre del álbum (máx. 20)","アルバム名（20文字まで）","앨범 이름 (최대 20자)"],
+  ["保存名称","儲存名稱","Save Name","Guardar nombre","名前を保存","이름 저장"],
+  ["确认一键全部撤回？","確認一鍵全部撤回？","Revoke access for everyone?","¿Revocar acceso a todos?","全員のアクセスを解除しますか？","모든 권한을 철회할까요?"],
+  ["已添加到私密相册","已新增到私密相簿","Added to private album","Añadida al álbum privado","非公開アルバムに追加しました","비공개 앨범에 추가했어요"],
+  ["已删除该私密照并同步更新授权","已刪除該私密照並同步更新授權","Private photo removed & access updated","Foto privada eliminada y permisos actualizados","非公開写真を削除し共有設定を更新しました","비공개 사진을 삭제하고 권한을 갱신했어요"],
+  ["私密相册名称已更新","私密相簿名稱已更新","Album name updated","Nombre actualizado","アルバム名を更新しました","앨범 이름을 변경했어요"],
+  ["私密相册还是空的","私密相簿還是空的","Your private album is empty","Tu álbum privado está vacío","非公開アルバムは空です","비공개 앨범이 비어 있어요"],
+  ["去添加私密照","去新增私密照","Add Private Photos","Añadir fotos privadas","非公開写真を追加","비공개 사진 추가하기"],
+  ["未通过","未通過","Rejected","Rechazada","非承認","미승인"],
+  ["正在加载私密相册…","正在載入私密相簿…","Loading private album…","Cargando álbum privado…","非公開アルバムを読み込み中…","비공개 앨범 불러오는 중…"],
+  ["正在安全读取私密照片…","正在安全讀取私密照片…","Loading private photo…","Cargando foto privada…","非公開写真を読み込み中…","비공개 사진 불러오는 중…"],
+  ["对方已撤回私密相册权限","對方已撤回私密相簿權限","Private album access was revoked","El acceso al álbum fue revocado","相手が非公開アルバムの許可を取り消しました","상대가 비공개 앨범 권한을 철회했어요"],
+  ["私密相册已不可访问或已被撤回","私密相簿已無法存取或已被撤回","Private album is no longer accessible","El álbum privado ya no está disponible","非公開アルバムにアクセスできなくなりました","비공개 앨범에 더 이상 접근할 수 없어요"],
+  ["网络已断开，已自动关闭私密浏览","網路已中斷，已自動關閉私密瀏覽","Offline — private viewer closed","Sin conexión: visor privado cerrado","オフラインのため非公開ビューアを閉じました","오프라인 상태가 되어 비공개 뷰어를 닫았어요"],
+  ["已撤回私密相册权限","已撤回私密相簿權限","Private album access revoked","Acceso al álbum revocado","非公開アルバムの許可を取り消しました","비공개 앨범 권한을 철회했어요"]
 ]) DICT[source] = { 'zh-TW': tw, en, es, ja, ko };
 
 const POSITION_EN = { '1': 'Top', '0': 'Bottom', '0.5': 'Vers', Side: 'Side' };
@@ -11336,7 +12325,28 @@ const PATTERNS = [
   [/^免费查看 · (\d+) 位$/, { 'zh-TW': '免費查看 · $1 位', en: 'Free to view · $1', es: 'Ver gratis · $1', ja: '無料閲覧 · $1人', ko: '무료 보기 · $1명' }],
   [/^有效期至 (.+)$/, { 'zh-TW': '有效期至 $1', en: 'Valid until $1', es: 'Válido hasta $1', ja: '有効期限：$1', ko: '유효기간: $1' }],
   [/^可用积分 · 预留 (\d+)$/, { 'zh-TW': '可用積分 · 預留 $1', en: 'Available · $1 reserved', es: 'Disponibles · $1 reserv.', ja: '利用可能・予約 $1', ko: '사용 가능 · $1 예약됨' }],
-  [/^恢复(.+)$/, { 'zh-TW': '還原$1', en: 'Restore $1', es: 'Restaurar $1', ja: '$1を復元', ko: '$1 복원' }]
+  [/^恢复(.+)$/, { 'zh-TW': '還原$1', en: 'Restore $1', es: 'Restaurar $1', ja: '$1を復元', ko: '$1 복원' }],
+  [/^(\d+)\/(\d+) 张 · 已共享 (\d+) 人 · 收到 (\d+) 个$/, { 'zh-TW': '$1/$2 張 · 已共享 $3 人 · 收到 $4 個', en: '$1/$2 photos · Shared with $3 · $4 received', es: '$1/$2 fotos · Compartido con $3 · $4 recibidos', ja: '$1/$2枚 · $3人に共有中 · 受信$4件', ko: '$1/$2장 · $3명에게 공유 · 받은 앨범 $4개' }],
+  [/^已共享 (\d+) 人$/, { 'zh-TW': '已共享 $1 人', en: 'Shared with $1', es: 'Compartido con $1', ja: '$1人に共有中', ko: '$1명에게 공유 중' }],
+  [/^(\d+) 张私密照$/, { 'zh-TW': '$1 張私密照', en: m => `${m[1]} private ${Number(m[1]) === 1 ? 'photo' : 'photos'}`, es: m => `${m[1]} ${Number(m[1]) === 1 ? 'foto privada' : 'fotos privadas'}`, ja: '非公開写真 $1枚', ko: '비공개 사진 $1장' }],
+  [/^(.+) 的私密相册$/, { 'zh-TW': '$1 的私密相簿', en: '$1’s Private Album', es: 'Álbum privado de $1', ja: '$1の非公開アルバム', ko: '$1님의 비공개 앨범' }],
+  [/^已开放给 (.+) · 随时可撤回$/, { 'zh-TW': '已開放給 $1 · 隨時可撤回', en: 'Shared with $1 · Revoke anytime', es: 'Compartido con $1 · Revocable', ja: '$1に公開中・いつでも取消可', ko: '$1님에게 공개 중 · 언제든 철회' }],
+  [/^已开放 (\d+) 张私密照 · 点击调整或撤回$/, { 'zh-TW': '已開放 $1 張私密照 · 點擊調整或撤回', en: '$1 private photos shared · Tap to manage', es: '$1 fotos compartidas · Toca para gestionar', ja: '$1枚を共有中・タップして管理', ko: '비공개 사진 $1장 공유 중 · 탭하여 관리' }],
+  [/^已开放 (\d+) 张私密照 · (.+)$/, { 'zh-TW': '已開放 $1 張私密照 · $2', en: '$1 photos shared · $2', es: '$1 fotos compartidas · $2', ja: '$1枚共有中 · $2', ko: '$1장 공유 중 · $2' }],
+  [/^已开放 (\d+) 张私密照$/, { 'zh-TW': '已開放 $1 張私密照', en: '$1 private photos shared', es: '$1 fotos privadas compartidas', ja: '非公開写真 $1枚を共有中', ko: '비공개 사진 $1장 공유 중' }],
+  [/^向 (.+) 开放或撤回私密相册$/, { 'zh-TW': '向 $1 開放或撤回私密相簿', en: 'Share or revoke private album with $1', es: 'Compartir o revocar álbum con $1', ja: '$1への非公開アルバム公開を管理', ko: '$1님과의 비공개 앨범 권한 관리' }],
+  [/^向 (.+) 分享私密相册$/, { 'zh-TW': '向 $1 分享私密相簿', en: 'Share private album with $1', es: 'Compartir álbum privado con $1', ja: '$1に非公開アルバムを共有', ko: '$1님에게 비공개 앨범 공유' }],
+  [/^分享私密相册给 (.+)$/, { 'zh-TW': '分享私密相簿給 $1', en: 'Share album with $1', es: 'Compartir álbum con $1', ja: '$1にアルバムを共有', ko: '$1님에게 앨범 공유' }],
+  [/^管理给 (.+) 的授权$/, { 'zh-TW': '管理給 $1 的授權', en: 'Manage access for $1', es: 'Gestionar acceso de $1', ja: '$1への共有を管理', ko: '$1님의 권한 관리' }],
+  [/^当前已开放 (\d+) 张 · 可随时增减或撤回$/, { 'zh-TW': '目前已開放 $1 張 · 可隨時增減或撤回', en: '$1 shared · Edit or revoke anytime', es: '$1 compartidas · Edita o revoca cuando quieras', ja: '$1枚を公開中・いつでも変更・取消可', ko: '$1장 공개 중 · 언제든 변경·철회 가능' }],
+  [/^发送私密相册（(\d+) 张）$/, { 'zh-TW': '傳送私密相簿（$1 張）', en: 'Send Private Album ($1)', es: 'Enviar álbum privado ($1)', ja: '非公開アルバムを送る（$1枚）', ko: '비공개 앨범 보내기 ($1장)' }],
+  [/^更新授权（(\d+) 张）$/, { 'zh-TW': '更新授權（$1 張）', en: 'Update Access ($1)', es: 'Actualizar acceso ($1)', ja: '共有を更新（$1枚）', ko: '권한 업데이트 ($1장)' }],
+  [/^撤回 (.+) 的访问权限$/, { 'zh-TW': '撤回 $1 的存取權限', en: 'Revoke access for $1', es: 'Revocar acceso a $1', ja: '$1のアクセスを取り消す', ko: '$1님의 열람 권한 철회' }],
+  [/^已撤回 (.+) 的私密相册权限$/, { 'zh-TW': '已撤回 $1 的私密相簿權限', en: 'Revoked private album access for $1', es: 'Acceso al álbum revocado para $1', ja: '$1の非公開アルバム許可を取り消しました', ko: '$1님의 비공개 앨범 권한을 철회했어요' }],
+  [/^已向 (.+) 发送私密相册（(\d+) 张）$/, { 'zh-TW': '已向 $1 傳送私密相簿（$2 張）', en: 'Shared private album ($2) with $1', es: 'Álbum privado ($2) enviado a $1', ja: '$1に非公開アルバム（$2枚）を送信しました', ko: '$1님에게 비공개 앨범($2장)을 보냈어요' }],
+  [/^已更新给 (.+) 的私密相册（(\d+) 张）$/, { 'zh-TW': '已更新給 $1 的私密相簿（$2 張）', en: 'Updated private album ($2) for $1', es: 'Álbum privado ($2) actualizado para $1', ja: '$1への非公開アルバム（$2枚）を更新しました', ko: '$1님의 비공개 앨범($2장)을 업데이트했어요' }],
+  [/^全部撤回 \((\d+)\)$/, { 'zh-TW': '全部撤回 ($1)', en: 'Revoke All ($1)', es: 'Revocar todo ($1)', ja: 'すべて取消 ($1)', ko: '전체 철회 ($1)' }],
+  [/^已收回全部 (\d+) 人的私密相册权限$/, { 'zh-TW': '已收回全部 $1 人的私密相簿權限', en: 'Revoked private album access for all $1', es: 'Acceso revocado para los $1 contactos', ja: '全$1人の非公開アルバム許可を回収しました', ko: '전체 $1명의 비공개 앨범 권한을 회수했어요' }]
 ];
 
 const origText = new WeakMap();
@@ -11448,6 +12458,7 @@ function renderSecondary(page, ctx, panelOnly=false) {
         <div class="account-tools settings-group-card" role="group" aria-labelledby="account-privacy-heading">
           ${privacy.map(([id,i,label,description,enabled])=>`<button type="button" role="switch" ${ctx.member?'disabled aria-busy="true"':''} aria-checked="${!!enabled}" aria-label="${label}" data-action="${id}">${accountEntry(i,label,description)}<span class="account-switch" aria-hidden="true"></span></button>`).join('')}
           ${action('visitors',undefined,'查看访客记录',accountEntry('profile','访客记录','查看看过你的人')+I('chevron'))}
+          ${action('private-album',undefined,'私密相册',accountEntry('album','私密相册','管理私密照、已共享名单与收到的相册')+rowVal(ctx.privateAlbumBadge||'')+I('chevron'))}
           ${action('blocklist-settings',undefined,'黑名单',accountEntry('ban','黑名单','查看或移出已拉黑的人')+rowVal(ctx.member?'':blockedCount ? `${blockedCount} 人` : '暂无')+I('chevron'))}
         </div>
       </section>
@@ -11757,6 +12768,16 @@ function renderSecondary(page, ctx, panelOnly=false) {
       <section class="account-tasks" aria-label="积分任务">
         <div class="rewards-strip"><button class="reward-entry" data-action="task-center" aria-label="查看全部积分任务"><span class="account-tool-icon">${I('calendar')}</span><span><b>积分任务与体验券</b><small>${total?`待领取 ${total} 活动积分`:'签到进度 · 体验券'}</small></span>${I('chevron')}</button><button data-action="claim-all" ${total?'':'disabled'}>一键领取</button></div>
         <ul class="account-task-list">${tasks.map(([key,title,amount,description,ready])=>`<li><span>${title}</span><small>${book.claims[key]===0?description:book.claims[key]!=null?'已领取':ready?'可领取':description}</small><b>${book.claims[key]===0?'已打卡':`+${book.claims[key]??amount}`}</b></li>`).join('')}</ul>
+      </section>
+      <section class="account-private-album" aria-label="私密相册">
+        <button type="button" class="account-private-album-btn" data-action="private-album">
+          <span class="account-private-album-icon" aria-hidden="true">${I('album')}</span>
+          <span class="account-private-album-copy">
+            <span class="account-private-album-head"><b>私密相册</b><em>仅授权可见</em></span>
+            <small>${e(ctx.privateAlbumStats ? `${ctx.privateAlbumStats.photoCount}/${ctx.privateAlbumStats.maxPhotos} 张 · 已共享 ${ctx.privateAlbumStats.sentCount} 人 · 收到 ${ctx.privateAlbumStats.receivedCount} 个` : '管理私密照与授权 · 随时一键撤回')}</small>
+          </span>
+          <span class="account-private-album-arrow" aria-hidden="true">${I('chevron')}</span>
+        </button>
       </section>
       ${action('gift-shop',undefined,'礼物商城',accountEntry('gift','礼物商城','为喜欢的人挑选一份礼物')+I('chevron'),'account-gift')}`;
     const comp = ctx.profileCompletion || { pct: 100 };
@@ -12327,6 +13348,302 @@ function bindAlbumEditor(container, value, verifiedMain = '', onPaint = null) {
     }
   });
   return () => busy ? null : draft;
+}
+
+// Grindr-style Private Album state & photo utilities for Kin.
+// Matches backend private photo slots (6..10, max 5) and explicit per-recipient revocable grants.
+
+const PRIVATE_SLOTS = [6, 7, 8, 9, 10];
+const MAX_PRIVATE_PHOTOS = 5;
+
+const isDataJpeg = src =>
+  typeof src === 'string' &&
+  src.length <= 230000 &&
+  /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(src);
+
+const isBundledAsset = src =>
+  typeof src === 'string' && /^assets\/[a-z0-9-]+\.(?:webp|jpg|png)$/.test(src);
+
+const isValidPrivatePhotoSrc = src => isDataJpeg(src) || isBundledAsset(src);
+
+function defaultDemoPhotos() {
+  const now = Date.now();
+  return [
+    {
+      id: 'priv-demo-6',
+      slot: 6,
+      src: 'assets/moment-dev-coffee.webp',
+      status: 'approved',
+      caption: '下班后的独处时刻',
+      createdAt: new Date(now - 2 * 86400000).toISOString()
+    },
+    {
+      id: 'priv-demo-7',
+      slot: 7,
+      src: 'assets/moment-dev-hike.webp',
+      status: 'approved',
+      caption: '周末山顶的风',
+      createdAt: new Date(now - 86400000).toISOString()
+    }
+  ];
+}
+
+function defaultDemoReceived() {
+  return [
+    {
+      ownerId: 6,
+      name: 'Miles',
+      title: 'Miles 的私密相册',
+      revision: 'demo-rev-6',
+      sharedAt: new Date(Date.now() - 35 * 60000).toISOString(),
+      photos: [
+        { id: 'peer-6-1', src: 'assets/moment-miles-workout.webp', caption: '训练后随手拍' },
+        { id: 'peer-6-2', src: 'assets/moment-miles-hike.webp', caption: '海边日落那次' }
+      ]
+    }
+  ];
+}
+
+function createDefaultPrivateAlbum({ includeDemoSamples = true } = {}) {
+  return {
+    title: '我的私密相册',
+    userEdited: !includeDemoSamples,
+    photos: includeDemoSamples ? defaultDemoPhotos() : [],
+    grants: {},
+    received: includeDemoSamples ? defaultDemoReceived() : []
+  };
+}
+
+function sanitizeAlbumTitle(raw) {
+  const clean = String(raw ?? '').trim().slice(0, 20);
+  return clean || '我的私密相册';
+}
+
+function ensurePrivateAlbum(state, { includeDemoSamples = true } = {}) {
+  if (!state.privateAlbum || typeof state.privateAlbum !== 'object') {
+    state.privateAlbum = createDefaultPrivateAlbum({ includeDemoSamples });
+    return state.privateAlbum;
+  }
+  const album = state.privateAlbum;
+  if (
+    includeDemoSamples &&
+    !album.userEdited &&
+    (!Array.isArray(album.photos) || album.photos.length === 0) &&
+    (!Array.isArray(album.received) || album.received.length === 0) &&
+    (!album.grants || Object.keys(album.grants).length === 0)
+  ) {
+    state.privateAlbum = createDefaultPrivateAlbum({ includeDemoSamples: true });
+    return state.privateAlbum;
+  }
+  album.title = sanitizeAlbumTitle(album.title);
+  const usedSlots = new Set();
+  const seenIds = new Set();
+  const rawPhotos = Array.isArray(album.photos) ? album.photos : [];
+  album.photos = rawPhotos
+    .filter(item => {
+      if (!item || typeof item !== 'object') return false;
+      if (!isValidPrivatePhotoSrc(item.src)) return false;
+      const id = String(item.id || '').trim();
+      const slot = Number(item.slot);
+      if (!id || seenIds.has(id)) return false;
+      if (!PRIVATE_SLOTS.includes(slot) || usedSlots.has(slot)) return false;
+      seenIds.add(id);
+      usedSlots.add(slot);
+      return true;
+    })
+    .slice(0, MAX_PRIVATE_PHOTOS)
+    .map(item => ({
+      id: String(item.id),
+      slot: Number(item.slot),
+      src: item.src,
+      status: ['approved', 'pending', 'rejected'].includes(item.status) ? item.status : 'approved',
+      caption: typeof item.caption === 'string' ? item.caption.slice(0, 40) : '',
+      createdAt: item.createdAt || new Date().toISOString()
+    }))
+    .sort((a, b) => a.slot - b.slot);
+
+  const validApprovedIds = new Set(
+    album.photos.filter(p => p.status === 'approved').map(p => p.id)
+  );
+  const cleanGrants = {};
+  if (album.grants && typeof album.grants === 'object' && !Array.isArray(album.grants)) {
+    for (const [key, entry] of Object.entries(album.grants)) {
+      if (!entry || !Array.isArray(entry.photos)) continue;
+      const filtered = [...new Set(entry.photos.map(String))].filter(id => validApprovedIds.has(id));
+      if (!filtered.length) continue;
+      cleanGrants[String(key)] = {
+        photos: filtered,
+        sharedAt: entry.sharedAt || new Date().toISOString(),
+        revision: String(entry.revision || 'rev-1')
+      };
+    }
+  }
+  album.grants = cleanGrants;
+
+  const rawReceived = Array.isArray(album.received) ? album.received : [];
+  album.received = rawReceived
+    .filter(row => row && Array.isArray(row.photos) && row.photos.some(p => isValidPrivatePhotoSrc(p?.src)))
+    .map(row => ({
+      ownerId: row.ownerId,
+      name: String(row.name || ''),
+      title: String(row.title || `${row.name || ''} 的私密相册`).trim(),
+      revision: String(row.revision || 'rev-1'),
+      sharedAt: row.sharedAt || new Date().toISOString(),
+      photos: row.photos
+        .filter(p => p && isValidPrivatePhotoSrc(p.src))
+        .slice(0, MAX_PRIVATE_PHOTOS)
+        .map((p, idx) => ({
+          id: String(p.id || `peer-${row.ownerId}-${idx + 1}`),
+          src: p.src,
+          caption: typeof p.caption === 'string' ? p.caption.slice(0, 40) : ''
+        }))
+    }));
+
+  return album;
+}
+
+function nextPrivateSlot(photos) {
+  const used = new Set((photos || []).map(p => Number(p.slot)));
+  return PRIVATE_SLOTS.find(slot => !used.has(slot)) ?? null;
+}
+
+function addLocalPrivatePhoto(album, src, caption = '') {
+  if (!isValidPrivatePhotoSrc(src)) {
+    return { ok: false, error: '请选择有效的 JPG、PNG 或 WebP 照片。' };
+  }
+  const slot = nextPrivateSlot(album.photos);
+  if (slot == null) {
+    return { ok: false, error: `私密相册最多保存 ${MAX_PRIVATE_PHOTOS} 张照片。` };
+  }
+  const photo = {
+    id: `priv-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    slot,
+    src,
+    status: 'approved',
+    caption: String(caption || '').trim().slice(0, 40),
+    createdAt: new Date().toISOString()
+  };
+  album.photos = [...album.photos, photo].sort((a, b) => a.slot - b.slot);
+  album.userEdited = true;
+  return { ok: true, photo };
+}
+
+function removeLocalPrivatePhoto(album, photoId) {
+  const id = String(photoId);
+  const before = album.photos.length;
+  album.photos = album.photos.filter(p => p.id !== id);
+  if (album.photos.length === before) return false;
+  album.userEdited = true;
+  for (const [peerKey, entry] of Object.entries(album.grants || {})) {
+    const remaining = (entry.photos || []).filter(pid => pid !== id);
+    if (!remaining.length) delete album.grants[peerKey];
+    else entry.photos = remaining;
+  }
+  return true;
+}
+
+function grantPrivateAlbum(album, peerId, photoIds) {
+  const approvedSet = new Set(
+    (album.photos || []).filter(p => p.status === 'approved').map(p => p.id)
+  );
+  const chosen = [...new Set((photoIds || []).map(String))].filter(id => approvedSet.has(id));
+  if (!chosen.length) {
+    return { ok: false, error: '请至少选择 1 张已通过审核的私密照片。' };
+  }
+  const key = String(peerId);
+  const entry = {
+    photos: chosen.slice(0, MAX_PRIVATE_PHOTOS),
+    sharedAt: new Date().toISOString(),
+    revision: `rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+  };
+  album.grants[key] = entry;
+  return { ok: true, grant: entry };
+}
+
+function revokePrivateAlbum(album, peerId) {
+  const key = String(peerId);
+  if (!album?.grants || !Object.hasOwn(album.grants, key)) return false;
+  delete album.grants[key];
+  return true;
+}
+
+function revokeAllPrivateAlbums(album) {
+  const keys = Object.keys(album?.grants || {});
+  album.grants = {};
+  return keys.length;
+}
+
+function revokeOnBlock(album, peerId) {
+  const key = String(peerId);
+  let changed = false;
+  if (album?.grants && Object.hasOwn(album.grants, key)) {
+    delete album.grants[key];
+    changed = true;
+  }
+  if (Array.isArray(album?.received)) {
+    const prev = album.received.length;
+    album.received = album.received.filter(r => String(r.ownerId) !== key);
+    if (album.received.length !== prev) changed = true;
+  }
+  if (changed && album) album.userEdited = true;
+  return changed;
+}
+
+function activeGrantPhotos(album, peerId) {
+  const grant = album?.grants?.[String(peerId)];
+  if (!grant || !Array.isArray(grant.photos) || !grant.photos.length) return [];
+  const byId = new Map((album.photos || []).filter(p => p.status === 'approved').map(p => [p.id, p]));
+  return grant.photos.map(id => byId.get(id)).filter(Boolean);
+}
+
+function privateAlbumStats(album, blocked = []) {
+  const blockedSet = new Set((blocked || []).map(String));
+  const photoCount = Array.isArray(album?.photos) ? album.photos.length : 0;
+  const approvedCount = (album?.photos || []).filter(p => p.status === 'approved').length;
+  const sentCount = Object.keys(album?.grants || {}).filter(id => !blockedSet.has(id)).length;
+  const receivedCount = (album?.received || []).filter(r => !blockedSet.has(String(r.ownerId))).length;
+  return { photoCount, approvedCount, sentCount, receivedCount, maxPhotos: MAX_PRIVATE_PHOTOS };
+}
+
+async function preparePrivatePhoto(file) {
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(file.type)) {
+    throw new Error('请选择 JPG、PNG 或 WebP 照片。');
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    throw new Error('请选择小于 10 MB 的照片。');
+  }
+  let image, url;
+  try {
+    image = await createImageBitmap(file);
+  } catch {
+    url = URL.createObjectURL(file);
+    image = new Image();
+    image.src = url;
+    try {
+      await image.decode();
+    } catch {
+      URL.revokeObjectURL(url);
+      throw new Error('请选择 JPG、PNG 或 WebP 照片。');
+    }
+  }
+  try {
+    const scale = Math.min(1, 720 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#000';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    for (const quality of [0.8, 0.6, 0.4]) {
+      const data = canvas.toDataURL('image/jpeg', quality);
+      if (isDataJpeg(data)) return data;
+    }
+    throw new Error('照片压缩后仍过大，请选择尺寸更小的图片。');
+  } finally {
+    if (url) URL.revokeObjectURL(url);
+    else image.close();
+  }
 }
 
 // Approximate offline hints only for the central area of each preset city.
@@ -14338,6 +15655,7 @@ function mountOnboarding(container, {icon, escape, interests, intents, onComplet
 
 
 
+
 const paths={
 paired:'M3.2 12.5a4 4 0 0 1 6-5l1 .9 1-.9a4 4 0 0 1 5.7 5.5l-6.7 6.5Zm12.2-6.8a3.8 3.8 0 0 1 6 4.4l-3.8 4',
 heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z',
@@ -14375,7 +15693,9 @@ search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.35-4.35',
 ban:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM4.93 4.93l14.14 14.14',
 reply:'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
 camera:'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2ZM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',
-upload:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12'
+upload:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',
+album:'M4 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1M8 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Zm0 8 3.2-3.2a1 1 0 0 1 1.4 0L15 16.2l1.6-1.6a1 1 0 0 1 1.4 0L20 16.6M11.5 12.2h.01',
+unlock:'M6 10h12v11H6ZM8 10V6a4 4 0 0 1 7.4-2M12 15v2'
 };
 const icon=name=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]||paths.sparkles}"/></svg>`;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -15136,13 +16456,18 @@ function ownAvatarSrc(p = state.profile) {
  return isVerifiedAvatar(p?.avatar) ? p.avatar : 'assets/portrait-dev.jpg';
 }
 let messagesFilter='all', messagesQuery='';
+function localPrivateAlbum(){
+ return ensurePrivateAlbum(state,{includeDemoSamples:!kinService?.member});
+}
 function secondaryContent(panelOnly=false, tab=connectionTab()){
  const activePlus=hasPlus();
  const anonActive=isAnonymousActive();
  const starterOk=isStarterEligible();
+ const paStats=kinService?.member?null:privateAlbumStats(localPrivateAlbum(),state.blocked);
+ const paBadge=paStats?(paStats.sentCount?`已共享 ${paStats.sentCount} 人`:`${paStats.photoCount}/${paStats.maxPhotos} 张`):'';
  const anonymous=kinService?.visitorList&&page==='likes'&&state.likesTab==='visitors'
   ? state.visitors.map(v=>v.profile||{id:v.personId,photo:'assets/kin-ink-180.png'}):[];
- return renderSecondary(tab?'connections':page,{icon,state,member:!!kinService?.panel,hiddenFolder:!!kinService?.hiddenFolder,people:tab&&kinService?.connectionPage?[...(relationList?.rows.values()??[])]:people.concat(Object.values(state.demoMatches||{}),anonymous,(state.receivedHeartGifts||[]).map(g=>g.profile).filter(Boolean)),escape,reward:rewardModel(),chatPreview,isOnline:personOnline,positionLabel:v=>positionLabel(v,langConfig().language),messagesFilter,messagesQuery,incoming:incoming(),hasPlus:activePlus,plusExpiry:activePlus?formatShortDate(state.plusExpiresAt):'',starterEligible:starterOk,starterCountdown:starterOk?starterCountdownText():'',anonymousActive:anonActive,anonymousUntilText:anonActive?formatShortDateTime(state.anonymousUntil):'',trialPerks:ensureTrialPerks(),profileAge:profileAge(),profileAvatar:ownAvatarSrc(),profileCompletion:profileCompletion(),connections:connections(),connectionTabs,connectionTab:tab},panelOnly);
+ return renderSecondary(tab?'connections':page,{icon,state,member:!!kinService?.panel,hiddenFolder:!!kinService?.hiddenFolder,people:tab&&kinService?.connectionPage?[...(relationList?.rows.values()??[])]:people.concat(Object.values(state.demoMatches||{}),anonymous,(state.receivedHeartGifts||[]).map(g=>g.profile).filter(Boolean)),escape,reward:rewardModel(),chatPreview,isOnline:personOnline,positionLabel:v=>positionLabel(v,langConfig().language),messagesFilter,messagesQuery,incoming:incoming(),hasPlus:activePlus,plusExpiry:activePlus?formatShortDate(state.plusExpiresAt):'',starterEligible:starterOk,starterCountdown:starterOk?starterCountdownText():'',anonymousActive:anonActive,anonymousUntilText:anonActive?formatShortDateTime(state.anonymousUntil):'',trialPerks:ensureTrialPerks(),profileAge:profileAge(),profileAvatar:ownAvatarSrc(),profileCompletion:profileCompletion(),privateAlbumStats:paStats,privateAlbumBadge:paBadge,connections:connections(),connectionTabs,connectionTab:tab},panelOnly);
 }
 function waveformButton(action,profile,label,cls='',voice){
  const {id,name}=profile;
@@ -17120,6 +18445,7 @@ const memberTitles={security:'账号安全',wallet:'我的钱包',orders:'充值
 function disposePanel(){
  cancelLikeRead();openLike=null;
  phoneShop=null;
+ releasePrivateAlbumSheetUrls();
  if(relationList?.tab==='blocks')stopRelationList();
  memberUnmount?.();memberUnmount=null;
 }
@@ -18988,7 +20314,14 @@ const followRows=new WeakMap(),updatingFollow=new WeakSet()
 function safetyMenu(id,discoveryOptions=false){
  const p=safetyPerson(id);
  if(!p||state.blocked.includes(p.id))return;
+ const canManageAlbum=!discoveryOptions&&(kinService?.member||state.matched.includes(p.id)||state.nearbyChats?.includes(p.id));
+ const activeAlbumCount=!kinService?.member?activeGrantPhotos(localPrivateAlbum(),p.id).length:0;
  openSheet(discoveryOptions?`安全与管理`:`与 ${escape(p.name)} 的互动`,`<div class="safety-actions">
+  ${canManageAlbum?`<button type="button" class="safety-action-row" data-action="share-private-album" data-id="${p.id}">
+   <span class="safety-action-icon">${icon('album')}</span>
+   <span class="safety-action-copy"><b>私密相册授权</b><small>${activeAlbumCount?`已开放 ${activeAlbumCount} 张私密照 · 点击调整或撤回`:`向 ${escape(p.name)} 开放或撤回私密相册`}</small></span>
+   ${icon('chevron')}
+  </button>`:''}
   <button type="button" class="safety-action-row" data-action="report-person" data-id="${p.id}">
    <span class="safety-action-icon">${icon('shield')}</span>
    <span class="safety-action-copy"><b>举报对方</b><small>提交后可在举报记录中查看处理结果</small></span>
@@ -19094,6 +20427,7 @@ async function confirmRelation(key){
  releaseNearbyInvite(p.id,`关系变更释放附近预留（${p.name}）`);
  delete state.chatSuggestionGroups[p.id];
  if(action==='block'){
+  if(!kinService?.member)revokeOnBlock(localPrivateAlbum(),p.id);
   state.visitors=(state.visitors||[]).filter(v=>Number(v.personId)!==p.id);
   state.unlockedVisitors=(state.unlockedVisitors||[]).filter(vid=>Number(vid)!==p.id);
   state.receivedHeartGifts=(state.receivedHeartGifts||[]).filter(g=>Number(g.id)!==p.id);
@@ -19636,10 +20970,21 @@ function chatThread(pOrId){
    const op=ops[id];
    if(op?.deleted)return;
    list.push({
-    id,source:'example',index:idx,sender,text,sentAt:undefined,quote:null,
+    id,source:'example',index:idx,sender,type:'text',text,sentAt:undefined,quote:null,
     recalled:Boolean(op?.recalled),recalledText:op?.recalledText??text,recalledQuote:null
    });
   });
+ }
+ if(!kinService?.member){
+  const rec=localPrivateAlbum().received.find(r=>Number(r.ownerId)===pid);
+  if(rec&&!(state.blocked||[]).includes(pid)&&!ops[`ex-album-${pid}`]?.deleted){
+   list.push({
+    id:`ex-album-${pid}`,source:'example',index:999,sender:'peer',type:'private-album',
+    text:'[私密相册]',
+    albumMeta:{ownerId:pid,title:rec.title,revision:rec.revision,count:rec.photos.length},
+    sentAt:rec.sharedAt,quote:null,recalled:false,recalledText:'',recalledQuote:null
+   });
+  }
  }
  const userMsgs=state.messages[pid]||[];
  userMsgs.forEach((raw,idx)=>{
@@ -19647,7 +20992,8 @@ function chatThread(pOrId){
   if(obj.deleted)return;
   const id=obj.id||`mine-${pid}-${idx}`;
   list.push({
-   id,source:'user',index:idx,sender:obj.sender||'mine',text:obj.text||'',sentAt:obj.sentAt,
+   id,source:'user',index:idx,sender:obj.sender||'mine',type:obj.type||'text',
+   albumMeta:obj.albumMeta||null,text:obj.text||'',sentAt:obj.sentAt,
    quote:obj.quote||null,recalled:Boolean(obj.recalled),
    recalledText:obj.recalledText??obj.text??'',recalledQuote:obj.recalledQuote||null
   });
@@ -19658,7 +21004,7 @@ function findChatMessage(pid,msgId){
  return chatThread(pid).find(item=>item.id===msgId)||null;
 }
 function canRecallMessage(msg){
- if(!msg||msg.sender!=='mine'||msg.recalled)return false;
+ if(!msg||msg.sender!=='mine'||msg.recalled||msg.type==='private-album')return false;
  if(!msg.sentAt)return true;
  const ts=Date.parse(msg.sentAt);
  return Number.isFinite(ts)?Date.now()-ts<=chatRecallWindowMs:true;
@@ -19679,8 +21025,16 @@ function chatPreview(id){
  const exampleActivity=exampleTime?Math.min(chatExamplesStartedAt-1,stamp.setHours(+exampleTime[1],+exampleTime[2],0,0)):0;
  const recalledLabel=translateText('你撤回了一条消息',lang);
  const hasHistory=Boolean(last||example?.messages.length||state.messages[id]?.length);
- const isRecalled=Boolean(last?.recalled);
- const text=last?(isRecalled?recalledLabel:last.text):hasHistory?'消息已不可用':'新匹配 · 快来打个招呼吧';
+ const isAlbumMsg=last?.type==='private-album';
+ const isRecalled=Boolean(last?.recalled||isAlbumMsg);
+ let text;
+ if(isAlbumMsg){
+  const album=localPrivateAlbum();
+  const live=last.sender==='mine'?activeGrantPhotos(album,id).length>0:album.received.some(r=>Number(r.ownerId)===Number(id));
+  text=translateText(live?'[私密相册]':'[私密相册已撤回]',lang);
+ }else{
+  text=last?(last.recalled?recalledLabel:last.text):hasHistory?'消息已不可用':'新匹配 · 快来打个招呼吧';
+ }
  const time=last?.sentAt?chatTime(last.sentAt):last?.source==='example'?(example?.time??''):'';
  return {
   text,
@@ -19738,10 +21092,67 @@ function chatTranslationMarkup(text){
  const trans=translateChatText(text);
  return `<span class="chat-translation" data-no-i18n><span class="chat-translation-meta">${icon('globe')}<span>${escape(trans.label)}</span></span><span class="chat-translation-text">${escape(trans.text)}</span></span>`;
 }
+function chatAlbumCardMarkup(p,msg){
+ const album=localPrivateAlbum();
+ const blocked=(state.blocked||[]).includes(p.id);
+ if(msg.sender==='mine'){
+  const liveGrant=album.grants?.[String(p.id)];
+  const livePhotos=blocked?[]:activeGrantPhotos(album,p.id);
+  const matchesRevision=!msg.albumMeta?.revision||liveGrant?.revision===msg.albumMeta.revision;
+  const active=livePhotos.length>0&&matchesRevision;
+  if(!active){
+   return `<div class="chat-album-card is-revoked">
+    <div class="chat-album-revoked-head">${icon('lock')}<span>私密相册权限已撤回</span></div>
+    <p class="chat-album-revoked-note">对方已无法继续浏览这些私密照片</p>
+    <div class="chat-album-actions"><button type="button" class="chat-album-btn-subtle" data-action="share-private-album" data-id="${p.id}">重新分享</button></div>
+   </div>`;
+  }
+  const thumbs=livePhotos.slice(0,3).map(ph=>`<img src="${escape(resolveAsset(ph.src))}" alt="" loading="lazy">`).join('');
+  return `<div class="chat-album-card is-mine">
+   <button type="button" class="chat-album-cover" data-action="open-private-viewer" data-id="grant:${p.id}:0" aria-label="预览已分享的私密相册">
+    <div class="chat-album-mosaic count-${Math.min(3,livePhotos.length)}">${thumbs}</div>
+    <span class="chat-album-badge">${icon('unlock')}<span>${livePhotos.length} 张私密照</span></span>
+   </button>
+   <div class="chat-album-meta">
+    <strong data-no-i18n>${escape(album.title)}</strong>
+    <small>已开放给 ${escape(p.name)} · 随时可撤回</small>
+   </div>
+   <div class="chat-album-actions">
+    <button type="button" class="chat-album-btn-subtle" data-action="share-private-album" data-id="${p.id}">调整照片</button>
+    <button type="button" class="chat-album-btn-danger" data-action="revoke-private-album" data-id="${p.id}">撤回权限</button>
+   </div>
+  </div>`;
+ }
+ const rec=blocked?null:album.received.find(r=>Number(r.ownerId)===p.id);
+ if(!rec||!rec.photos.length){
+  return `<div class="chat-album-card is-revoked">
+   <div class="chat-album-revoked-head">${icon('lock')}<span>私密相册已不可查看</span></div>
+   <p class="chat-album-revoked-note">对方已撤回权限或当前不可访问</p>
+  </div>`;
+ }
+ const thumbs=rec.photos.slice(0,3).map(ph=>`<img src="${escape(resolveAsset(ph.src))}" alt="" loading="lazy">`).join('');
+ return `<div class="chat-album-card is-peer">
+  <button type="button" class="chat-album-cover is-frosted" data-action="open-private-viewer" data-id="received:${p.id}:0" aria-label="打开 ${escape(p.name)} 的私密相册">
+   <div class="chat-album-mosaic count-${Math.min(3,rec.photos.length)}">${thumbs}</div>
+   <span class="chat-album-frost" aria-hidden="true">${icon('album')}<span>点击私密浏览</span></span>
+   <span class="chat-album-badge">${icon('unlock')}<span>${rec.photos.length} 张私密照</span></span>
+  </button>
+  <div class="chat-album-meta">
+   <strong>${escape(p.name)} 的私密相册</strong>
+   <small>仅授权本人浏览 · 请勿截屏或转发</small>
+  </div>
+  <div class="chat-album-actions">
+   <button type="button" class="chat-album-btn-open" data-action="open-private-viewer" data-id="received:${p.id}:0">${icon('eye')}<span>打开私密相册</span></button>
+  </div>
+ </div>`;
+}
 function chatMessage(p,msg,threadById){
- const {id,text,sender,sentAt,quote,recalled,recalledText}=msg;
+ const {id,text,sender,sentAt,quote,recalled,recalledText,type}=msg;
  if(recalled){
   return `<li class="chat-message is-recalled" data-msg-id="${escape(id)}"><div class="chat-recalled-pill"><span>${sender==='mine'?'你撤回了一条消息':'对方撤回了一条消息'}</span>${recalledText?`<button type="button" class="chat-reedit-btn" data-action="reedit-message" data-id="${escape(id)}">重新编辑</button>`:''}</div></li>`;
+ }
+ if(type==='private-album'){
+  return `<li class="chat-message ${sender} is-album-msg" data-msg-id="${escape(id)}">${sender==='peer'?`<img class="avatar" src="${escape(p.photo)}" alt="">`:''}<div class="chat-message-content">${chatAlbumCardMarkup(p,msg)}${sentAt?`<time datetime="${escape(sentAt)}">${chatTime(sentAt,true)}</time>`:''}</div></li>`;
  }
  const sr=`<span class="chat-sr">${sender==='peer'?escape(p.name):'你'}： </span>`;
  const quoteMarkup=chatQuoteRefMarkup(p,quote,threadById);
@@ -19803,6 +21214,7 @@ function chatPage(p){
    </section>
    <div class="chat-quote-bar" id="chat-quote-bar"${quote?'':' hidden'}>${chatQuoteBarMarkup(quote)}</div>
    <form id="chat-form" class="chat-compose">
+    <button type="button" class="chat-album-btn${!kinService?.member&&activeGrantPhotos(localPrivateAlbum(),p.id).length?' is-shared':''}" data-action="share-private-album" data-id="${p.id}" aria-label="向 ${name} 分享私密相册">${icon('album')}${!kinService?.member&&activeGrantPhotos(localPrivateAlbum(),p.id).length?'<i class="chat-album-dot" aria-hidden="true"></i>':''}</button>
     <textarea id="chat-input" aria-label="聊天消息" aria-describedby="chat-cost" placeholder="发消息给 ${name}…" rows="1" maxlength="500" enterkeyhint="send"></textarea>
     <button type="submit" class="chat-send" aria-label="发送消息" disabled>${icon('send')}</button>
    </form>
@@ -19834,6 +21246,14 @@ function refreshChatMessages(p,{scrollToBottom=false}={}){
  if(ice)ice.hidden=rendered.thread.length>0;
  const dateEl=log.querySelector('.chat-date');
  if(dateEl)dateEl.hidden=!rendered.hasExample;
+ const albumBtn=app.querySelector('.chat-album-btn');
+ if(albumBtn&&!kinService?.member){
+  const shared=activeGrantPhotos(localPrivateAlbum(),p.id).length>0;
+  albumBtn.classList.toggle('is-shared',shared);
+  const existingDot=albumBtn.querySelector('.chat-album-dot');
+  if(shared&&!existingDot)albumBtn.insertAdjacentHTML('beforeend','<i class="chat-album-dot" aria-hidden="true"></i>');
+  else if(!shared&&existingDot)existingDot.remove();
+ }
  applyLanguage(log);
  log.scrollTop=scrollToBottom?log.scrollHeight:prevTop;
 }
@@ -20480,6 +21900,681 @@ function returnFromWallet(){
   walletReturn=null;openHeartShop(key,quantity);return;
  }
  closeSheet();
+}
+
+/* ==================== Grindr-style Private Album ==================== */
+let privateAlbumTab='mine';
+let privateAlbumSeq=0;
+let privateAlbumSheetUrls=[];
+let memberPrivateReceivedCache=new Map();
+let memberPrivateOwnPhotosCache=[];
+let privateViewerCleanup=null;
+
+function releasePrivateAlbumSheetUrls(){
+ if(!privateAlbumSheetUrls.length)return;
+ kinService?.privateAlbum?.releaseUrls?.(privateAlbumSheetUrls);
+ privateAlbumSheetUrls=[];
+}
+
+function privatePhotoStatusLabel(status){
+ if(status==='pending')return '审核中';
+ if(status==='rejected')return '未通过';
+ return '';
+}
+
+function openPrivateAlbumSheet(tab='mine'){
+ if(!['mine','sent','received'].includes(tab))tab='mine';
+ privateAlbumTab=tab;
+ const seq=++privateAlbumSeq;
+ releasePrivateAlbumSheetUrls();
+
+ if(kinService?.member){
+  if(!kinService.privateAlbum){
+   toast('私密相册暂未接入当前环境');
+   return;
+  }
+  const renderMemberShell=(bodyHtml,counts={})=>`<div class="private-album-flow">
+   <div class="pa-tabs" role="tablist" aria-label="私密相册分类">
+    <button type="button" role="tab" data-action="private-album-tab" data-id="mine" aria-selected="${tab==='mine'}">我的相册${counts.mine!=null?`<span>${counts.mine}</span>`:''}</button>
+    <button type="button" role="tab" data-action="private-album-tab" data-id="sent" aria-selected="${tab==='sent'}">我共享的${counts.sent!=null?`<span>${counts.sent}</span>`:''}</button>
+    <button type="button" role="tab" data-action="private-album-tab" data-id="received" aria-selected="${tab==='received'}">收到的${counts.received!=null?`<span>${counts.received}</span>`:''}</button>
+   </div>
+   ${bodyHtml}
+  </div>`;
+
+  openSheet('私密相册',renderMemberShell('<div class="pa-loading" role="status"><span class="pa-spinner" aria-hidden="true"></span><span>正在加载私密相册…</span></div>'),'private-album-sheet');
+
+  if(tab==='mine'){
+   kinService.privateAlbum.listOwn().then(({photos,urls})=>{
+    if(seq!==privateAlbumSeq||!sheet.open||!sheet.classList.contains('private-album-sheet')){
+     kinService.privateAlbum.releaseUrls(urls);
+     return;
+    }
+    privateAlbumSheetUrls=urls;
+    memberPrivateOwnPhotosCache=photos;
+    const approvedCount=photos.filter(p=>p.status==='approved').length;
+    const body=`<section class="pa-vault-hero">
+      <div class="pa-vault-top">
+       <span class="pa-vault-pill">${icon('lock')}<span>仅授权对象可见</span></span>
+       <span class="pa-vault-count">${photos.length}/${MAX_PRIVATE_PHOTOS} 张</span>
+      </div>
+      <h3 class="pa-vault-title">我的私密相册</h3>
+      <p class="pa-vault-sub">不会出现在发现页或公开资料中，需审核通过后才可按张授权分享，并随时一键撤回。</p>
+      <div class="pa-vault-actions">
+       <button type="button" class="pa-vault-primary" data-action="pick-private-album-peer"${approvedCount?'':' disabled'}>${icon('send')}<span>分享给好友</span></button>
+      </div>
+     </section>
+     <div class="pa-photo-grid" aria-label="私密照片墙">
+      ${photos.map((ph,idx)=>`<div class="pa-photo-tile${ph.status!=='approved'?' is-pending':''}">
+       ${ph.src?`<button type="button" class="pa-photo-open" data-action="open-private-viewer" data-id="member-mine:${idx}" aria-label="查看私密照片 ${idx+1}"><img src="${escape(ph.src)}" alt=""></button>`:`<div class="pa-photo-rejected">${icon('ban')}<span>未通过</span></div>`}
+       <span class="pa-photo-index">${idx+1}</span>
+       ${ph.status!=='approved'?`<span class="pa-photo-status is-${ph.status}">${privatePhotoStatusLabel(ph.status)}</span>`:''}
+       <button type="button" class="pa-photo-delete" data-action="delete-private-photo" data-id="${escape(ph.id)}" aria-label="删除私密照片">${icon('close')}</button>
+      </div>`).join('')}
+      ${photos.length<MAX_PRIVATE_PHOTOS?`<label class="pa-upload-tile"><input type="file" id="pa-upload-input" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden><span class="pa-upload-plus">${icon('plus')}</span><b>添加私密照</b><small>${photos.length}/${MAX_PRIVATE_PHOTOS}</small></label>`:''}
+     </div>
+     <p class="pa-status" role="status" hidden></p>
+     <div class="pa-shield-note">${icon('shield')}<span>私密照片最多保存 5 张。撤回授权后对方立即失效；拉黑对方将自动收回双方权限。</span></div>`;
+    sheet.querySelector('.sheet-body').innerHTML=renderMemberShell(body,{mine:photos.length});
+    applyLanguage(sheet);
+    bindPrivateAlbumUpload(true,photos);
+   }).catch(()=>{
+    if(seq!==privateAlbumSeq||!sheet.open)return;
+    sheet.querySelector('.sheet-body').innerHTML=renderMemberShell('<div class="pa-empty"><p>暂时无法读取私密照片，请稍后重试。</p><button type="button" class="btn" data-action="private-album-tab" data-id="mine">重新加载</button></div>');
+    applyLanguage(sheet);
+   });
+   return;
+  }
+
+  kinService.privateAlbum.listShares(tab).then(result=>{
+   if(seq!==privateAlbumSeq||!sheet.open||!sheet.classList.contains('private-album-sheet'))return;
+   const items=result.items||[];
+   if(tab==='sent'){
+    const body=items.length
+     ?`<div class="pa-list-head"><span>当前向 <b>${items.length}</b> 人开放了私密相册</span></div>
+      <ul class="pa-share-list">${items.map(item=>`<li class="pa-share-row">
+       <span class="pa-share-avatar-fallback" aria-hidden="true">${escape((item.name||'?').slice(0,1).toUpperCase())}</span>
+       <div class="pa-share-copy">
+        <strong data-no-i18n>${escape(item.name||'用户')}</strong>
+        <small>已开放 ${item.count||0} 张私密照</small>
+       </div>
+       <div class="pa-share-btns">
+        <button type="button" class="pa-row-btn" data-action="share-private-album" data-id="${escape(item.id)}" data-name="${escape(item.name||'')}">调整</button>
+        <button type="button" class="pa-row-btn is-danger" data-action="revoke-private-album" data-id="${escape(item.id)}" data-rev="${escape(item.revision||'')}" data-name="${escape(item.name||'')}">撤回</button>
+       </div>
+      </li>`).join('')}</ul>`
+     :`<div class="pa-empty"><span class="pa-empty-icon">${icon('album')}</span><h4>还没有向任何人开放私密相册</h4><p>在聊天窗口点相册图标，或点击下方按钮选择好友发送。</p><button type="button" class="btn primary" data-action="pick-private-album-peer">选择好友分享</button></div>`;
+    sheet.querySelector('.sheet-body').innerHTML=renderMemberShell(body,{sent:items.length});
+    applyLanguage(sheet);
+   }else{
+    memberPrivateReceivedCache=new Map(items.map(item=>[item.id,item]));
+    const body=items.length
+     ?`<div class="pa-list-head"><span>共收到 <b>${items.length}</b> 个私密相册</span></div>
+      <div class="pa-received-grid">${items.map(item=>`<button type="button" class="pa-received-card is-member" data-action="open-member-received-viewer" data-id="${escape(item.id)}">
+       <div class="pa-received-backdrop"></div>
+       <span class="pa-received-pill">${icon('unlock')}<span>${(item.photos||[]).length} 张私密照</span></span>
+       <div class="pa-received-footer">
+        <span class="pa-share-avatar-fallback" aria-hidden="true">${escape((item.name||'?').slice(0,1).toUpperCase())}</span>
+        <div class="pa-received-copy"><strong data-no-i18n>${escape(item.name||'好友')} 的私密相册</strong><small>仅授权本人浏览 · 点击进入暗房</small></div>
+        <span class="pa-received-cta">${icon('eye')}</span>
+       </div>
+      </button>`).join('')}</div>`
+     :`<div class="pa-empty"><span class="pa-empty-icon">${icon('lock')}</span><h4>还没有收到私密相册</h4><p>当匹配好友向你开放私密相册时，会出现在这里。</p></div>`;
+    sheet.querySelector('.sheet-body').innerHTML=renderMemberShell(body,{received:items.length});
+    applyLanguage(sheet);
+   }
+  }).catch(()=>{
+   if(seq!==privateAlbumSeq||!sheet.open)return;
+   sheet.querySelector('.sheet-body').innerHTML=renderMemberShell(`<div class="pa-empty"><p>暂时无法读取私密相册列表，请稍后重试。</p><button type="button" class="btn" data-action="private-album-tab" data-id="${tab}">重新加载</button></div>`);
+   applyLanguage(sheet);
+  });
+  return;
+ }
+
+ /* ---- Demo / Local Preview Mode ---- */
+ const album=localPrivateAlbum();
+ const stats=privateAlbumStats(album,state.blocked);
+ const sentRows=Object.entries(album.grants)
+  .filter(([pid])=>!(state.blocked||[]).includes(Number(pid)))
+  .map(([pid,entry])=>({p:person(Number(pid)),entry,photos:activeGrantPhotos(album,pid)}))
+  .filter(row=>row.p&&row.photos.length);
+ const receivedRows=album.received.filter(r=>!(state.blocked||[]).includes(Number(r.ownerId)));
+
+ let panelHtml='';
+ if(tab==='mine'){
+  panelHtml=`<section class="pa-vault-hero">
+    <div class="pa-vault-top">
+     <span class="pa-vault-pill">${icon('lock')}<span>仅授权对象可见</span></span>
+     <span class="pa-vault-count">${album.photos.length}/${MAX_PRIVATE_PHOTOS} 张</span>
+    </div>
+    <div class="pa-vault-title-row">
+     <h3 class="pa-vault-title" data-no-i18n>${escape(album.title)}</h3>
+     <button type="button" class="pa-vault-rename" data-action="rename-private-album" aria-label="修改相册名称">${icon('edit')}</button>
+    </div>
+    <p class="pa-vault-sub">不会出现在发现页或公开资料中，在聊天里一键发送，随时按人撤回。</p>
+    <div class="pa-vault-actions">
+     <button type="button" class="pa-vault-primary" data-action="pick-private-album-peer"${stats.approvedCount?'':' disabled'}>${icon('send')}<span>发送给好友</span></button>
+     ${sentRows.length?`<button type="button" class="pa-vault-revoke-all" data-action="revoke-all-private-albums">${icon('lock')}<span>全部撤回 (${sentRows.length})</span></button>`:''}
+    </div>
+   </section>
+   <div class="pa-photo-grid" aria-label="私密照片墙">
+    ${album.photos.map((ph,idx)=>`<div class="pa-photo-tile">
+     <button type="button" class="pa-photo-open" data-action="open-private-viewer" data-id="mine:${idx}" aria-label="预览私密照 ${idx+1}"><img src="${escape(resolveAsset(ph.src))}" alt="${escape(ph.caption||`私密照 ${idx+1}`)}"></button>
+     <span class="pa-photo-index">${idx+1}</span>
+     <button type="button" class="pa-photo-delete" data-action="delete-private-photo" data-id="${escape(ph.id)}" aria-label="删除私密照片">${icon('close')}</button>
+    </div>`).join('')}
+    ${album.photos.length<MAX_PRIVATE_PHOTOS?`<label class="pa-upload-tile"><input type="file" id="pa-upload-input" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden><span class="pa-upload-plus">${icon('plus')}</span><b>添加私密照</b><small>${album.photos.length}/${MAX_PRIVATE_PHOTOS}</small></label>`:''}
+   </div>
+   <p class="pa-status" role="status" hidden></p>
+   <div class="pa-shield-note">${icon('shield')}<span>私密照片最多保存 5 张。分享后对方仅可在暗房浏览，撤回后立即失效；拉黑对方将自动收回双方权限。</span></div>`;
+ }else if(tab==='sent'){
+  panelHtml=sentRows.length
+   ?`<div class="pa-list-head">
+     <span>已向 <b>${sentRows.length}</b> 位好友开放</span>
+     <button type="button" class="pa-text-danger" data-action="revoke-all-private-albums">一键全部撤回</button>
+    </div>
+    <ul class="pa-share-list">${sentRows.map(({p,entry,photos})=>`<li class="pa-share-row">
+     <img class="avatar" src="${escape(resolveAsset(p.photo))}" alt="${escape(p.name)}">
+     <div class="pa-share-copy">
+      <strong data-no-i18n>${escape(p.name)}<span>${p.age}</span></strong>
+      <small>已开放 ${photos.length} 张私密照 · ${escape(formatShortDateTime(entry.sharedAt))}</small>
+     </div>
+     <div class="pa-share-btns">
+      <button type="button" class="pa-row-btn" data-action="share-private-album" data-id="${p.id}">调整</button>
+      <button type="button" class="pa-row-btn is-danger" data-action="revoke-private-album" data-id="${p.id}">撤回</button>
+     </div>
+    </li>`).join('')}</ul>
+    <button type="button" class="btn pa-bottom-cta" data-action="pick-private-album-peer">${icon('plus')}<span>分享给更多好友</span></button>`
+   :`<div class="pa-empty">
+     <span class="pa-empty-icon">${icon('album')}</span>
+     <h4>还没有向任何人开放私密相册</h4>
+     <p>在聊天输入框左侧点相册图标，或点击下方按钮选择好友即时发送。</p>
+     <button type="button" class="btn primary" data-action="pick-private-album-peer"${stats.approvedCount?'':' disabled'}>选择好友分享</button>
+    </div>`;
+ }else{
+  panelHtml=receivedRows.length
+   ?`<div class="pa-list-head"><span>共收到 <b>${receivedRows.length}</b> 个私密相册</span></div>
+    <div class="pa-received-grid">${receivedRows.map(item=>{
+     const owner=person(Number(item.ownerId));
+     const cover=item.photos[0]?.src||'';
+     return `<button type="button" class="pa-received-card" data-action="open-private-viewer" data-id="received:${item.ownerId}:0" aria-label="浏览 ${escape(item.name||owner?.name||'好友')} 的私密相册">
+      <img class="pa-received-bg" src="${escape(resolveAsset(cover))}" alt="" aria-hidden="true">
+      <div class="pa-received-scrim" aria-hidden="true"></div>
+      <span class="pa-received-pill">${icon('unlock')}<span>${item.photos.length} 张私密照</span></span>
+      <div class="pa-received-footer">
+       ${owner?`<img class="avatar" src="${escape(resolveAsset(owner.photo))}" alt="">`:''}
+       <div class="pa-received-copy">
+        <strong>${escape(item.name||owner?.name||'好友')} 的私密相册</strong>
+        <small>仅授权本人浏览 · 点击进入暗房</small>
+       </div>
+       <span class="pa-received-cta">${icon('eye')}</span>
+      </div>
+     </button>`;
+    }).join('')}</div>`
+   :`<div class="pa-empty">
+     <span class="pa-empty-icon">${icon('lock')}</span>
+     <h4>还没有收到私密相册</h4>
+     <p>当聊天对象向你开放私密相册时，会出现在这里。</p>
+    </div>`;
+ }
+
+ openSheet('私密相册',`<div class="private-album-flow">
+  <div class="pa-tabs" role="tablist" aria-label="私密相册分类">
+   <button type="button" role="tab" data-action="private-album-tab" data-id="mine" aria-selected="${tab==='mine'}">我的相册<span>${stats.photoCount}</span></button>
+   <button type="button" role="tab" data-action="private-album-tab" data-id="sent" aria-selected="${tab==='sent'}">我共享的<span>${stats.sentCount}</span></button>
+   <button type="button" role="tab" data-action="private-album-tab" data-id="received" aria-selected="${tab==='received'}">收到的<span>${stats.receivedCount}</span></button>
+  </div>
+  ${panelHtml}
+ </div>`,'private-album-sheet');
+
+ if(tab==='mine')bindPrivateAlbumUpload(false);
+}
+
+function bindPrivateAlbumUpload(isMember,memberPhotos=[]){
+ const input=sheet.querySelector('#pa-upload-input');
+ const statusEl=sheet.querySelector('.pa-status');
+ if(!input)return;
+ input.onchange=async()=>{
+  const file=input.files?.[0];
+  input.value='';
+  if(!file)return;
+  if(statusEl){statusEl.hidden=false;statusEl.textContent='正在处理并压缩照片…';applyLanguage(statusEl)}
+  try{
+   const dataUrl=await preparePrivatePhoto(file);
+   if(isMember){
+    const slot=nextPrivateSlot(memberPhotos);
+    if(slot==null){toast('私密相册最多保存 5 张照片');return}
+    if(statusEl){statusEl.textContent='正在加密上传至私密槽位…';applyLanguage(statusEl)}
+    await kinService.privateAlbum.uploadOwn(dataUrl,slot);
+    toast('已上传私密照，审核通过后即可共享');
+    openPrivateAlbumSheet('mine');
+    return;
+   }
+   const album=localPrivateAlbum();
+   const res=addLocalPrivatePhoto(album,dataUrl);
+   if(!res.ok){
+    if(statusEl){statusEl.hidden=false;statusEl.textContent=res.error;applyLanguage(statusEl)}
+    return;
+   }
+   if(!save()){
+    removeLocalPrivatePhoto(album,res.photo.id);
+    if(statusEl){statusEl.hidden=false;statusEl.textContent='本机存储空间不足，请删除旧照片后重试。';applyLanguage(statusEl)}
+    return;
+   }
+   if(page==='profile')render();
+   openPrivateAlbumSheet('mine');
+   toast('已添加到私密相册');
+  }catch(err){
+   if(statusEl){statusEl.hidden=false;statusEl.textContent=err?.message||'照片上传失败，请重试。';applyLanguage(statusEl)}
+  }
+ };
+}
+
+function openPickPrivateAlbumPeerSheet(){
+ const candidates=people.filter(p=>(state.matched.includes(p.id)||state.nearbyChats?.includes(p.id))&&!(state.blocked||[]).includes(p.id)&&!(state.unmatched||[]).includes(p.id));
+ const album=!kinService?.member?localPrivateAlbum():null;
+ openSheet('选择分享对象',`<div class="pa-peer-picker">
+  <p class="pa-picker-intro">选择一位已匹配或正在聊天的好友，自定义本次开放的私密照片张数。</p>
+  ${candidates.length?`<ul class="pa-peer-list">${candidates.map(p=>{
+   const sharedCount=album?activeGrantPhotos(album,p.id).length:0;
+   const online=personOnline(p.id);
+   return `<li><button type="button" class="pa-peer-row" data-action="share-private-album" data-id="${p.id}">
+    <span class="pa-peer-avatar"><img class="avatar" src="${escape(resolveAsset(p.photo))}" alt="">${online?'<i class="presence-dot" aria-hidden="true"></i>':''}</span>
+    <span class="pa-peer-copy"><strong data-no-i18n>${escape(p.name)}<span>${p.age}</span></strong><small>${sharedCount?`已开放 ${sharedCount} 张私密照`:'尚未开放私密相册'}</small></span>
+    <span class="pa-peer-tag${sharedCount?' is-shared':''}">${sharedCount?'管理':'分享'} ${icon('chevron')}</span>
+   </button></li>`;
+  }).join('')}</ul>`:`<div class="pa-empty"><span class="pa-empty-icon">${icon('chat')}</span><h4>暂无可分享的好友</h4><p>和匹配对象或附近好友建立聊天后，即可向对方开放私密相册。</p></div>`}
+ </div>`,'private-share-sheet',{leading:`<button type="button" data-action="private-album" aria-label="返回私密相册">${icon('arrow')}</button>`});
+}
+
+function openSharePrivateAlbumSheet(peerKey,fallbackName=''){
+ const seq=++privateAlbumSeq;
+ releasePrivateAlbumSheetUrls();
+ const fromChat=Boolean(chatPerson()&&String(chatPerson().id)===String(peerKey));
+
+ if(kinService?.member){
+  if(!kinService.privateAlbum){toast('私密相册暂未接入当前环境');return}
+  openSheet('分享私密相册','<div class="pa-loading" role="status"><span class="pa-spinner" aria-hidden="true"></span><span>正在读取私密相册授权状态…</span></div>','private-share-sheet');
+  kinService.privateAlbum.readSelection(peerKey).then(data=>{
+   if(seq!==privateAlbumSeq||!sheet.open||!sheet.classList.contains('private-share-sheet')){
+    kinService.privateAlbum.releaseUrls(data.urls);
+    return;
+   }
+   privateAlbumSheetUrls=data.urls;
+   const targetName=data.name||fallbackName||'好友';
+   if(!data.photos.length){
+    sheet.querySelector('.sheet-body').innerHTML=inlineMarkup`<div class="pa-empty"><span class="pa-empty-icon">${icon('album')}</span><h4>暂无可分享的私密照片</h4><p>请先在私密相册上传照片，审核通过后即可按张授权给 ${escape(targetName)}。</p><button type="button" class="btn primary" data-action="private-album">管理私密相册</button></div>`;
+    applyLanguage(sheet);
+    return;
+   }
+   const activeSet=new Set(data.active&&Array.isArray(data.selected)?data.selected:data.photos.map(p=>p.id));
+   renderSharePickerBody({
+    targetName,
+    targetAvatar:null,
+    photos:data.photos,
+    selectedIds:[...activeSet],
+    isActive:Boolean(data.active),
+    onSubmit:async chosen=>{
+     await kinService.privateAlbum.saveGrant(peerKey,{revision:data.revision,main:data.main,photos:chosen});
+     toast(data.active?`已更新给 ${targetName} 的私密相册（${chosen.length} 张）`:`已向 ${targetName} 开放 ${chosen.length} 张私密照`);
+     if(fromChat)closeSheet();
+     else openPrivateAlbumSheet('sent');
+    },
+    onRevoke:async()=>{
+     const status=await kinService.privateAlbum.revokeGrant(peerKey,data.revision);
+     if(status==='revoked'||status==='inactive'){
+      toast(`已撤回 ${targetName} 的私密相册权限`);
+      if(fromChat)closeSheet();
+      else openPrivateAlbumSheet('sent');
+     }else if(status==='active'){
+      toast('撤回未生效，请重试');
+     }else{
+      toast('暂无法确认撤回状态，请稍后刷新核对');
+     }
+    }
+   });
+  }).catch(err=>{
+   if(seq!==privateAlbumSeq||!sheet.open)return;
+   const msg=err?.status===404?'对方资料已不可用或已更改主照片，无法授权。':err?.status===403?'请先确认账号及主照片审核状态。':'暂时无法读取授权状态，请稍后重试。';
+   sheet.querySelector('.sheet-body').innerHTML=inlineMarkup`<div class="pa-empty"><p>${msg}</p><button type="button" class="btn" data-action="close">关闭</button></div>`;
+   applyLanguage(sheet);
+  });
+  return;
+ }
+
+ /* ---- Demo / Local Preview Mode ---- */
+ const p=person(Number(peerKey));
+ if(!p||(state.blocked||[]).includes(p.id))return;
+ const album=localPrivateAlbum();
+ const approved=album.photos.filter(ph=>ph.status==='approved');
+ if(!approved.length){
+  openSheet(`分享给 ${escape(p.name)}`,`<div class="pa-empty"><span class="pa-empty-icon">${icon('album')}</span><h4>私密相册还是空的</h4><p>先上传 1～5 张私密照片，即可在聊天中一键开放给 ${escape(p.name)}。</p><button type="button" class="btn primary" data-action="private-album">去添加私密照</button></div>`,'private-share-sheet');
+  return;
+ }
+ const currentPhotos=activeGrantPhotos(album,p.id);
+ const isActive=currentPhotos.length>0;
+ const initialSelected=isActive?currentPhotos.map(ph=>ph.id):approved.map(ph=>ph.id);
+
+ openSheet(isActive?`管理给 ${escape(p.name)} 的授权`:`分享私密相册给 ${escape(p.name)}`,'','private-share-sheet');
+ renderSharePickerBody({
+  targetName:p.name,
+  targetAvatar:resolveAsset(p.photo),
+  photos:approved.map(ph=>({...ph,src:resolveAsset(ph.src)})),
+  selectedIds:initialSelected,
+  isActive,
+  onSubmit:async chosen=>{
+   const res=grantPrivateAlbum(album,p.id,chosen);
+   if(!res.ok){toast(res.error);return}
+   if(!state.messages[p.id])state.messages[p.id]=[];
+   const list=state.messages[p.id];
+   const lastMsg=list.at(-1);
+   const existingLiveIdx=isActive?list.findLastIndex(m=>m&&typeof m==='object'&&m.type==='private-album'&&m.sender==='mine'&&!m.deleted):-1;
+   if(existingLiveIdx>=0){
+    list[existingLiveIdx]={...list[existingLiveIdx],albumMeta:{count:chosen.length,revision:res.grant.revision}};
+   }else if(lastMsg&&typeof lastMsg==='object'&&lastMsg.type==='private-album'&&lastMsg.sender==='mine'&&!lastMsg.deleted){
+    list[list.length-1]={...lastMsg,albumMeta:{count:chosen.length,revision:res.grant.revision},sentAt:new Date().toISOString()};
+   }else{
+    list.push({
+     id:`mine-album-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+     sender:'mine',
+     type:'private-album',
+     text:'[私密相册]',
+     albumMeta:{count:chosen.length,revision:res.grant.revision},
+     sentAt:new Date().toISOString()
+    });
+   }
+   save();
+   if(fromChat){
+    closeSheet();
+    refreshChatMessages(p,{scrollToBottom:true});
+   }else{
+    render();
+    openPrivateAlbumSheet('sent');
+   }
+   toast(isActive?`已更新给 ${p.name} 的私密相册（${chosen.length} 张）`:`已向 ${p.name} 发送私密相册（${chosen.length} 张）`);
+  },
+  onRevoke:async()=>{
+   revokePrivateAlbum(album,p.id);
+   save();
+   if(fromChat){
+    closeSheet();
+    refreshChatMessages(p);
+   }else{
+    render();
+    openPrivateAlbumSheet('sent');
+   }
+   toast(`已撤回 ${p.name} 的私密相册权限`);
+  }
+ });
+}
+
+function renderSharePickerBody({targetName,targetAvatar,photos,selectedIds,isActive,onSubmit,onRevoke}){
+ const selected=new Set(selectedIds);
+ const body=sheet.querySelector('.sheet-body');
+ if(!body)return;
+ body.innerHTML=inlineMarkup`<div class="pa-share-composer">
+  <div class="pa-share-target">
+   ${targetAvatar?`<img class="avatar" src="${escape(targetAvatar)}" alt="">`:`<span class="pa-share-avatar-fallback" aria-hidden="true">${escape((targetName||'?').slice(0,1).toUpperCase())}</span>`}
+   <div class="pa-share-target-copy">
+    <strong>${isActive?'已向':'即将向'} <span data-no-i18n>${escape(targetName)}</span> 开放</strong>
+    <small>${isActive?`当前已开放 ${selected.size} 张 · 可随时增减或撤回`:'勾选本次要开放的照片，发送后随时可一键撤回'}</small>
+   </div>
+   <button type="button" class="pa-select-all" id="pa-select-all">${selected.size===photos.length?'取消全选':'全选'}</button>
+  </div>
+  <div class="pa-pick-grid" role="group" aria-label="选择要分享的私密照片">
+   ${photos.map((ph,idx)=>`<label class="pa-pick-tile${selected.has(ph.id)?' is-checked':''}">
+    <input type="checkbox" value="${escape(ph.id)}"${selected.has(ph.id)?' checked':''}>
+    <img src="${escape(ph.src)}" alt="${escape(ph.caption||`私密照 ${idx+1}`)}">
+    <span class="pa-pick-check" aria-hidden="true">${icon('check')}</span>
+   </label>`).join('')}
+  </div>
+  <div class="pa-shield-note">${icon('shield')}<span>对方仅可在私密暗房中查看，切出界面自动隐藏；你随时可以收回全部访问权限。</span></div>
+  <div class="pa-share-footer">
+   <button type="button" class="btn primary pa-share-submit" id="pa-share-submit"${selected.size?'':' disabled'}>${icon('send')}<span>${isActive?`更新授权（${selected.size} 张）`:`发送私密相册（${selected.size} 张）`}</span></button>
+   ${isActive?`<button type="button" class="btn pa-share-revoke" id="pa-share-revoke">${icon('lock')}<span>撤回 ${escape(targetName)} 的访问权限</span></button>`:''}
+  </div>
+ </div>`;
+ applyLanguage(sheet);
+
+ const inputs=[...body.querySelectorAll('.pa-pick-tile input[type="checkbox"]')];
+ const submitBtn=body.querySelector('#pa-share-submit');
+ const revokeBtn=body.querySelector('#pa-share-revoke');
+ const selectAllBtn=body.querySelector('#pa-select-all');
+
+ const syncPicker=()=>{
+  const chosen=inputs.filter(i=>i.checked).map(i=>i.value);
+  for(const inp of inputs)inp.closest('.pa-pick-tile')?.classList.toggle('is-checked',inp.checked);
+  const lang=langConfig().language;
+  submitBtn.disabled=chosen.length===0;
+  submitBtn.querySelector('span').textContent=translateText(isActive?`更新授权（${chosen.length} 张）`:`发送私密相册（${chosen.length} 张）`,lang);
+  selectAllBtn.textContent=translateText(chosen.length===inputs.length?'取消全选':'全选',lang);
+ };
+
+ for(const inp of inputs)inp.addEventListener('change',syncPicker);
+ selectAllBtn.addEventListener('click',()=>{
+  const allChecked=inputs.every(i=>i.checked);
+  for(const inp of inputs)inp.checked=!allChecked;
+  syncPicker();
+ });
+ submitBtn.addEventListener('click',async()=>{
+  const chosen=inputs.filter(i=>i.checked).map(i=>i.value);
+  if(!chosen.length)return;
+  submitBtn.disabled=true;
+  if(revokeBtn)revokeBtn.disabled=true;
+  try{await onSubmit(chosen)}
+  catch(err){
+   submitBtn.disabled=false;
+   if(revokeBtn)revokeBtn.disabled=false;
+   toast(err?.status===412?'授权状态已变化，请关闭后重新打开':err?.status===404?'对方资料已不可用':'操作未确认，请重试');
+  }
+ });
+ revokeBtn?.addEventListener('click',async()=>{
+  submitBtn.disabled=true;
+  revokeBtn.disabled=true;
+  try{await onRevoke()}
+  catch{
+   submitBtn.disabled=false;
+   revokeBtn.disabled=false;
+   toast('撤回请求失败，请重试');
+  }
+ });
+}
+
+function getPrivateViewerDialog(){
+ let dlg=document.getElementById('private-album-viewer');
+ if(!dlg){
+  dlg=document.createElement('dialog');
+  dlg.id='private-album-viewer';
+  dlg.className='private-viewer-dialog';
+  dlg.setAttribute('aria-label','私密相册暗房浏览');
+  document.body.appendChild(dlg);
+ }
+ return dlg;
+}
+
+function closePrivateAlbumViewer(reasonToast=''){
+ if(privateViewerCleanup){
+  const fn=privateViewerCleanup;
+  privateViewerCleanup=null;
+  fn();
+ }
+ const dlg=document.getElementById('private-album-viewer');
+ if(dlg){
+  for(const img of dlg.querySelectorAll('img'))img.removeAttribute('src');
+  if(dlg.open)dlg.close();
+  dlg.innerHTML='';
+ }
+ if(reasonToast)toast(reasonToast);
+}
+
+function openPrivateAlbumViewer({ownerName,ownerAvatar='',title,photos=[],startIndex=0,isOwn=false,memberRemote=null}){
+ closePrivateAlbumViewer();
+ if(!photos.length)return;
+ const dlg=getPrivateViewerDialog();
+ let idx=Math.max(0,Math.min(photos.length-1,Number(startIndex)||0));
+ let closed=false;
+ let pollTimer=null;
+ const fetchedCache=new Map(); // idx -> { url, revoke }
+ const viewerTag=`${state.profile?.name||'Kin'} · Kin Private`;
+
+ dlg.innerHTML=inlineMarkup`<div class="pv-shell">
+  <header class="pv-head">
+   <div class="pv-owner">
+    ${ownerAvatar?`<img class="avatar" src="${escape(ownerAvatar)}" alt="">`:`<span class="pv-owner-badge" aria-hidden="true">${icon('lock')}</span>`}
+    <div class="pv-owner-copy">
+     <strong data-no-i18n>${escape(title||`${ownerName} 的私密相册`)}</strong>
+     <small class="pv-counter" data-no-i18n>${idx+1} / ${photos.length}</small>
+    </div>
+   </div>
+   <div class="pv-head-right">
+    <span class="pv-shield-pill">${icon('shield')}<span>${isOwn?'仅自己预览':'私密浏览'}</span></span>
+    <button type="button" class="pv-close" data-pv-action="close" aria-label="关闭私密相册">${icon('close')}</button>
+   </div>
+  </header>
+  <div class="pv-stage" id="pv-stage">
+   <div class="pv-loading" id="pv-loading" hidden><span class="pa-spinner" aria-hidden="true"></span><span>正在安全读取私密照片…</span></div>
+   <img class="pv-img" id="pv-img" alt="私密照片" draggable="false">
+   <div class="pv-watermark" aria-hidden="true" data-no-i18n>
+    <span>${escape(viewerTag)}</span><span>${escape(viewerTag)}</span><span>${escape(viewerTag)}</span>
+    <span>${escape(viewerTag)}</span><span>${escape(viewerTag)}</span><span>${escape(viewerTag)}</span>
+   </div>
+   ${photos.length>1?`<button type="button" class="pv-nav is-prev" data-pv-action="prev" aria-label="上一张">${icon('arrow')}</button><button type="button" class="pv-nav is-next" data-pv-action="next" aria-label="下一张">${icon('chevron')}</button>`:''}
+  </div>
+  <p class="pv-caption" id="pv-caption" hidden></p>
+  ${photos.length>1?`<div class="pv-strip" id="pv-strip" role="tablist" aria-label="私密照片缩略图">${photos.map((ph,i)=>`<button type="button" class="pv-thumb${i===idx?' is-active':''}" data-pv-index="${i}" aria-label="第 ${i+1} 张">${ph.src?`<img src="${escape(ph.src)}" alt="" draggable="false">`:`<span>${i+1}</span>`}</button>`).join('')}</div>`:''}
+  <footer class="pv-foot">${icon('lock')}<span>请勿截屏或转发 · 切出页面将自动关闭并隐藏照片</span></footer>
+ </div>`;
+ applyLanguage(dlg);
+
+ const imgEl=dlg.querySelector('#pv-img');
+ const loadEl=dlg.querySelector('#pv-loading');
+ const capEl=dlg.querySelector('#pv-caption');
+ const counterEl=dlg.querySelector('.pv-counter');
+ const stageEl=dlg.querySelector('#pv-stage');
+ const thumbEls=[...dlg.querySelectorAll('.pv-thumb')];
+ const prevBtn=dlg.querySelector('.pv-nav.is-prev');
+ const nextBtn=dlg.querySelector('.pv-nav.is-next');
+
+ let loadGen=0;
+ async function showSlide(nextIdx){
+  if(closed)return;
+  idx=Math.max(0,Math.min(photos.length-1,nextIdx));
+  const gen=++loadGen;
+  counterEl.textContent=`${idx+1} / ${photos.length}`;
+  thumbEls.forEach((btn,i)=>btn.classList.toggle('is-active',i===idx));
+  if(prevBtn)prevBtn.disabled=idx===0;
+  if(nextBtn)nextBtn.disabled=idx===photos.length-1;
+  const item=photos[idx];
+  if(item.caption){
+   capEl.textContent=item.caption;
+   capEl.hidden=false;
+  }else{
+   capEl.hidden=true;
+   capEl.textContent='';
+  }
+
+  if(memberRemote){
+   const cached=fetchedCache.get(idx);
+   if(cached){
+    loadEl.hidden=true;
+    imgEl.hidden=false;
+    imgEl.src=cached.url;
+    return;
+   }
+   imgEl.hidden=true;
+   imgEl.removeAttribute('src');
+   loadEl.hidden=false;
+   try{
+    const fetched=await kinService.privateAlbum.fetchReceivedPhoto(memberRemote.ownerUuid,memberRemote.revision,item.id);
+    if(closed||gen!==loadGen){fetched.revoke();return}
+    fetchedCache.set(idx,fetched);
+    loadEl.hidden=true;
+    imgEl.hidden=false;
+    imgEl.src=fetched.url;
+   }catch{
+    if(!closed)closePrivateAlbumViewer('私密相册已不可访问或已被撤回');
+   }
+   return;
+  }
+
+  loadEl.hidden=true;
+  imgEl.hidden=false;
+  imgEl.src=item.src;
+ }
+
+ const onClick=e=>{
+  const actBtn=e.target.closest('[data-pv-action]');
+  if(actBtn){
+   const act=actBtn.dataset.pvAction;
+   if(act==='close')closePrivateAlbumViewer();
+   else if(act==='prev')void showSlide(idx-1);
+   else if(act==='next')void showSlide(idx+1);
+   return;
+  }
+  const thumb=e.target.closest('[data-pv-index]');
+  if(thumb)void showSlide(Number(thumb.dataset.pvIndex));
+ };
+ const onKey=e=>{
+  if(e.key==='ArrowLeft'){e.preventDefault();void showSlide(idx-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();void showSlide(idx+1)}
+  else if(e.key==='Escape'){e.preventDefault();closePrivateAlbumViewer()}
+ };
+ const blockSave=e=>e.preventDefault();
+ let swipeStartX=null;
+ const onPointerDown=e=>{if(e.isPrimary)swipeStartX=e.clientX};
+ const onPointerUp=e=>{
+  if(swipeStartX==null)return;
+  const dx=e.clientX-swipeStartX;
+  swipeStartX=null;
+  if(Math.abs(dx)>44)void showSlide(dx<0?idx+1:idx-1);
+ };
+ const onHide=()=>{if(document.hidden&&!closed)closePrivateAlbumViewer()};
+ const onOffline=()=>{if(!closed)closePrivateAlbumViewer('网络已断开，已自动关闭私密浏览')};
+ const onPageHide=()=>{if(!closed)closePrivateAlbumViewer()};
+ const onCancel=e=>{e.preventDefault();closePrivateAlbumViewer()};
+
+ dlg.addEventListener('click',onClick);
+ dlg.addEventListener('keydown',onKey);
+ dlg.addEventListener('contextmenu',blockSave);
+ dlg.addEventListener('dragstart',blockSave);
+ dlg.addEventListener('cancel',onCancel);
+ stageEl.addEventListener('pointerdown',onPointerDown);
+ stageEl.addEventListener('pointerup',onPointerUp);
+ document.addEventListener('visibilitychange',onHide);
+ window.addEventListener('offline',onOffline);
+ window.addEventListener('pagehide',onPageHide);
+
+ if(memberRemote&&kinService?.privateAlbum){
+  pollTimer=setInterval(async()=>{
+   if(closed)return;
+   try{
+    const ok=await kinService.privateAlbum.checkReceivedAccess(memberRemote.ownerUuid,memberRemote.revision,photos[idx].id);
+    if(!ok&&!closed)closePrivateAlbumViewer('对方已撤回私密相册权限');
+   }catch{
+    if(!closed)closePrivateAlbumViewer('对方已撤回私密相册权限');
+   }
+  },10000);
+ }
+
+ privateViewerCleanup=()=>{
+  closed=true;
+  if(pollTimer){clearInterval(pollTimer);pollTimer=null}
+  for(const entry of fetchedCache.values())entry.revoke();
+  fetchedCache.clear();
+  dlg.removeEventListener('click',onClick);
+  dlg.removeEventListener('keydown',onKey);
+  dlg.removeEventListener('contextmenu',blockSave);
+  dlg.removeEventListener('dragstart',blockSave);
+  dlg.removeEventListener('cancel',onCancel);
+  stageEl.removeEventListener('pointerdown',onPointerDown);
+  stageEl.removeEventListener('pointerup',onPointerUp);
+  document.removeEventListener('visibilitychange',onHide);
+  window.removeEventListener('offline',onOffline);
+  window.removeEventListener('pagehide',onPageHide);
+ };
+
+ dlg.showModal();
+ void showSlide(idx);
 }
 
 const actions={
@@ -21425,6 +23520,167 @@ syncRoute();
   else navigate('profile');
  },
  'blocklist-settings':openBlocklistSettings,
+ 'private-album'(){openPrivateAlbumSheet('mine')},
+ 'private-album-tab'(tab){openPrivateAlbumSheet(tab)},
+ 'pick-private-album-peer'(){openPickPrivateAlbumPeerSheet()},
+ 'share-private-album'(id,btn){openSharePrivateAlbumSheet(id,btn?.dataset?.name||'')},
+ 'rename-private-album'(){
+  if(kinService?.member)return;
+  const album=localPrivateAlbum();
+  openSheet('修改私密相册名称',`<form id="pa-rename-form" class="pa-rename-form">
+   <label for="pa-title-input">相册名称（最多 20 字）</label>
+   <input id="pa-title-input" type="text" maxlength="20" value="${escape(album.title)}" placeholder="例如：周末胶片、健身记录">
+   <div class="decision-actions">
+    <button type="button" class="btn" data-action="private-album">返回</button>
+    <button type="submit" class="btn primary">保存名称</button>
+   </div>
+  </form>`,'private-share-sheet');
+  sheet.querySelector('#pa-rename-form')?.addEventListener('submit',e=>{
+   e.preventDefault();
+   album.title=sanitizeAlbumTitle(sheet.querySelector('#pa-title-input')?.value);
+   save();
+   openPrivateAlbumSheet('mine');
+   toast('私密相册名称已更新');
+  });
+ },
+ async 'delete-private-photo'(photoId){
+  if(!photoId)return;
+  if(kinService?.member&&kinService.privateAlbum){
+   try{
+    await kinService.privateAlbum.deleteOwn(photoId);
+    toast('已删除私密照片');
+    openPrivateAlbumSheet('mine');
+   }catch{
+    toast('删除失败，请稍后重试');
+   }
+   return;
+  }
+  const album=localPrivateAlbum();
+  if(!removeLocalPrivatePhoto(album,photoId))return;
+  save();
+  if(page==='profile')render();
+  openPrivateAlbumSheet('mine');
+  toast('已删除该私密照并同步更新授权');
+ },
+ async 'revoke-private-album'(peerId,btn){
+  if(!peerId)return;
+  if(kinService?.member&&kinService.privateAlbum){
+   const rev=btn?.dataset?.rev||'';
+   const name=btn?.dataset?.name||'对方';
+   const status=await kinService.privateAlbum.revokeGrant(peerId,rev).catch(()=>'unknown');
+   if(status==='revoked'||status==='inactive'){
+    toast(`已撤回 ${name} 的私密相册权限`);
+    openPrivateAlbumSheet('sent');
+   }else if(status==='active'){
+    toast('撤回未生效，请重试');
+   }else{
+    toast('暂无法确认撤回状态，请刷新核对');
+   }
+   return;
+  }
+  const album=localPrivateAlbum();
+  const p=person(Number(peerId));
+  revokePrivateAlbum(album,peerId);
+  save();
+  const activeChat=chatPerson();
+  if(activeChat&&String(activeChat.id)===String(peerId)){
+   refreshChatMessages(activeChat);
+  }else if(sheet.open&&sheet.classList.contains('private-album-sheet')){
+   openPrivateAlbumSheet(privateAlbumTab);
+  }
+  if(page==='profile')render();
+  toast(p?`已撤回 ${p.name} 的私密相册权限`:'已撤回私密相册权限');
+ },
+ 'revoke-all-private-albums'(){
+  if(kinService?.member)return;
+  const album=localPrivateAlbum();
+  const count=Object.keys(album.grants||{}).length;
+  if(!count){toast('当前没有已共享的对象');return}
+  openSheet('确认一键全部撤回？',`<p>撤回后，当前已获授权的 <strong>${count}</strong> 位好友将立即无法继续查看你的私密相册。</p><div class="decision-actions">
+   <button type="button" class="btn" data-action="private-album-tab" data-id="${escape(privateAlbumTab)}">取消</button>
+   <button type="button" class="btn safety-danger" data-action="confirm-revoke-all-private-albums">全部撤回</button>
+  </div>`,'safety-sheet');
+ },
+ 'confirm-revoke-all-private-albums'(){
+  if(kinService?.member)return;
+  const album=localPrivateAlbum();
+  const count=revokeAllPrivateAlbums(album);
+  save();
+  if(page==='profile')render();
+  openPrivateAlbumSheet(privateAlbumTab);
+  toast(`已收回全部 ${count} 人的私密相册权限`);
+ },
+ 'open-private-viewer'(spec){
+  if(!spec)return;
+  const parts=String(spec).split(':');
+  if(parts[0]==='member-mine'){
+   const startIndex=Number(parts[1])||0;
+   const viewable=memberPrivateOwnPhotosCache.filter(ph=>ph.src);
+   if(!viewable.length)return;
+   openPrivateAlbumViewer({
+    ownerName:state.profile.name,
+    ownerAvatar:ownAvatarSrc(),
+    title:'我的私密相册',
+    photos:viewable.map(ph=>({id:ph.id,src:ph.src,caption:privatePhotoStatusLabel(ph.status)})),
+    startIndex:Math.min(startIndex,viewable.length-1),
+    isOwn:true
+   });
+   return;
+  }
+  const album=localPrivateAlbum();
+  if(parts[0]==='mine'){
+   const startIndex=Number(parts[1])||0;
+   openPrivateAlbumViewer({
+    ownerName:state.profile.name,
+    ownerAvatar:resolveAsset(ownAvatarSrc()),
+    title:album.title,
+    photos:album.photos.map(ph=>({id:ph.id,src:resolveAsset(ph.src),caption:ph.caption})),
+    startIndex,
+    isOwn:true
+   });
+   return;
+  }
+  if(parts[0]==='grant'){
+   const peerId=Number(parts[1]), startIndex=Number(parts[2])||0;
+   const livePhotos=activeGrantPhotos(album,peerId);
+   if(!livePhotos.length){toast('私密相册权限已撤回');return}
+   openPrivateAlbumViewer({
+    ownerName:state.profile.name,
+    ownerAvatar:resolveAsset(ownAvatarSrc()),
+    title:album.title,
+    photos:livePhotos.map(ph=>({id:ph.id,src:resolveAsset(ph.src),caption:ph.caption})),
+    startIndex,
+    isOwn:true
+   });
+   return;
+  }
+  if(parts[0]==='received'){
+   const ownerId=Number(parts[1]), startIndex=Number(parts[2])||0;
+   const rec=album.received.find(r=>Number(r.ownerId)===ownerId);
+   if(!rec||!rec.photos.length||(state.blocked||[]).includes(ownerId)){toast('该私密相册已不可查看');return}
+   const owner=person(ownerId);
+   openPrivateAlbumViewer({
+    ownerName:rec.name||owner?.name||'好友',
+    ownerAvatar:owner?resolveAsset(owner.photo):'',
+    title:rec.title||`${rec.name||owner?.name||'好友'} 的私密相册`,
+    photos:rec.photos.map(ph=>({id:ph.id,src:resolveAsset(ph.src),caption:ph.caption})),
+    startIndex,
+    isOwn:false
+   });
+  }
+ },
+ 'open-member-received-viewer'(ownerUuid){
+  const item=memberPrivateReceivedCache.get(ownerUuid);
+  if(!item||!Array.isArray(item.photos)||!item.photos.length){toast('该私密相册已不可查看');return}
+  openPrivateAlbumViewer({
+   ownerName:item.name||'好友',
+   title:`${item.name||'好友'} 的私密相册`,
+   photos:item.photos.map(id=>({id,src:''})),
+   startIndex:0,
+   isOwn:false,
+   memberRemote:{ownerUuid:item.id,revision:item.revision}
+  });
+ },
  async 'unblock-person'(id){
   const pid=Number(id),p=person(pid)||extraPersonById(pid);
   if(!Array.isArray(state.blocked)||!state.blocked.includes(pid))return;
@@ -21878,7 +24134,9 @@ if(kinService?.watchInbox){
   inboxAwaitingSession=false
   if(!navigator.onLine&&(liveThread||page==='messages'))kinService.recheckOnReconnect?.()
   if(liveThread)suspendChat()
-  if(sheet.querySelector('.delete-msg-preview,[data-chat-content],[data-action=answer-contact]')){
+  if(sheet.querySelector('.delete-msg-preview,[data-chat-content],[data-action=answer-contact],.private-album-flow,.pa-share-composer')){
+   closePrivateAlbumViewer()
+   releasePrivateAlbumSheetUrls()
    if(sheet.open)closeSheet()
    sheet.replaceChildren()
    contactDecision=null
