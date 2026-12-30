@@ -1,12 +1,12 @@
 {
   "id": "./prototype.html",
-  "name": "Kin",
-  "short_name": "Kin",
+  "name": "Eliomer",
+  "short_name": "Eliomer",
   "start_url": "./prototype.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#fbfbfd",
+  "background_color": "#f7f5fa",
+  "theme_color": "#2e2142",
   "icons": [
     {
       "src": "./kin-ink-180.png",
