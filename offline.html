@@ -25,16 +25,16 @@
       z-index: 30;
       display: grid;
       place-items: center;
-      background: linear-gradient(155deg, #faf8fd 0%, #f5f0fb 55%, #ece4f8 100%);
+      background: radial-gradient(circle at 50% 38%, #fdfcff 0%, #f5f0fb 56%, #ebe2f8 100%);
       color: #2e2142;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 180ms ease-out, visibility 0s 180ms;
+      transition: opacity 260ms ease-out, visibility 0s 260ms;
     }
     :root[data-theme="dark"] #ink-loading {
-      background: linear-gradient(155deg, #1b1426 0%, #150f20 60%, #100b19 100%);
-      color: #f3eefb;
+      background: radial-gradient(circle at 50% 38%, #241936 0%, #171024 62%, #100b1a 100%);
+      color: #f4effb;
     }
     #ink-loading[data-active] {
       opacity: 1;
@@ -53,34 +53,129 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 15px;
+    }
+    #ink-loading .eliomer-boot-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 108px;
+      height: 108px;
+    }
+    #ink-loading .eliomer-boot-ripple {
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      border: 1.5px solid rgba(122, 82, 153, 0.36);
+      box-shadow: 0 0 28px rgba(214, 75, 122, 0.16);
+      opacity: 0;
+      pointer-events: none;
     }
     #ink-loading svg {
+      position: relative;
+      z-index: 1;
       display: block;
-      width: 96px;
-      height: 96px;
-      border-radius: 24px;
-      box-shadow: 0 14px 32px rgba(46, 33, 66, 0.22);
+      width: 104px;
+      height: 104px;
+      border-radius: 26px;
+      box-shadow: 0 18px 38px rgba(46, 33, 66, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    }
+    #ink-loading .eliomer-boot-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
     }
     #ink-loading .eliomer-boot-word {
-      font: 700 22px/1.1 Georgia, "Songti SC", serif;
-      letter-spacing: -0.02em;
+      font: 700 25px/1.1 Georgia, "Songti SC", serif;
+      letter-spacing: -0.015em;
     }
-    #ink-loading[data-active] .eliomer-boot-lockup {
-      animation: eliomer-boot-in 420ms cubic-bezier(.22,.8,.3,1) both;
+    #ink-loading .eliomer-boot-tag {
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: #7a5299;
+      opacity: 0.85;
     }
-    #ink-loading[data-active] .eliomer-heart-pulse {
+    :root[data-theme="dark"] #ink-loading .eliomer-boot-tag {
+      color: #c8b3eb;
+    }
+    /* Choreographed ceremonial entrance */
+    #ink-loading[data-active] svg {
+      animation: el-badge-in 420ms cubic-bezier(.22,.9,.32,1) both;
+    }
+    #ink-loading[data-active] .eliomer-boot-ripple {
+      animation: el-ripple 1150ms cubic-bezier(.16,.84,.44,1) 260ms both;
+    }
+    #ink-loading[data-active] .el-man-left {
+      animation: el-approach-left 560ms cubic-bezier(.22,.95,.36,1) 140ms both;
+    }
+    #ink-loading[data-active] .el-man-right {
+      animation: el-approach-right 560ms cubic-bezier(.22,.95,.36,1) 140ms both;
+    }
+    #ink-loading[data-active] .el-heart-aura {
       transform-box: fill-box;
       transform-origin: center;
-      animation: eliomer-pulse 1.5s ease-in-out infinite;
+      animation: el-aura-bloom 520ms ease-out 500ms both;
     }
-    @keyframes eliomer-boot-in {
-      from { opacity: 0; transform: translateY(8px) scale(0.95); }
+    #ink-loading[data-active] .el-heart-core {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation:
+        el-heart-bloom 460ms cubic-bezier(.34,1.56,.64,1) 520ms both,
+        el-heart-beat 1300ms ease-in-out 1000ms infinite;
+    }
+    #ink-loading[data-active] .el-star-spark {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: el-star-twinkle 460ms cubic-bezier(.34,1.56,.64,1) 660ms both;
+    }
+    #ink-loading[data-active] .eliomer-boot-word {
+      animation: el-word-reveal 520ms cubic-bezier(.22,.85,.32,1) 540ms both;
+    }
+    #ink-loading[data-active] .eliomer-boot-tag {
+      animation: el-tag-reveal 460ms ease-out 760ms both;
+    }
+    @keyframes el-badge-in {
+      from { opacity: 0; transform: translateY(10px) scale(0.88); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    @keyframes eliomer-pulse {
-      0%, 100% { transform: scale(1); opacity: 0.96; }
-      50% { transform: scale(1.09); opacity: 1; }
+    @keyframes el-ripple {
+      0% { opacity: 0; transform: scale(0.92); }
+      25% { opacity: 0.65; }
+      100% { opacity: 0; transform: scale(1.48); }
+    }
+    @keyframes el-approach-left {
+      from { opacity: 0.15; transform: translateX(-34px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes el-approach-right {
+      from { opacity: 0.15; transform: translateX(34px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes el-aura-bloom {
+      from { opacity: 0; transform: scale(0.35); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes el-heart-bloom {
+      0% { opacity: 0; transform: scale(0.2); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes el-heart-beat {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+    }
+    @keyframes el-star-twinkle {
+      0% { opacity: 0; transform: scale(0.15) rotate(-40deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    @keyframes el-word-reveal {
+      from { opacity: 0; transform: translateY(9px); letter-spacing: 0.12em; }
+      to { opacity: 1; transform: translateY(0); letter-spacing: -0.015em; }
+    }
+    @keyframes el-tag-reveal {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 0.85; transform: translateY(0); }
     }
     #ink-status {
       position: absolute;
@@ -93,7 +188,7 @@
     #ink-retry { display: none; }
     #ink-loading[data-failed] #ink-retry {
       position: absolute;
-      top: calc(50% + 92px);
+      top: calc(50% + 108px);
       display: block;
       padding: 10px 18px;
       border-radius: 22px;
@@ -9630,46 +9725,61 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
 <body>
   <div id="ink-loading" data-active data-booting>
     <div class="eliomer-boot-lockup" aria-hidden="true">
-      <svg viewBox="0 0 512 512" focusable="false">
-        <defs>
-          <linearGradient id="boot_bg" x1="12%" y1="6%" x2="88%" y2="96%">
-            <stop offset="0%" stop-color="#3F2E5E"/>
-            <stop offset="52%" stop-color="#2E2142"/>
-            <stop offset="100%" stop-color="#1D132E"/>
-          </linearGradient>
-          <radialGradient id="boot_glow" cx="30%" cy="22%" r="68%">
-            <stop offset="0%" stop-color="#7A5299" stop-opacity="0.30"/>
-            <stop offset="65%" stop-color="#2E2142" stop-opacity="0"/>
-          </radialGradient>
-          <linearGradient id="boot_w" gradientUnits="userSpaceOnUse" x1="90" y1="110" x2="245" y2="400">
-            <stop offset="0%" stop-color="#FFFFFF"/>
-            <stop offset="100%" stop-color="#EAE2F8"/>
-          </linearGradient>
-          <linearGradient id="boot_l" gradientUnits="userSpaceOnUse" x1="265" y1="110" x2="425" y2="400">
-            <stop offset="0%" stop-color="#EDE4FC"/>
-            <stop offset="100%" stop-color="#B091DB"/>
-          </linearGradient>
-          <linearGradient id="boot_r" x1="20%" y1="0%" x2="80%" y2="100%">
-            <stop offset="0%" stop-color="#F3719D"/>
-            <stop offset="100%" stop-color="#C63A6A"/>
-          </linearGradient>
-          <clipPath id="boot_disc"><circle cx="256" cy="256" r="168"/></clipPath>
-        </defs>
-        <rect width="512" height="512" rx="116" fill="url(#boot_bg)"/>
-        <rect width="512" height="512" rx="116" fill="url(#boot_glow)"/>
-        <circle cx="256" cy="256" r="172" fill="#463368" opacity="0.34"/>
-        <g clip-path="url(#boot_disc)">
-          <path d="M 74 432 L 74 148 C 102 106, 152 98, 192 114 C 209 121, 224 131, 227 146 C 228 152, 220 155, 214 157 C 211 167, 213 179, 215 189 C 215 194, 212 198, 214 202 L 235 227 C 237 230, 235 234, 229 235 L 219 236 C 222 241, 225 244, 222 248 C 220 250, 217 251, 217 252 C 222 255, 223 259, 219 262 C 216 264, 215 267, 218 273 C 221 279, 218 286, 209 288 L 178 291 C 172 292, 169 299, 171 312 C 174 329, 184 348, 196 364 L 222 432 Z" fill="url(#boot_w)"/>
-          <g transform="translate(512, -4) scale(-1, 1)">
-            <path d="M 74 438 L 74 148 C 102 106, 152 98, 192 114 C 209 121, 224 131, 227 146 C 228 152, 220 155, 214 157 C 211 167, 213 179, 215 189 C 215 194, 212 198, 214 202 L 235 227 C 237 230, 235 234, 229 235 L 219 236 C 222 241, 225 244, 222 248 C 220 250, 217 251, 217 252 C 222 255, 223 259, 219 262 C 216 264, 215 267, 218 273 C 221 279, 218 286, 209 288 L 178 291 C 172 292, 169 299, 171 312 C 174 329, 184 348, 196 364 L 222 438 Z" fill="url(#boot_l)"/>
+      <div class="eliomer-boot-stage">
+        <span class="eliomer-boot-ripple"></span>
+        <svg viewBox="0 0 512 512" focusable="false">
+          <defs>
+            <linearGradient id="boot_bg" x1="12%" y1="6%" x2="88%" y2="96%">
+              <stop offset="0%" stop-color="#3F2E5E"/>
+              <stop offset="52%" stop-color="#2E2142"/>
+              <stop offset="100%" stop-color="#1D132E"/>
+            </linearGradient>
+            <radialGradient id="boot_glow" cx="30%" cy="22%" r="68%">
+              <stop offset="0%" stop-color="#7A5299" stop-opacity="0.30"/>
+              <stop offset="65%" stop-color="#2E2142" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="boot_w" gradientUnits="userSpaceOnUse" x1="90" y1="110" x2="245" y2="400">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#EAE2F8"/>
+            </linearGradient>
+            <linearGradient id="boot_l" gradientUnits="userSpaceOnUse" x1="265" y1="110" x2="425" y2="400">
+              <stop offset="0%" stop-color="#EDE4FC"/>
+              <stop offset="100%" stop-color="#B091DB"/>
+            </linearGradient>
+            <linearGradient id="boot_r" x1="20%" y1="0%" x2="80%" y2="100%">
+              <stop offset="0%" stop-color="#F3719D"/>
+              <stop offset="100%" stop-color="#C63A6A"/>
+            </linearGradient>
+            <radialGradient id="boot_ra" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#D64B7A" stop-opacity="0.58"/>
+              <stop offset="100%" stop-color="#D64B7A" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="boot_disc"><circle cx="256" cy="256" r="168"/></clipPath>
+          </defs>
+          <rect width="512" height="512" rx="116" fill="url(#boot_bg)"/>
+          <rect width="512" height="512" rx="116" fill="url(#boot_glow)"/>
+          <circle cx="256" cy="256" r="172" fill="#463368" opacity="0.34"/>
+          <g clip-path="url(#boot_disc)">
+            <g class="el-man-left">
+              <path d="M 74 432 L 74 148 C 102 106, 152 98, 192 114 C 209 121, 224 131, 227 146 C 228 152, 220 155, 214 157 C 211 167, 213 179, 215 189 C 215 194, 212 198, 214 202 L 235 227 C 237 230, 235 234, 229 235 L 219 236 C 222 241, 225 244, 222 248 C 220 250, 217 251, 217 252 C 222 255, 223 259, 219 262 C 216 264, 215 267, 218 273 C 221 279, 218 286, 209 288 L 178 291 C 172 292, 169 299, 171 312 C 174 329, 184 348, 196 364 L 222 432 Z" fill="url(#boot_w)"/>
+            </g>
+            <g class="el-man-right">
+              <g transform="translate(512, -4) scale(-1, 1)">
+                <path d="M 74 438 L 74 148 C 102 106, 152 98, 192 114 C 209 121, 224 131, 227 146 C 228 152, 220 155, 214 157 C 211 167, 213 179, 215 189 C 215 194, 212 198, 214 202 L 235 227 C 237 230, 235 234, 229 235 L 219 236 C 222 241, 225 244, 222 248 C 220 250, 217 251, 217 252 C 222 255, 223 259, 219 262 C 216 264, 215 267, 218 273 C 221 279, 218 286, 209 288 L 178 291 C 172 292, 169 299, 171 312 C 174 329, 184 348, 196 364 L 222 438 Z" fill="url(#boot_l)"/>
+              </g>
+            </g>
+            <circle class="el-heart-aura" cx="256" cy="342" r="64" fill="url(#boot_ra)"/>
+            <g transform="translate(256, 342) scale(0.84)">
+              <path class="el-heart-core" d="M 0 36 C -4 32, -44 6, -44 -16 C -44 -34, -30 -44, -15 -44 C -5 -44, -1 -37, 0 -32 C 1 -37, 5 -44, 15 -44 C 30 -44, 44 -34, 44 -16 C 44 6, 4 32, 0 36 Z" fill="url(#boot_r)"/>
+            </g>
+            <path class="el-star-spark" d="M 256 148 Q 256 162 270 162 Q 256 162 256 176 Q 256 162 242 162 Q 256 162 256 148 Z" fill="#F06A97"/>
           </g>
-          <g class="eliomer-heart-pulse" transform="translate(256, 342) scale(0.84)">
-            <path d="M 0 36 C -4 32, -44 6, -44 -16 C -44 -34, -30 -44, -15 -44 C -5 -44, -1 -37, 0 -32 C 1 -37, 5 -44, 15 -44 C 30 -44, 44 -34, 44 -16 C 44 6, 4 32, 0 36 Z" fill="url(#boot_r)"/>
-          </g>
-          <path class="eliomer-heart-pulse" d="M 256 148 Q 256 162 270 162 Q 256 162 256 176 Q 256 162 242 162 Q 256 162 256 148 Z" fill="#F06A97"/>
-        </g>
-      </svg>
-      <span class="eliomer-boot-word">Eliomer</span>
+        </svg>
+      </div>
+      <div class="eliomer-boot-text">
+        <span class="eliomer-boot-word">Eliomer</span>
+        <span class="eliomer-boot-tag">遇见真实 · 慢慢靠近</span>
+      </div>
     </div>
     <span id="ink-status" role="status">Eliomer 正在加载</span>
     <button id="ink-retry" type="button" onclick="location.reload()">重新加载</button>
@@ -15327,7 +15437,7 @@ function finishPageLoad() {
  const image = app.querySelector('[data-route-image]');
  const pending = [];
  if (image && (!image.complete || image.naturalWidth)) pending.push(image.decode().catch(() => {}));
- if (replay) pending.push(new Promise(resolve => setTimeout(resolve, 1500)));
+ if (replay) pending.push(new Promise(resolve => setTimeout(resolve, 1850)));
 
  cancelInkWait();
  inkLoading.removeAttribute('data-booting');
