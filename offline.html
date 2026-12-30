@@ -80,25 +80,9 @@
       border-radius: 26px;
       box-shadow: 0 18px 38px rgba(46, 33, 66, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
     }
-    #ink-loading .eliomer-boot-text {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
     #ink-loading .eliomer-boot-word {
       font: 700 25px/1.1 Georgia, "Songti SC", serif;
       letter-spacing: -0.015em;
-    }
-    #ink-loading .eliomer-boot-tag {
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      color: #7a5299;
-      opacity: 0.85;
-    }
-    :root[data-theme="dark"] #ink-loading .eliomer-boot-tag {
-      color: #c8b3eb;
     }
     /* Choreographed ceremonial entrance */
     #ink-loading[data-active] svg {
@@ -132,9 +116,6 @@
     }
     #ink-loading[data-active] .eliomer-boot-word {
       animation: el-word-reveal 520ms cubic-bezier(.22,.85,.32,1) 540ms both;
-    }
-    #ink-loading[data-active] .eliomer-boot-tag {
-      animation: el-tag-reveal 460ms ease-out 760ms both;
     }
     @keyframes el-badge-in {
       from { opacity: 0; transform: translateY(10px) scale(0.88); }
@@ -173,10 +154,6 @@
       from { opacity: 0; transform: translateY(9px); letter-spacing: 0.12em; }
       to { opacity: 1; transform: translateY(0); letter-spacing: -0.015em; }
     }
-    @keyframes el-tag-reveal {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 0.85; transform: translateY(0); }
-    }
     #ink-status {
       position: absolute;
       width: 1px;
@@ -188,7 +165,7 @@
     #ink-retry { display: none; }
     #ink-loading[data-failed] #ink-retry {
       position: absolute;
-      top: calc(50% + 108px);
+      top: calc(50% + 96px);
       display: block;
       padding: 10px 18px;
       border-radius: 22px;
@@ -9776,10 +9753,7 @@ body.reduce-motion .chat-message.is-flash .chat-bubble {
           </g>
         </svg>
       </div>
-      <div class="eliomer-boot-text">
-        <span class="eliomer-boot-word">Eliomer</span>
-        <span class="eliomer-boot-tag">遇见真实 · 慢慢靠近</span>
-      </div>
+      <span class="eliomer-boot-word">Eliomer</span>
     </div>
     <span id="ink-status" role="status">Eliomer 正在加载</span>
     <button id="ink-retry" type="button" onclick="location.reload()">重新加载</button>
